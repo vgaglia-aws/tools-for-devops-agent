@@ -48,9 +48,11 @@ Do NOT use this skill for: S3 data-plane content questions (what is inside an
 object), non-S3 services, billing questions, or requests to actually apply a fix.
 
 For a Bedrock or SageMaker call that fails on permissions, including an execution
-role that cannot reach S3, use `aiml-access-diagnostics`: it traces caller
-identity, `iam:PassRole`, trust policy, role permissions, resource policies and
-SCPs. Use this skill for an S3 denial from any other caller.
+role that cannot reach S3, use `aiml-access-diagnostics` for the role chain: it
+traces caller identity, `iam:PassRole`, trust policy, role permissions, resource
+policies and SCPs. Use this skill for the S3 side of a denial from any caller,
+that role included: that skill does not check Block Public Access, Object
+Ownership and ACLs, or access point and VPC endpoint policies.
 
 ## Reference map
 

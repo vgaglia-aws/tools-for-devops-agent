@@ -82,7 +82,9 @@ trigger conditions.
   SageMaker, including an execution role that cannot reach S3, by tracing caller
   identity, `iam:PassRole`, trust policy, role permissions, resource policies
   and SCPs. Use it when a Bedrock or SageMaker call fails on permissions; use
-  this skill for an S3 denial from any other caller.
+  this skill for the S3 side of a denial from any caller, that role included,
+  since that skill does not check Block Public Access, Object Ownership and
+  ACLs, or access point and VPC endpoint policies.
 
 ## Inputs
 
