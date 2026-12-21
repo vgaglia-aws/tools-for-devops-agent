@@ -898,8 +898,9 @@ Resources:
             Resource: '*'
 
   # storage-s3-failure-diagnosis: adds only the two reads the skill uses that
-  # AIDevOpsAgentAccessPolicy does not grant (checked against default version v17), the
-  # BeyondAgentBaselineOptional statement of the skill's automation/iam-policy.json. Every
+  # AIDevOpsAgentAccessPolicy does not grant (checked against versions 17 and 19; version
+  # 19 has been the default version since 2026-12-17), the BeyondAgentBaselineOptional
+  # statement of the skill's automation/iam-policy.json. Every
   # other action in that file (the bucket configuration reads, s3:ListAllMyBuckets,
   # s3:GetAccessPoint/GetAccessPointPolicy, cloudtrail:LookupEvents, CloudWatch metric
   # reads, Service Quotas and AWS Health reads) is already covered by the managed policy.
