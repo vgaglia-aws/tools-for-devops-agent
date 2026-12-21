@@ -876,8 +876,8 @@ answer.
   a member account in AWS Organizations, use **centralized root access** with
   **Privileged root actions in member accounts** enabled, from the management
   account or the delegated administrator for IAM; otherwise the **account root
-  user**. The IAM pages state: "Select Privileged root actions in member
-  accounts to allow the management account and the delegated administrator
+  user**. The IAM pages state: "Select **Privileged root actions in member
+  accounts** to allow the management account and the delegated administrator
   for IAM to perform certain tasks that require root user credentials"
   ([id_root-enable-root-access](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html))
   and "Once you launch a privileged session, you can delete a misconfigured
