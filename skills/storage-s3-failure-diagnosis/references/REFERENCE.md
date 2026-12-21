@@ -572,14 +572,36 @@ retention does nothing until day 90.
 
 ### (c.2) Bucket type check
 
-On **S3 Express One Zone directory buckets**, lifecycle supports object
-expiration and aborting incomplete multipart uploads **only**: no storage class
-transitions, no versioning and therefore no non-current-version actions, and no
-tag filters. Lifecycle also requires an explicit bucket policy allowing the
-lifecycle service principal to create a session in read-write mode, and without
-it **lifecycle silently does nothing**. That is a fully self-service fix behind
-a symptom that looks like a service defect. Do not apply the general-purpose
-tree to a directory bucket.
+On **S3 Express One Zone directory buckets**, lifecycle works differently.
+Quotes in this section are from [Working with S3 Lifecycle for directory
+buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-objects-lifecycle.html)
+unless another page is named.
+
+- **Actions:** "For objects in directory buckets, you can create lifecycle rules
+  to expire objects and delete incomplete multipart uploads. However, S3
+  Lifecycle for directory buckets doesn't support transition actions between
+  storage classes." [Differences for directory
+  buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-differences.html)
+  lists "S3 Versioning", "Object tags", "S3 Event Notifications" and "Server
+  access logs" among the features directory buckets do not support.
+- **Permission:** "You must grant the s3express:CreateSession permission with
+  ReadWrite session mode to the S3 Lifecycle service principal
+  (lifecycle.s3.amazonaws.com). If you don't grant this permission, or if an
+  active policy explicitly denies delete permissions to the S3 Lifecycle service
+  principal, S3 Lifecycle cannot expire objects in your directory bucket." The
+  page's example grants it in a bucket policy.
+- **Evidence:** "For objects stored in directory buckets, S3 Lifecycle generates
+  AWS CloudTrail management and data event logs." [Troubleshooting S3 Lifecycle
+  issues for directory
+  buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-lifecycle-troubleshooting.html):
+  "You can check your AWS CloudTrail logs for AccessDenied Trails for
+  CreateSession API invocations in CloudTrail to verify if access has been
+  denied." [Logging with AWS CloudTrail for directory
+  buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone-logging.html):
+  "By default, CloudTrail trails don't log data events".
+
+The CloudTrail and `Deny` rules of (c.8) are for general purpose buckets. Do not
+apply the general-purpose tree to a directory bucket.
 
 ### (c.3) Rule and filter match
 
@@ -673,7 +695,9 @@ On a versioned bucket, distinguish current-version actions from
 that only targets current versions leaves old versions in place, and vice versa.
 See also (e) for the object-count spike this produces.
 
-### (c.8) Where the evidence lives: NOT CloudTrail
+### (c.8) Where the evidence lives on a general purpose bucket: NOT CloudTrail
+
+This section is for general purpose buckets; for a directory bucket, see (c.2).
 
 **Lifecycle actions do not appear in CloudTrail.** They use internal operations
 rather than the public delete and copy APIs, so an empty CloudTrail result is
@@ -687,9 +711,9 @@ Customer-visible sources:
 - **S3 server access logs.**
 
 Security-relevant corollary: **a bucket policy `Deny` on the delete action does
-not block lifecycle expiration**, because lifecycle does not call that action.
-Customers frequently believe a deny statement protects data from their own
-lifecycle rule. State this in the report when a deny statement is present.
+not block lifecycle expiration** on a general purpose bucket, because lifecycle
+does not call that action. State this in the report when a deny statement is
+present. On a directory bucket, see the explicit-deny sentence in (c.2).
 
 **Fix output:** the specific rule plus the constraint hit (clear the replication
 block, raise the transition to 30 days, add the object-size filter override,
@@ -817,7 +841,8 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
 - **Restore a version by copying it, not by deleting the delete marker.**
   Deleting the marker races a non-current-version expiration rule that may
   remove the very version being recovered.
-- **An empty CloudTrail result is not evidence of no lifecycle activity** (c.8).
+- **On a general purpose bucket, an empty CloudTrail result is not evidence of
+  no lifecycle activity** (c.8). For a directory bucket, see (c.2).
 
 **Replication:**
 
@@ -986,7 +1011,7 @@ implying it passed.
 |---|---|---|
 | **Critical** | Data exposure risk or total loss of a protected access path; act now. | Bucket policy grants public `s3:GetObject` while BPA is off; or all replication stopped with growing `BytesPendingReplication` on a DR-critical bucket; or a reproducible 500 InternalError on a production read path. |
 | **High** | Primary workflow broken for a whole principal or account; no data-loss risk. | Cross-account role fully denied by missing `kms:Decrypt`; replication rule `Disabled` so no new objects replicate; 500 error rate sustained above the applicable SLA threshold (0.1% or 1% by storage class); a large lifecycle backlog blocked by `FAILED` replication and accruing storage cost. |
-| **Medium** | Partial or intermittent failure with a workaround. | 503 SlowDown on one hot prefix while other prefixes succeed; some objects skip a lifecycle transition due to the 128 KB minimum; a moderate blocked-lifecycle backlog behind a replication stall; a directory bucket whose lifecycle silently does nothing for want of the service-principal bucket policy. |
+| **Medium** | Partial or intermittent failure with a workaround. | 503 SlowDown on one hot prefix while other prefixes succeed; some objects skip a lifecycle transition due to the 128 KB minimum; a moderate blocked-lifecycle backlog behind a replication stall; a directory bucket whose lifecycle cannot expire objects because the S3 Lifecycle service principal lacks the `s3express:CreateSession` ReadWrite grant (c.2). |
 | **Low** | Cosmetic, expected behavior, or config drift with no current impact. | Lifecycle rule "not expiring" because objects have not yet reached the configured age, or because lifecycle latency of days is normal; existing objects not replicated because Batch Replication was never run; 500 InternalError below the SLA threshold and not reproducible (retry with backoff); object count rising after enabling versioned-bucket expiration. |
 
 ---
@@ -1059,6 +1084,12 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html
 - Lifecycle on S3 Express One Zone directory buckets:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-objects-lifecycle.html
+- Differences for directory buckets:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-differences.html
+- Troubleshooting S3 Lifecycle issues for directory buckets:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-lifecycle-troubleshooting.html
+- Logging with AWS CloudTrail for directory buckets:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone-logging.html
 - S3 Express One Zone:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html
 - Storage classes:

@@ -37,7 +37,8 @@ The four families:
    Glacier Flexible Retrieval and Glacier Deep Archive, the 128 KB transition
    minimum with its override and its edit-any-rule regression trigger, the
    non-linear transition waterfall and minimum durations, versioning
-   interplay, and where the evidence actually lives (not CloudTrail).
+   interplay, and where the evidence actually lives (not CloudTrail, on a
+   general purpose bucket).
 4. **Request-rate throttling (503 SlowDown) and 500 InternalError** - the seven
    distinct 503 causes with their own remedies (per-prefix limits, same-key
    inconsistent PUT throttling, batch DELETE metered per object, DNS pinning,
@@ -121,9 +122,10 @@ trigger conditions.
   applies; the skill reads it by the ListAccessPoints reading in
   `references/REFERENCE.md` section (a.4). See the runtime-permission table in
   `references/REFERENCE.md` section (i).
-- **CloudTrail:** LookupEvents filtered on errorCode=AccessDenied. Note that
-  **lifecycle actions never appear in CloudTrail** - use S3 event notifications or
-  server access logs for lifecycle evidence.
+- **CloudTrail:** LookupEvents filtered on errorCode=AccessDenied. Note that on
+  a general purpose bucket **lifecycle actions never appear in CloudTrail** - use
+  S3 event notifications or server access logs for lifecycle evidence. For a
+  directory bucket, see `references/REFERENCE.md` section (c.2).
 - **CloudWatch:** 5xxErrors, 4xxErrors, ReplicationLatency,
   BytesPendingReplication, OperationsPendingReplication.
 - **Service Quotas:** ListServiceQuotas and GetServiceQuota for the account's applied

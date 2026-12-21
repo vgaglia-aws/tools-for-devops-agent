@@ -107,8 +107,7 @@ of a layer**.
 Gather the minimum inputs for the chosen family:
 
 - **All families:** bucket, region, account, and the **bucket type** (general
-  purpose or **S3 Express One Zone directory bucket**, which has a different
-  lifecycle model).
+  purpose or **S3 Express One Zone directory bucket**, c.2).
 - **access-denied:** requester ARN, operation, the exact error message
   **verbatim**, same-account, same-org or cross-account, any permissions
   boundary or session policy, and any access point, Access Grants, or Requester
@@ -134,9 +133,8 @@ doubt, collect the full access-denied set:
   `GetPublicAccessBlock`, `GetBucketEncryption`, `GetBucketVersioning`,
   `GetBucketReplication`, `GetBucketLifecycleConfiguration`,
   `GetObjectLockConfiguration`, `GetBucketLocation`, `GetAccessPoint`,
-  `GetAccessPointPolicy`. Five of these have an IAM action name that differs from
-  the API name; load section (i) for the mapping before writing or checking a
-  policy.
+  `GetAccessPointPolicy`. Some IAM action names differ from the API names: load
+  section (i) before writing or checking a policy.
 - **Optional reads.** Two S3 reads are not granted under the default agent
   role; a deployment can grant them (section (i)). On an access-denied diagnosis,
   call `GetBucketRequestPayment` when Requester Pays could explain the denial,
@@ -160,9 +158,10 @@ doubt, collect the full access-denied set:
   (b.1).
 - **CloudTrail:** `LookupEvents` filtered on `errorCode = AccessDenied` (and by
   `eventName`, `resources`, and time window) to find the denying call and
-  principal. **Lifecycle actions do NOT appear in CloudTrail**, so an empty
-  result is never evidence of "no lifecycle activity"; recommend S3 event
-  notifications or server access logs instead (c.8).
+  principal. On a general purpose bucket **lifecycle actions do NOT appear in
+  CloudTrail**, so an empty result is never evidence of "no lifecycle activity";
+  recommend S3 event notifications or server access logs instead (c.8; for a
+  directory bucket, c.2).
 - **CloudWatch:** `5xxErrors`, `4xxErrors`, `ReplicationLatency`,
   `BytesPendingReplication`, `OperationsPendingReplication`, and the
   failed-replication metric to size a blocked backlog.
