@@ -65,7 +65,7 @@ Two behaviors to encode:
 - Two cases where the message is absent even for a same-account or
   same-organization request: a denial by a **VPC endpoint policy** on a
   same-organization request, and a request to a **directory bucket**. In both,
-  walk the full tree.
+  walk the full tree (for a directory bucket's configuration, see (c.2)).
 
 Record in Step 1 whether the enhanced message was present, and state in the
 Step 5 report which layer it named.
@@ -193,7 +193,7 @@ status, Access Grants grants and locations, the configuration and policy of a
 standard access point that is not in an account the agent can read (the access
 point owner rule, a.4), the configuration and policy of a
 Multi-Region or Object Lambda Access Point (a.4), and any directory-bucket
-configuration. This skill does not read a cross-account caller's identity
+configuration (c.2). This skill does not read a cross-account caller's identity
 policy: say so, and name both sides of the cross-account requirement as
 candidates.
 
@@ -542,8 +542,9 @@ location, both roles) for the pre-existing backlog.
 
 ## (c) Lifecycle Decision Tree
 
-Sources: `GetBucketLifecycleConfiguration`, `GetBucketVersioning`,
-`GetBucketReplication`.
+Sources on a general purpose bucket: `GetBucketLifecycleConfiguration`,
+`GetBucketVersioning`, `GetBucketReplication`. For a directory bucket, see
+(c.2).
 
 ### (c.1) Replication status gates lifecycle - check this FIRST
 
@@ -588,12 +589,22 @@ unless another page is named.
   lists "S3 Object Lock", "S3 Versioning", "S3 Replication", "Object tags", "S3
   Event Notifications" and "Server access logs" among the features directory
   buckets do not support.
+- **Reads:** [Authorizing Regional endpoint API operations with
+  IAM](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-security-iam.html):
+  "With directory buckets, you must use the S3 Express One Zone namespace to
+  grant permissions, called s3express." The default agent role's managed
+  policy, `AIDevOpsAgentAccessPolicy` (checked against versions 17 and 19;
+  version 19 has been the default version since 2026-12-17), grants no
+  `s3express:` action. So make none of the Step 2 S3 reads on a directory
+  bucket: ask the user for its bucket policy and lifecycle configuration, and
+  mark each check **not performed** if they are not supplied.
 - **Permission:** "You must grant the s3express:CreateSession permission with
   ReadWrite session mode to the S3 Lifecycle service principal
   (lifecycle.s3.amazonaws.com). If you don't grant this permission, or if an
   active policy explicitly denies delete permissions to the S3 Lifecycle service
   principal, S3 Lifecycle cannot expire objects in your directory bucket." The
-  page's example grants it in a bucket policy.
+  page's example grants it in a bucket policy, so check the grant in the bucket
+  policy the user supplies (**Reads**, above).
 - **Evidence:** "For objects stored in directory buckets, S3 Lifecycle generates
   AWS CloudTrail management and data event logs." [Troubleshooting S3 Lifecycle
   issues for directory
@@ -998,7 +1009,8 @@ diagnoses. Use the right-hand column in policies:
 | `GetAccessPoint` | `s3:GetAccessPoint` |
 | `GetAccessPointPolicy` | `s3:GetAccessPointPolicy` |
 
-All twelve IAM actions above are granted by `AIDevOpsAgentAccessPolicy`.
+On a general purpose bucket, all twelve IAM actions above are granted by
+`AIDevOpsAgentAccessPolicy`. For a directory bucket, see (c.2).
 
 **Two optional reads are not granted under the default agent role.** Checked
 against `AIDevOpsAgentAccessPolicy` (versions 17 and 19; version 19 has been the
@@ -1103,6 +1115,8 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-lifecycle-troubleshooting.html
 - Logging with AWS CloudTrail for directory buckets:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone-logging.html
+- Authorizing Regional endpoint API operations with IAM (directory buckets):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-security-iam.html
 - S3 Express One Zone:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html
 - Storage classes:

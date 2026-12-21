@@ -129,28 +129,28 @@ confirm the candidates). Ask only for what the control plane cannot enumerate
 Call only read-only APIs, collecting the subset relevant to the family; when in
 doubt, collect the full access-denied set:
 
-- **S3:** `GetBucketPolicy`, `GetBucketAcl`, `GetBucketOwnershipControls`,
+- **S3** (directory bucket: c.2): `GetBucketPolicy`, `GetBucketAcl`, `GetBucketOwnershipControls`,
   `GetPublicAccessBlock`, `GetBucketEncryption`, `GetBucketVersioning`,
   `GetBucketReplication`, `GetBucketLifecycleConfiguration`,
   `GetObjectLockConfiguration`, `GetBucketLocation`, `GetAccessPoint`,
   `GetAccessPointPolicy`. Some IAM action names differ from the API names: load
   section (i) before writing or checking a policy.
-- **Optional reads.** Two S3 reads are not granted under the default agent
-  role; a deployment can grant them (section (i)). On an access-denied diagnosis,
+- **Optional reads.** On a general purpose bucket, two reads are not granted under
+  the default agent role; a deployment can grant them (see (i)). On an access-denied diagnosis,
   call `GetBucketRequestPayment` when Requester Pays could explain the denial,
   and `ListAccessPoints` when access points matter and none is named. When
-  `GetBucketRequestPayment` succeeds, apply the Payer reading in section
+  `GetBucketRequestPayment` succeeds, apply the Payer reading in
   (a.5). Read a `ListAccessPoints` result, empty or not, by the
-  ListAccessPoints reading in section (a.4). If a call
+  ListAccessPoints reading in (a.4). If a call
   is refused: for `s3:GetBucketRequestPayment`, Requester Pays is
-  undetermined, so name the header rule fix in section (a.5) for the failing
+  undetermined, so name the header rule fix in (a.5) for the failing
   request as a candidate, not a confirmed finding; for
   `s3:ListAccessPoints`, access points cannot be enumerated, so ask for the
   access point name; a named standard access point is then read or asked for by
-  the access point owner rule in section (a.4), and a Multi-Region or Object
-  Lambda Access Point as section (a.4) says. A further set of
+  the access point owner rule in (a.4), and a Multi-Region or Object
+  Lambda Access Point as (a.4) says. A further set of
   layers is not read by this skill; the list and the ask-or-mark rule are at
-  the end of section (a.3).
+  the end of (a.3).
   State that each unread or refused check was not performed instead of
   implying it passed.
 - **Replication schema version.** A rule with a top-level `Prefix` is **V1**; a

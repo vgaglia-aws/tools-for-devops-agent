@@ -110,7 +110,8 @@ trigger conditions.
   `ListMultiRegionAccessPoints` and `ListAccessPointsForObjectLambda`), but the
   skill does not call them: it asks for their configuration and policy.
   **Not available under the default agent role:** `GetBucketRequestPayment` and
-  `ListAccessPoints`. On an access-denied diagnosis the skill calls
+  `ListAccessPoints`, and, on a directory bucket, the reads that
+  `references/REFERENCE.md` section (c.2) describes. On an access-denied diagnosis the skill calls
   `GetBucketRequestPayment` when Requester Pays could explain the denial, and
   `ListAccessPoints` when access points matter and none is named. When
   `GetBucketRequestPayment` is refused, Requester Pays is undetermined and the
@@ -165,7 +166,8 @@ Support will ask for.
   managed policy; the exact least-privilege action list this skill calls ships in
   `automation/iam-policy.json` (apply per `automation/README.md`). The
   runtime-permission table in `references/REFERENCE.md` section (i) documents the two
-  reads the default agent role lacks and how the skill degrades without them.
+  reads the default agent role lacks and how the skill degrades without them;
+  section (c.2) covers the reads it lacks on a directory bucket.
 - **AWS resources:** One or more Amazon S3 buckets exhibiting (or to be checked for) the covered failure modes; CloudTrail enabled improves AccessDenied evidence.
 - **Agent:** AWS Ops Agent with the skill uploaded to your Agent Space
   (Chat tasks and Incident RCA agent types).
