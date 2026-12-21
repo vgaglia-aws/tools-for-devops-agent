@@ -990,8 +990,9 @@ All twelve IAM actions above are granted by `AIDevOpsAgentAccessPolicy`.
 
 **Two optional reads are not granted under the default agent role.** Checked
 against `AIDevOpsAgentAccessPolicy` (versions 17 and 19; version 19 has been the
-default version since 2026-12-17), the managed policy attached to
-`DevOpsAgentRole-AgentSpace`. A deployment can grant both from the
+default version since 2026-12-17), the managed policy that the CLI onboarding
+guide of AWS Ops Agent (formerly AWS DevOps Agent) attaches to the Agent Space
+role it creates, `DevOpsAgentRole-AgentSpace`. A deployment can grant both from the
 `BeyondAgentBaselineOptional` statement of `automation/iam-policy.json`, so call
 each when it applies and use the fallback only when the call is refused:
 
@@ -1110,3 +1111,5 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging.html
 - AWS Health Dashboard (service events):
   https://health.aws.amazon.com/health/status
+- AWS Ops Agent CLI onboarding guide (the Agent Space role and its managed policy):
+  https://docs.aws.amazon.com/devopsagent/latest/userguide/getting-started-with-aws-devops-agent-cli-onboarding-guide.html
