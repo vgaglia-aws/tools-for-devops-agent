@@ -33,9 +33,10 @@ uses when running this skill.
 
 Every action outside the `BeyondAgentBaselineOptional` statement was checked
 against the AWS-managed `AIDevOpsAgentAccessPolicy` (first against v10, edited
-2026-08-12; re-checked against v16, edited 2026-11-14, and v17, edited 2026-11-30,
-with the same result) and is granted there, so those statements add no privilege
-beyond the default agent role.
+2026-08-12; re-checked against v16, edited 2026-11-14, v17, edited 2026-11-30, and
+v19, edited 2026-12-17, with the same result; version 19 has been the default
+version since 2026-12-17) and is granted there, so those statements add no
+privilege beyond the default agent role.
 
 ## Beyond the agent baseline
 

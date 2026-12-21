@@ -263,7 +263,8 @@ the second described as "Grants permission to return the access point policy
 associated with the specified object lambda enabled access point"
 ([list_amazons3](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazons3.html)).
 The default agent role's managed policy, [AIDevOpsAgentAccessPolicy](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AIDevOpsAgentAccessPolicy.html)
-(v17), grants all four, but this skill does not call them, so ask the user for
+(checked against versions 17 and 19; version 19 has been the default version
+since 2026-12-17), grants all four, but this skill does not call them, so ask the user for
 the configuration and policy of a Multi-Region or
 Object Lambda Access Point and mark the check **not performed** if they are not
 supplied. For a Multi-Region Access Point, ask for its name: the ARN carries
@@ -963,7 +964,8 @@ diagnoses. Use the right-hand column in policies:
 All twelve IAM actions above are granted by `AIDevOpsAgentAccessPolicy`.
 
 **Two optional reads are not granted under the default agent role.** Checked
-against `AIDevOpsAgentAccessPolicy` (v17), the managed policy attached to
+against `AIDevOpsAgentAccessPolicy` (versions 17 and 19; version 19 has been the
+default version since 2026-12-17), the managed policy attached to
 `DevOpsAgentRole-AgentSpace`. A deployment can grant both from the
 `BeyondAgentBaselineOptional` statement of `automation/iam-policy.json`, so call
 each when it applies and use the fallback only when the call is refused:
