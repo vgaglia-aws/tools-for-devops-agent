@@ -38,7 +38,8 @@ The four families:
    minimum with its override and its edit-any-rule regression trigger, the
    non-linear transition waterfall and minimum durations, versioning
    interplay, and where the evidence actually lives (not CloudTrail, on a
-   general purpose bucket).
+   general purpose bucket; for a directory bucket, see
+   `references/REFERENCE.md` section (c.2)).
 4. **Request-rate throttling (503 SlowDown) and 500 InternalError** - the seven
    distinct 503 causes with their own remedies (per-prefix limits, same-key
    inconsistent PUT throttling, batch DELETE metered per object, DNS pinning,

@@ -547,6 +547,9 @@ Sources: `GetBucketLifecycleConfiguration`, `GetBucketVersioning`,
 
 ### (c.1) Replication status gates lifecycle - check this FIRST
 
+On a directory bucket, go to (c.2) instead: it lists the features directory
+buckets do not support.
+
 **S3 Lifecycle takes no action on current or non-current versions of an object
 whose replication status is `PENDING` or `FAILED`.** When the bucket has a
 replication configuration, check replication health before walking any lifecycle
@@ -582,8 +585,9 @@ unless another page is named.
   Lifecycle for directory buckets doesn't support transition actions between
   storage classes." [Differences for directory
   buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-differences.html)
-  lists "S3 Versioning", "Object tags", "S3 Event Notifications" and "Server
-  access logs" among the features directory buckets do not support.
+  lists "S3 Object Lock", "S3 Versioning", "S3 Replication", "Object tags", "S3
+  Event Notifications" and "Server access logs" among the features directory
+  buckets do not support.
 - **Permission:** "You must grant the s3express:CreateSession permission with
   ReadWrite session mode to the S3 Lifecycle service principal
   (lifecycle.s3.amazonaws.com). If you don't grant this permission, or if an
@@ -598,7 +602,14 @@ unless another page is named.
   CreateSession API invocations in CloudTrail to verify if access has been
   denied." [Logging with AWS CloudTrail for directory
   buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone-logging.html):
-  "By default, CloudTrail trails don't log data events".
+  "By default, CloudTrail trails don't log data events", and it lists
+  `CreateSession`, `DeleteObject`, `DeleteObjects` and `AbortMultipartUpload`
+  among the data events. `LookupEvents` ([API
+  reference](https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_LookupEvents.html)):
+  "Looks up management events or CloudTrail Insights events that are captured by
+  CloudTrail." So without a trail that logs those data events, an empty
+  CloudTrail result is not evidence of no lifecycle activity, or of no denial,
+  on a directory bucket either; ask for that trail.
 
 The CloudTrail and `Deny` rules of (c.8) are for general purpose buckets. Do not
 apply the general-purpose tree to a directory bucket.
@@ -699,9 +710,10 @@ See also (e) for the object-count spike this produces.
 
 This section is for general purpose buckets; for a directory bucket, see (c.2).
 
-**Lifecycle actions do not appear in CloudTrail.** They use internal operations
-rather than the public delete and copy APIs, so an empty CloudTrail result is
-**not** evidence of "no lifecycle activity" and must never be reported as such.
+**Lifecycle actions do not appear in CloudTrail.** They are performed by using
+internal Amazon S3 endpoints and do not use the S3 DeleteObject operation, so an
+empty CloudTrail result is **not** evidence of "no lifecycle activity" and must
+never be reported as such.
 
 Customer-visible sources:
 
@@ -1109,6 +1121,8 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html
 - Logging with CloudTrail:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging.html
+- CloudTrail LookupEvents API reference:
+  https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_LookupEvents.html
 - AWS Health Dashboard (service events):
   https://health.aws.amazon.com/health/status
 - AWS Ops Agent CLI onboarding guide (the Agent Space role and its managed policy):
