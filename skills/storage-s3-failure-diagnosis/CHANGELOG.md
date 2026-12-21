@@ -40,7 +40,9 @@ Initial release.
   facts every lifecycle finding states (actions can take days or weeks, and the
   clock is the object's `LastModified` timestamp).
 - Directory buckets: `references/REFERENCE.md` section (c.2) quotes what the
-  AWS pages say differs for each family.
+  AWS pages say differs for each family. The skill makes no S3 read of a
+  directory bucket or its access points; it asks the user for the
+  configuration the family's checks use.
 - Request rate: covers seven causes of 503 SlowDown (partition throttle,
   same-key PUT throttling, per-object DELETE metering, DNS pinning, cross-region
   COPY bandwidth, KMS throttling, hot object) and judges 500 InternalError
@@ -61,9 +63,10 @@ Initial release.
   default agent role does not grant on a general purpose bucket
   (`s3:GetBucketRequestPayment`,
   `s3:ListAccessPoints`) sit in a separate optional statement. On an
-  access-denied diagnosis the skill calls `s3:GetBucketRequestPayment` when
-  Requester Pays could explain the denial, and `s3:ListAccessPoints` when access
-  points matter and none is named. It reads a `GetBucketRequestPayment` result
+  access-denied diagnosis of a general purpose bucket the skill calls
+  `s3:GetBucketRequestPayment` when Requester Pays could explain the denial,
+  and `s3:ListAccessPoints` when access points matter and none is named. It
+  reads a `GetBucketRequestPayment` result
   by the Payer reading in `references/REFERENCE.md` section (a.5), and a
   `ListAccessPoints` result, empty or not, by the ListAccessPoints reading in
   section (a.4). When a call is refused, the skill states that the check was not
@@ -83,16 +86,14 @@ Initial release.
 - Evals: 26 cases in `evals/evals.json` (18 that should trigger the skill and 8
   that should not, 88 assertions), and the skill evaluation tool's structure,
   best-practices and functional results under `evals/`. Structure
-  (`evals/structure/structure-tests-results-v5.json`) scored 100 (12 of 12
-  checks passed). Best practices (`evals/best-practices/v6`) scored 88, 100 and
+  (`evals/structure/structure-tests-results-v6.json`) scored 100 (12 of 12
+  checks passed). Best practices (`evals/best-practices/v7`) scored 100, 100 and
   94 in three iterations: BP-03 ("Detailed reference materials must not be in
-  body") failed in iterations 1 and 3, and BP-12 ("Templates and outputs must
-  not be in body") errored in iteration 1 because the judge returned a `warning`
-  verdict, which that test does not allow. Functional (`evals/functional/v10`,
-  three iterations of every case): with the skill available, it loaded in 40 of
-  the 54 runs that should trigger it and in none of the 24 runs that should not.
-  Seventeen of the 132 runs started with a reduced context window, three of them
-  among those 54; in the other 51 the skill loaded in 40. In the 54 runs with
-  the skill available the agent passed 226 of 264 assertion checks and met the
-  expected output in 49; without the skill it passed 144 of 264 and met it in 31
-  of 54.
+  body") failed in iteration 3. Functional (`evals/functional/v11`, three
+  iterations of every case): with the skill available, it loaded in 43 of the 54
+  runs that should trigger it and in one of the 24 runs that should not. None of
+  the 132 runs started with a reduced context window. In the 54 runs with the
+  skill available the agent passed 226 of 264 assertion checks and met the
+  expected output in 47; without the skill it passed 141 of the 258 checks the
+  judge graded (it could not grade the 6 checks of one run) and met it in 33 of
+  54.
