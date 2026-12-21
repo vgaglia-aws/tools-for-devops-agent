@@ -110,7 +110,8 @@ using credentials from `AssumeRole` with a passed policy, or federation.
 
 ### (a.3) The layer walk
 
-Use `GetBucketPolicy`, `GetBucketAcl`, `GetBucketOwnershipControls`,
+On a general purpose bucket (for a directory bucket, see (c.2)), use
+`GetBucketPolicy`, `GetBucketAcl`, `GetBucketOwnershipControls`,
 `GetPublicAccessBlock`, `GetBucketEncryption`, `GetAccessPoint` /
 `GetAccessPointPolicy`, and CloudTrail `LookupEvents` (errorCode=AccessDenied)
 to source each check. Two optional reads also source checks: on an
@@ -176,9 +177,9 @@ section (i). Walk in the order of (a.1):
     missing object as access-denied. Cross-account object ownership (step 7) can
     also present as a bucket-owner 403.
 
-**Which layers this skill reads, and which it must ask for.** Read with an API:
-the bucket policy, bucket ACL, Object Ownership, the **bucket's** Block Public
-Access, encryption configuration, versioning, replication configuration,
+**Which layers this skill reads, and which it must ask for.** On a general
+purpose bucket, read with an API: the bucket policy, bucket ACL, Object
+Ownership, the **bucket's** Block Public Access, encryption configuration, versioning, replication configuration,
 lifecycle configuration, Object Lock, location, and a named standard access
 point and its policy when the access point owner rule (a.4) says to read them.
 Also read, on an access-denied diagnosis: the Requester Pays setting
@@ -227,7 +228,8 @@ account that owns it. `GetAccessPoint` and `GetAccessPointPolicy` take the ID
 of the account that owns the access point, so read a named standard access
 point and its policy in its owner's account when it is in an account the agent
 can read. When it is not, ask the user for its configuration and policy and
-mark the check **not performed** if they are not supplied.
+mark the check **not performed** if they are not supplied. For an access point
+of a directory bucket, see (c.2).
 
 **ListAccessPoints reading.** `ListAccessPoints`
 takes "The AWS account ID for the account that owns the specified access
@@ -595,9 +597,14 @@ unless another page is named.
   grant permissions, called s3express." The default agent role's managed
   policy, `AIDevOpsAgentAccessPolicy` (checked against versions 17 and 19;
   version 19 has been the default version since 2026-12-17), grants no
-  `s3express:` action. So make none of the Step 2 S3 reads on a directory
-  bucket: ask the user for its bucket policy and lifecycle configuration, and
-  mark each check **not performed** if they are not supplied.
+  `s3express:` action. So make no S3 read of a directory bucket or its access
+  points, in Step 1 or Step 2, optional reads included: ask the user for the
+  configuration the family's checks use (on the lifecycle path, its bucket
+  policy and lifecycle configuration), and mark each check **not performed** if
+  it is not supplied. The same page gives the directory bucket ARN format,
+  `arn:aws:s3express:region:account-id:bucket/base-bucket-name--zone-id--x-s3`,
+  so a bucket name that ends in `--x-s3` matches the directory bucket name
+  format.
 - **Permission:** "You must grant the s3express:CreateSession permission with
   ReadWrite session mode to the S3 Lifecycle service principal
   (lifecycle.s3.amazonaws.com). If you don't grant this permission, or if an

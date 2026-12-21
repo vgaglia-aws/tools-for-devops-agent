@@ -35,7 +35,8 @@ Initial release.
   the Object Lock asymmetry beside it: a current version can expire, but a
   noncurrent version under an active retention period or legal hold cannot. Also
   covers the transition conflict precedence, the 128 KB minimum object size for
-  transitions, minimum storage durations, directory buckets, and the two timing
+  transitions, minimum storage durations, directory buckets
+  (`references/REFERENCE.md` section (c.2)), and the two timing
   facts every lifecycle finding states (actions can take days or weeks, and the
   clock is the object's `LastModified` timestamp).
 - Request rate: covers seven causes of 503 SlowDown (partition throttle,
@@ -55,7 +56,8 @@ Initial release.
   enabled (from the management account or the delegated administrator for
   IAM); otherwise the account root user.
 - `automation/iam-policy.json`: read-only policy template. The two reads the
-  default agent role does not grant (`s3:GetBucketRequestPayment`,
+  default agent role does not grant on a general purpose bucket
+  (`s3:GetBucketRequestPayment`,
   `s3:ListAccessPoints`) sit in a separate optional statement. On an
   access-denied diagnosis the skill calls `s3:GetBucketRequestPayment` when
   Requester Pays could explain the denial, and `s3:ListAccessPoints` when access

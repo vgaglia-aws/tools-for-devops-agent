@@ -9,7 +9,9 @@ uses when running this skill.
 - **`S3BucketConfigReadOnlyWithinAgentBaseline`** - bucket configuration reads:
   policy, ACL, ownership controls, public access block, encryption, versioning,
   replication, lifecycle, Object Lock, and location, plus `ListAllMyBuckets` for the
-  Step 1 bucket discovery when the user names none.
+  Step 1 bucket discovery when the user names none. The template grants no
+  `s3express:` action; for a directory bucket, see the skill's
+  `references/REFERENCE.md` section (c.2).
 - **`S3AccessPointReadOnlyWithinAgentBaseline`** - `GetAccessPoint` and
   `GetAccessPointPolicy`, which fully inspect a **named** standard access point
   in an account the agent can read. Multi-Region and Object Lambda Access

@@ -166,8 +166,8 @@ Support will ask for.
   managed policy; the exact least-privilege action list this skill calls ships in
   `automation/iam-policy.json` (apply per `automation/README.md`). The
   runtime-permission table in `references/REFERENCE.md` section (i) documents the two
-  reads the default agent role lacks and how the skill degrades without them;
-  section (c.2) covers the reads it lacks on a directory bucket.
+  reads the default agent role lacks on a general purpose bucket and how the
+  skill degrades without them; for a directory bucket, see section (c.2).
 - **AWS resources:** One or more Amazon S3 buckets exhibiting (or to be checked for) the covered failure modes; CloudTrail enabled improves AccessDenied evidence.
 - **Agent:** AWS Ops Agent with the skill uploaded to your Agent Space
   (Chat tasks and Incident RCA agent types).
