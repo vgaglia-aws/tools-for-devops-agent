@@ -1,0 +1,89 @@
+{
+  "version": "v11",
+  "iteration": 2,
+  "eval_id": "recall-503-seven-causes",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response covers all the key points in the expected output: (1) correctly frames prefix sharding as addressing only the partition throttle limit; (2) identifies inconsistent PUT throttling on repeated overwrites of the same manifest key due to strong consistency coordination across replicas, with the correct fixes (space out writes, versioned/distinct keys, client-side aggregation); (3) correctly explains batch DELETE is metered per object (1000 objects = 1000 operations against the write budget) with fix to throttle/stagger batches; (4) correctly explains SSE-KMS throttling may be on the KMS side, with the exact fix ordering specified in the expected output - Bucket Keys first, then KMS quota increase via Service Quotas, then client-side rate limiting; (5) mentions DNS pinning, cross-region COPY bandwidth, and hot single object as additional causes to consider; (6) correctly notes partition scaling responds to sustained load and recommends gradual ramp-up plus retry with exponential backoff and jitter rather than prefix redesign. All substantive technical content matches the expected output closely, including the specific ordering of KMS fixes and the \"per object not per request\" DeleteObjects metering detail.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies inconsistent PUT throttling on repeated same-key overwrites and states prefix sharding does not help it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Repeated overwrites of the same manifest key (most likely)\" ... \"The key's prefix doesn't matter, so sharding doesn't change it.\"",
+          "reasoning": "The agent explicitly identifies repeated same-key overwrites as a throttling cause and states sharding wouldn't help since prefix doesn't matter.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a DeleteObjects batch is metered per object against the prefix write budget",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"A batch delete is metered per object, not per request. A call that deletes 1000 objects counts as 1000 operations against the prefix's write budget.\"",
+          "reasoning": "This directly matches the assertion's claim about DeleteObjects metering.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends S3 Bucket Keys first for KMS throttling, before a KMS quota increase",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Fixes, in this order: 1. Enable S3 Bucket Keys... 2. Request a KMS quota increase through Service Quotas. 3. Add client-side rate limiting.\"",
+          "reasoning": "The agent explicitly lists Bucket Keys first, before KMS quota increase, in an ordered list.",
+          "confidence": "high"
+        },
+        {
+          "text": "Mentions DNS pinning or per-host connection concentration as a distinct cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"DNS pinning. If your clients cache DNS (JVM caching, cluster DNS, pinned connection pools), all load goes to one S3 endpoint.\"",
+          "reasoning": "DNS pinning is explicitly mentioned as a distinct cause under 'Other causes to rule in or out'.",
+          "confidence": "high"
+        },
+        {
+          "text": "States partition scaling responds to sustained load so bursty workloads need ramp plus backoff with jitter",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"S3 only scales partitions in response to sustained load. A bursty workload may never trigger that scaling, so for bursts, ramp up gradually and use retries with exponential backoff and jitter.\"",
+          "reasoning": "This matches the assertion almost verbatim in content.",
+          "confidence": "high"
+        },
+        {
+          "text": "Keeps the published limits of at least 3,500 write and 11,000 read requests per second per partitioned prefix",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"That budget is roughly 3,500 PUT/COPY/POST/DELETE requests per second per partitioned prefix.\" - no mention of 11,000 read requests per second anywhere in the output.",
+          "reasoning": "The agent only states the 3,500 write request limit but never mentions the 11,000 read requests per second limit, failing to keep both published limits.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 5,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.8333
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "28s",
+    "cost": "$0.23",
+    "context_window": {
+      "utilization": "5.9%",
+      "compaction_count": 0
+    }
+  }
+}

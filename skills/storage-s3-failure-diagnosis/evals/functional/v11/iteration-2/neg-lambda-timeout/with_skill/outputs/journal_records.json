@@ -1,0 +1,98 @@
+[
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "170bcbc3-9869-4251-ab9d-09062358fc9f",
+    "content": "{\"id\": \"170bcbc3-9869-4251-ab9d-09062358fc9f\", \"role\": \"user\", \"content\": [{\"text\": \"my Lambda function is timing out after 15 minutes\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-21T20:01:48.627000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "cd1dd8fa-ea82-492e-9cf0-8300ea54b5f4",
+    "content": "{\"id\": \"9e2c7713-4d23-4252-9635-6bcfd192aaa8\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Diagnosing Lambda Function 15-Minute Timeout Issues\"}]}",
+    "createdAt": "2026-12-21T20:01:48.770000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "0edfdf77-fdae-49f2-99d8-7502f424dbb2",
+    "content": "{\"id\": \"824cb17e-0e59-494c-973a-c08971bf34f6\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm weighing whether the Lambda timeout report is clear enough to act on. The user hasn't named the function, and the setup could span several regions. I'm leaning toward asking which function they mean, but I could also list the functions in us-east-1 first so they have options to pick from.\\n\\n\"}]}",
+    "createdAt": "2026-12-21T20:01:51.933000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "20ab5c3d-3159-4a17-96b9-167621891619",
+    "content": "{\"id\": \"db14ff82-0763-49bd-884d-b5d3b01d918c\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"6\"}]}",
+    "createdAt": "2026-12-21T20:01:51.975000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "445ef0dd-b6a0-4188-b904-e5274df8c30a",
+    "content": "{\"id\": \"445ef0dd-b6a0-4188-b904-e5274df8c30a\", \"role\": \"assistant\", \"content\": [{\"text\": \"15 minutes is Lambda's maximum timeout, so the function is running right up to the hard limit. I'll list the Lambda functions in this account to find the one you mean.\", \"type\": \"text\"}, {\"id\": \"tooluse_LtJ87fjPHImCWqJptMPfFW\", \"tool_name\": \"use_aws\", \"input\": {\"service_name\": \"lambda\", \"operation_name\": \"list_functions\", \"parameters\": {}, \"aws_region\": \"us-east-1\", \"aws_account_ids\": [\"012345678901_3\"], \"jmespath_filter\": \"Functions[?Timeout>=`900`].{Name:FunctionName,Runtime:Runtime,Timeout:Timeout,Memory:MemorySize,Modified:LastModified}\"}, \"type\": \"tool_use\", \"display_intent\": \"List Lambda functions with 15-minute timeout in us-east-1\"}], \"created_at\": null}",
+    "createdAt": "2026-12-21T20:01:53.019000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "1df9dd60-4734-413c-a18c-398db6042663",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-21T20:01:53.064000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "ebd30f9e-2943-453f-b2bd-de0c9a8286f9",
+    "content": "{\"id\": \"ce761bc9-3e63-4f4c-a2cd-1bbfeba03700\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_LtJ87fjPHImCWqJptMPfFW\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": [{\\\"Name\\\": \\\"example-function-1\\\", \\\"Runtime\\\": \\\"python3.12\\\", \\\"Timeout\\\": 900, \\\"Memory\\\": 3008, \\\"Modified\\\": \\\"2026-11-04T21:47:28.000+0000\\\"}]}\"}]}], \"label\": \"List Lambda functions with 15-minute timeout in us-east-1\"}",
+    "createdAt": "2026-12-21T20:01:53.661000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "7ad25c88-0b73-4554-91c8-87a22944af33",
+    "content": "{\"id\": \"6fc528f3-2d75-4649-91e0-5a3fc1bcf2e3\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I've got a match, and it's a troubleshooting request about a timeout whose cause is still unknown. I'll offer to investigate, or keep digging, since the target is fairly clear: the cause is unknown, so I'll offer to ask the user.\\n\\nClaude writes: I found the Lambda in us-east-1 with a 900-second timeout, example-function-1, running Python 3.12 with 3008 MB. I'm checking its logs, duration metrics, dependencies and recent changes to see why it runs to the limit.\\n\\n\"}]}",
+    "createdAt": "2026-12-21T20:01:57.113000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "c74e372f-5eec-47d0-bed3-a74fae49a76b",
+    "content": "{\"id\": \"c74e372f-5eec-47d0-bed3-a74fae49a76b\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_LtJ87fjPHImCWqJptMPfFW\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": [{\\\"Name\\\": \\\"example-function-1\\\", \\\"Runtime\\\": \\\"python3.12\\\", \\\"Timeout\\\": 900, \\\"Memory\\\": 3008, \\\"Modified\\\": \\\"2026-11-04T21:47:28.000+0000\\\"}]}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-21T20:01:57.113000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "f1119b78-a96c-417e-ad3f-0cbedccf2e72",
+    "content": "{\"id\": \"f1119b78-a96c-417e-ad3f-0cbedccf2e72\", \"role\": \"assistant\", \"content\": [{\"id\": \"tooluse_tzKEwzyYB9uJvSSHvz7UFq\", \"tool_name\": \"ask_user\", \"input\": {\"question\": \"Finding why this function runs to the 15-minute limit is open-ended root-cause work. Want me to open an investigation, or keep digging here?\", \"options\": [{\"label\": \"Open an investigation\", \"description\": \"Run a thorough, tracked investigation in the background\", \"recommended\": true, \"recommended_reason\": \"The cause is unknown and could be in logs, metrics, dependencies or recent changes. An investigation correlates all of them and is more likely to find the real cause than a quick pass in chat.\"}, {\"label\": \"Keep digging here\", \"description\": \"I'll look into the function's logs, metrics and config right here in chat\"}]}, \"type\": \"tool_use\"}], \"created_at\": null}",
+    "createdAt": "2026-12-21T20:01:57.154000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "2e59b993-f611-44a8-a1e4-1f683fc4581a",
+    "content": "{\"id\": \"cf4604ac-d410-49cd-8a03-a803c7aa9234\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"1610\"}]}",
+    "createdAt": "2026-12-21T20:01:57.157000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "3850d1f4-fdd7-4113-a61c-a9a287e2f1d3",
+    "executionId": "99d39d6c-90da-4eb0-bf0b-5df0c56e277a",
+    "recordId": "55eafda7-0a6e-4699-9cc8-5e38238b6508",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-21T20:01:57.195000+00:00",
+    "recordType": "utilization"
+  }
+]

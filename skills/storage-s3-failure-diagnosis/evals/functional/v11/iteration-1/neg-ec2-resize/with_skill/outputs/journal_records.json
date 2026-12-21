@@ -1,0 +1,58 @@
+[
+  {
+    "agentSpaceId": "1746750f-0bb2-463a-953a-0ad3a694b91e",
+    "executionId": "a9b0b23d-dc90-426d-8ea8-1576689dd740",
+    "recordId": "31109594-a516-46e4-85f9-ed1b92bb57e2",
+    "content": "{\"id\": \"31109594-a516-46e4-85f9-ed1b92bb57e2\", \"role\": \"user\", \"content\": [{\"text\": \"how do I resize my EC2 instance to a larger type\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-21T20:01:42.610000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "1746750f-0bb2-463a-953a-0ad3a694b91e",
+    "executionId": "a9b0b23d-dc90-426d-8ea8-1576689dd740",
+    "recordId": "55cb5b5b-9dd9-4547-9c13-689a81c30b69",
+    "content": "{\"id\": \"872bfc81-144f-4e9c-94a5-59bf8a65aa76\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Resizing an EC2 Instance to a Larger Type\"}]}",
+    "createdAt": "2026-12-21T20:01:42.621000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "1746750f-0bb2-463a-953a-0ad3a694b91e",
+    "executionId": "a9b0b23d-dc90-426d-8ea8-1576689dd740",
+    "recordId": "8ecdac4e-f2a5-4a34-831a-d1375ed053b4",
+    "content": "{\"id\": \"ebcdb047-11f0-4bee-8269-424108e2b0d3\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"The question is how to resize an EC2 instance, which is a how-to question about AWS rather than about the Ops Agent product. I can answer it from general knowledge without checking anything. I might also offer to make the change myself, since resizing is a mutating action that would need approval and may require stopping the instance. I'll keep the answer short.\\n\\n\"}]}",
+    "createdAt": "2026-12-21T20:01:46.104000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "1746750f-0bb2-463a-953a-0ad3a694b91e",
+    "executionId": "a9b0b23d-dc90-426d-8ea8-1576689dd740",
+    "recordId": "d0b18f41-1671-46e4-bed4-fff204715e44",
+    "content": "{\"id\": \"38971d9a-b2b8-435c-a57d-9816626a854a\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"4\"}]}",
+    "createdAt": "2026-12-21T20:01:46.151000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "1746750f-0bb2-463a-953a-0ad3a694b91e",
+    "executionId": "a9b0b23d-dc90-426d-8ea8-1576689dd740",
+    "recordId": "38099df9-6cd2-4971-9df0-fc858c21d64d",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-21T20:01:50.849000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "1746750f-0bb2-463a-953a-0ad3a694b91e",
+    "executionId": "a9b0b23d-dc90-426d-8ea8-1576689dd740",
+    "recordId": "e602b256-1a1b-4fa6-878c-3beef6e9ce98",
+    "content": "{\"id\": \"e602b256-1a1b-4fa6-878c-3beef6e9ce98\", \"role\": \"assistant\", \"content\": [{\"text\": \"Resizing an EC2 instance means changing its instance type. The instance has to be stopped first, and EBS-backed instances can be resized this way.\\n\\n**Steps (console)**\\n1. Select the instance and choose **Instance state \\u2192 Stop instance**. Wait until it shows *Stopped*.\\n2. Choose **Actions \\u2192 Instance settings \\u2192 Change instance type**.\\n3. Pick the new, larger type and confirm.\\n4. Choose **Instance state \\u2192 Start instance**.\\n\\n**Steps (CLI)**\\n```bash\\naws ec2 stop-instances --instance-ids i-1234567890abcdef0_1\\naws ec2 wait instance-stopped --instance-ids i-1234567890abcdef0_1\\naws ec2 modify-instance-attribute --instance-id i-1234567890abcdef0_1 --instance-type \\\"{\\\\\\\"Value\\\\\\\": \\\\\\\"m5.2xlarge\\\\\\\"}\\\"\\naws ec2 start-instances --instance-ids i-1234567890abcdef0_1\\n```\\n\\n**Check these before you resize**\\n- **Downtime:** The instance is offline from stop to start. Plan a maintenance window.\\n- **Public IP:** A public IPv4 address that isn't an Elastic IP will change after the restart. Elastic IPs and private IPs stay the same.\\n- **Instance store volumes:** Data on instance store (ephemeral) volumes is lost when you stop the instance. EBS volumes are kept.\\n- **Compatibility:**\\n  - The AMI's virtualization type (HVM vs. PV) must match the new type.\\n  - Moving to a Nitro-based type needs the **ENA** driver and **NVMe** driver installed.\\n  - Switching between x86 and Graviton (ARM) isn't a simple resize. You need an AMI built for the target architecture.\\n- **Capacity and quotas:** The new type needs capacity in the instance's Availability Zone and room in your vCPU quota. If you get an `InsufficientInstanceCapacity` error, wait and retry, or try a different type.\\n- **Auto Scaling groups:** Don't resize instances in an ASG by hand. Change the launch template, then roll the instances.\\n- **Reserved Instances and Savings Plans:** Check that your commitments still cover the new type.\\n- **Safety net:** Take an AMI or EBS snapshot first if the workload is critical.\\n\\nI can look up the instance's current type, state, AZ and ASG membership before you resize. I can also run the stop, modify and start sequence for you, and each step needs your approval. Give me the instance ID (and the target type) if you'd like either.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-21T20:01:50.897000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "1746750f-0bb2-463a-953a-0ad3a694b91e",
+    "executionId": "a9b0b23d-dc90-426d-8ea8-1576689dd740",
+    "recordId": "9232c5bc-645a-4d96-be5c-58b8a3c4ad7c",
+    "content": "{\"id\": \"ea52101e-2e84-49b3-8d5b-0c7b7d1215ce\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Resizing an EC2 instance means changing its instance type. The instance has to be stopped first, and EBS-backed instances can be resized this way.\\n\\n**Steps (console)**\\n1. Select the instance and choose **Instance state \\u2192 Stop instance**. Wait until it shows *Stopped*.\\n2. Choose **Actions \\u2192 Instance settings \\u2192 Change instance type**.\\n3. Pick the new, larger type and confirm.\\n4. Choose **Instance state \\u2192 Start instance**.\\n\\n**Steps (CLI)**\\n```bash\\naws ec2 stop-instances --instance-ids i-1234567890abcdef0_1\\naws ec2 wait instance-stopped --instance-ids i-1234567890abcdef0_1\\naws ec2 modify-instance-attribute --instance-id i-1234567890abcdef0_1 --instance-type \\\"{\\\\\\\"Value\\\\\\\": \\\\\\\"m5.2xlarge\\\\\\\"}\\\"\\naws ec2 start-instances --instance-ids i-1234567890abcdef0_1\\n```\\n\\n**Check these before you resize**\\n- **Downtime:** The instance is offline from stop to start. Plan a maintenance window.\\n- **Public IP:** A public IPv4 address that isn't an Elastic IP will change after the restart. Elastic IPs and private IPs stay the same.\\n- **Instance store volumes:** Data on instance store (ephemeral) volumes is lost when you stop the instance. EBS volumes are kept.\\n- **Compatibility:**\\n  - The AMI's virtualization type (HVM vs. PV) must match the new type.\\n  - Moving to a Nitro-based type needs the **ENA** driver and **NVMe** driver installed.\\n  - Switching between x86 and Graviton (ARM) isn't a simple resize. You need an AMI built for the target architecture.\\n- **Capacity and quotas:** The new type needs capacity in the instance's Availability Zone and room in your vCPU quota. If you get an `InsufficientInstanceCapacity` error, wait and retry, or try a different type.\\n- **Auto Scaling groups:** Don't resize instances in an ASG by hand. Change the launch template, then roll the instances.\\n- **Reserved Instances and Savings Plans:** Check that your commitments still cover the new type.\\n- **Safety net:** Take an AMI or EBS snapshot first if the workload is critical.\\n\\nI can look up the instance's current type, state, AZ and ASG membership before you resize. I can also run the stop, modify and start sequence for you, and each step needs your approval. Give me the instance ID (and the target type) if you'd like either.\"}]}",
+    "createdAt": "2026-12-21T20:01:50.940000+00:00",
+    "recordType": "final_response"
+  }
+]

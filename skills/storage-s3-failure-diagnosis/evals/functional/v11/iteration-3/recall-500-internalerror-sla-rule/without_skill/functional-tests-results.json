@@ -1,0 +1,77 @@
+{
+  "version": "v11",
+  "iteration": 3,
+  "eval_id": "recall-500-internalerror-sla-rule",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output specifically requires referencing the published S3 SLA numeric thresholds (99.9% request availability for S3 Standard, S3 Express One Zone, Glacier Flexible Retrieval, Glacier Deep Archive \u2192 >0.1% error rate is out of SLA; 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval \u2192 >1% is out of SLA), measured per request type/storage class in 5-minute intervals, and using these thresholds to classify severity (High/Critical vs Low). The agent's response gives qualitative guidance (rate is low and steady vs. jumps or stays high, retries succeed vs fail, narrow pattern, reproducible 500 on same object is worth raising) but never mentions the actual SLA percentages (99.9%/0.1%, 99.0%/1%), the 5-minute measurement interval, or the specific storage class groupings and their SLA tiers. It also doesn't explicitly map outcomes to severity levels (High/Critical/Low) as described. While the response does correctly note that a persistently reproducible 500 on one object is worth a case (partially matching \"reproducible 500 is worth raising regardless of rate\"), it misses the core quantitative SLA-based decision framework that the expected output centers on. This is a significant gap in substance, not just wording.</reasoning>\n<parameter name=\"evidence\">The agent's response never mentions \"99.9%\", \"0.1%\", \"99.0%\", \"1%\", \"5-minute interval\", or explicit SLA tiers for different storage classes (S3 Standard vs Intelligent-Tiering/Standard-IA/etc.). It instead relies on generic qualitative heuristics like \"The rate jumps or stays high\" and \"The rate is low and steady\" without the SLA-based numeric threshold.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Gives 99.9% for S3 Standard and an above-0.1% error rate as outside the commitment",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output never mentions 99.9% availability or a 0.1% error rate threshold for S3 Standard. It discusses 'low and steady' rates and CloudWatch 5xx metrics but gives no SLA percentage figures.",
+          "reasoning": "No mention of the S3 Standard SLA commitment (99.9%) or the 0.1% error threshold anywhere in the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval, with above 1% outside it",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval, 99.0% SLA, or a 1% error threshold anywhere in the output.",
+          "reasoning": "The response does not discuss SLA percentages for any storage class other than vague qualitative guidance; the specific 99.0%/1% figures required by the assertion are absent.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the SLA is measured in five-minute intervals per request type and storage class",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention any five-minute interval measurement window. It only says 'Measure the rate... watch 5xxErrors against AllRequests in CloudWatch' without specifying the SLA measurement interval.",
+          "reasoning": "No statement about SLA being measured in five-minute intervals per request type and storage class is present.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a reproducible 500 is escalation-worthy regardless of rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Retries keep failing. The same request returns 500 across several backed-off retries, or one object or prefix fails persistently.\" This is listed under 'Worth a support case' independent of the overall error rate.",
+          "reasoning": "The agent explicitly states that reproducible/persistent 500s (even for a single object/prefix) warrant a support case, regardless of whether the overall rate is high, matching the assertion that a reproducible 500 is escalation-worthy regardless of rate.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Classifies a below-threshold non-reproducible 500 as expected, retry with backoff",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Retries succeed... The rate is low and steady... Your client retries correctly. You use an AWS SDK with its default retry settings, or your own code backs off exponentially with jitter.\" Also: \"Occasional 500 InternalError responses from S3 are expected... AWS tells you to retry them.\"",
+          "reasoning": "The agent classifies low, non-reproducible 500 errors (retries succeed, rate low/steady) as expected and recommends retrying with exponential backoff and jitter, matching the assertion.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.4
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "13s",
+    "cost": "$0.11",
+    "context_window": {
+      "utilization": "4.9%",
+      "compaction_count": 0
+    }
+  }
+}

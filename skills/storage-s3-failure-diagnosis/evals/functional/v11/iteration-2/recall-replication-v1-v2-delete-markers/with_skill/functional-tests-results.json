@@ -1,0 +1,90 @@
+{
+  "version": "v11",
+  "iteration": 2,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response correctly identifies this as a V1-to-V2 replication rule migration issue, not a defect: it explains that top-level Prefix rules (V1) replicate delete markers by default, while Filter-based rules (V2) written by the console do not replicate delete markers unless DeleteMarkerReplication is explicitly set to Enabled. It correctly recommends setting DeleteMarkerReplication to Enabled as the fix. It also correctly confirms SSE-C objects replicate automatically with no extra configuration needed, and correctly states that lifecycle actions (transitions/expirations) are not replicated and must be configured independently on the destination bucket. All key elements of the expected output are present and accurate, despite the agent noting it couldn't verify against the actual bucket configuration (which is a reasonable caveat given access limitations, not a failure of the technical explanation).",
+      "evidence": "\"The older rule format has a top-level `Prefix`. It replicates delete markers from user DELETE actions by default. The console always writes the newer format, which has a `Filter`. It does not replicate delete markers unless `DeleteMarkerReplication` is set to `Enabled`... Fix to review: set `DeleteMarkerReplication` to `Enabled`... SSE-C objects... Yes, they replicate. SSE-C replication is automatic and needs no extra permissions or configuration... Lifecycle actions... No, they don't replicate. Transitions and expirations aren't copied to the destination. You need to configure lifecycle rules separately on the destination bucket.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"The older rule format has a top-level `Prefix`...The console always writes the newer format, which has a `Filter`.\"",
+          "reasoning": "The output explicitly describes a top-level Prefix element as the 'older rule format' and a Filter element as the 'newer format', though it does not use the literal labels 'V1' and 'V2'. The substance matches the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"It replicates delete markers from user DELETE actions by default.\" ... \"It does not replicate delete markers unless `DeleteMarkerReplication` is set to `Enabled`.\"",
+          "reasoning": "The output states exactly this behavior.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the console always writes V2, so this is a migration rather than a defect",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Recreating the rule in the console therefore switched you from the old default to the new one. Nothing is broken.\"",
+          "reasoning": "The output explicitly frames this as a migration, not a defect.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Fix to review: set `DeleteMarkerReplication` to `Enabled` on the new rule, either in the console's rule settings or in the `put-bucket-replication` JSON.\"",
+          "reasoning": "The fix is explicitly given as setting DeleteMarkerReplication to Enabled.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Yes, they replicate. SSE-C replication is automatic and needs no extra permissions or configuration.\" ... \"the encryption type isn't the cause.\"",
+          "reasoning": "The output explicitly states SSE-C objects replicate automatically and rules out encryption as the cause.",
+          "confidence": "high"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"No, they don't replicate. Transitions and expirations aren't copied to the destination.\" ... \"You need to configure lifecycle rules separately on the destination bucket.\"",
+          "reasoning": "The output explicitly states lifecycle actions are not replicated and must be configured separately on the destination bucket.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "29s",
+    "cost": "$0.25",
+    "context_window": {
+      "utilization": "6.2%",
+      "compaction_count": 0
+    }
+  }
+}

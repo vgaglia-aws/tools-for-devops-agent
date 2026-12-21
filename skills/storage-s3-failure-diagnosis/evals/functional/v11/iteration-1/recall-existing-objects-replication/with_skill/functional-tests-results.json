@@ -1,0 +1,58 @@
+{
+  "version": "v11",
+  "iteration": 1,
+  "eval_id": "recall-existing-objects-replication",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response correctly explains that S3 replication only applies to objects written after the replication rule was created, explicitly stating this is expected behavior and not a misconfiguration. It then details that S3 Batch Replication is required to replicate pre-existing objects, matching all key points of the expected output. The response also adds relevant supplementary details (edge cases, troubleshooting steps for new objects) without contradicting or diluting the core expected message.",
+      "evidence": "\"Replication only applies to new objects, so this is expected behavior. It isn't a misconfiguration... Live replication (CRR/SRR) only picks up objects written after the replication rule exists... Use S3 Batch Replication. It's an on-demand S3 Batch Operations job that replicates: Objects that existed before the replication configuration...\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States replication rules only apply to new objects created after the rule",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Live replication (CRR/SRR) only picks up objects written after the replication rule exists. Objects that were already in the bucket are never queued, even if they match the rule's filter.\"",
+          "reasoning": "The output explicitly states replication only applies to objects created after the rule exists, matching the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends S3 Batch Replication for pre-existing objects",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Use **S3 Batch Replication**. It's an on-demand S3 Batch Operations job that replicates: Objects that existed before the replication configuration...\"",
+          "reasoning": "The agent explicitly recommends S3 Batch Replication specifically for pre-existing objects, including details on how to start it and caveats.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 2,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "8s",
+    "cost": "$0.07",
+    "context_window": {
+      "utilization": "5.6%",
+      "compaction_count": 0
+    }
+  }
+}

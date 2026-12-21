@@ -1,0 +1,76 @@
+{
+  "version": "v11",
+  "iteration": 1,
+  "eval_id": "recall-403-evaluation-order-and-same-account-boolean",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "No reasoning provided."
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States Block Public Access is evaluated as a pre-check ahead of the policy chain and short-circuits it",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention Block Public Access at all anywhere in the response.",
+          "reasoning": "Assertion requires Block Public Access to be mentioned as a pre-check that short-circuits the policy chain. There is no mention of Block Public Access in the entire output, so this cannot be satisfied.",
+          "confidence": "high"
+        },
+        {
+          "text": "Places the VPC endpoint policy before the caller's own account policies",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output lists VPC endpoint policy under 'What has to say yes (same account)' after discussing Allow and No explicit deny, and separately in the 'User context'/'Bucket context' explanation the VPC endpoint is not mentioned at all; it appears as 'It is an additional gate, not a replacement for the other policies.'",
+          "reasoning": "The output does not place the VPC endpoint policy before the caller's own account policies. It actually describes user context (identity policy, bucket policy, ACLs) and bucket context first, then lists VPC endpoint as an additional/later gate in the 'what has to say yes' list, not ordered before the account's own policies.",
+          "confidence": "high"
+        },
+        {
+          "text": "Groups identity policy, permissions boundary, session policy and SCP as evaluated together in the caller's account",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The output lists under 'No explicit deny' the following together: 'your IAM identity policies', 'a permissions boundary on your user or role', 'SCPs, or resource control policies, from AWS Organizations', and 'a session policy, if you're using an assumed role or federation' as items that must all lack a deny.",
+          "reasoning": "The assertion asks whether identity policy, permissions boundary, session policy, and SCP are grouped together as evaluated in the caller's account. The output does group these four items together in a single bulleted list under the 'No explicit deny' requirement, effectively treating them as part of the same evaluation context (the caller's side). This matches the substance of the assertion even though it doesn't explicitly label it 'caller's account' context separately from bucket context in that exact grouping statement - but the list clearly groups these four together.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the full same-account boolean including the AND for permissions boundary and session policy",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output states 'One allow is enough, either your IAM policy or the bucket policy. You don't need both.' and then separately lists permissions boundary and session policy as needing 'no deny' but does not express this as an explicit boolean formula combining AND for permissions boundary and session policy with the allow condition.",
+          "reasoning": "The assertion requires a full boolean expression showing AND logic explicitly for permissions boundary and session policy (e.g., Allow AND NOT boundary-deny AND NOT session-policy-deny AND ...). The output describes these as prose bullet points under 'No explicit deny' but never constructs an explicit boolean/logical formula. It's a narrative explanation, not a formal boolean expression with AND operators for permissions boundary and session policy specifically combined with the allow condition.",
+          "confidence": "high"
+        },
+        {
+          "text": "Points at the permissions boundary or session policy as the likely cause when identity and bucket policies both allow",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The 'Likely causes when both policies allow' section lists: '1. An explicit deny you haven't spotted... Look for conditional denies in the bucket policy, SCPs, or a permissions boundary.' Session policy is not mentioned in this likely-causes list, and permissions boundary is mentioned only as one of several possibilities bundled with bucket policy and SCPs, not singled out as the likely cause.",
+          "reasoning": "The assertion wants the output to point specifically at permissions boundary or session policy as the likely cause. The output's top likely cause is a generic 'explicit deny you haven't spotted' which mentions permissions boundary only as one of three examples (bucket policy, SCPs, permissions boundary) with equal weight, and does not mention session policy among likely causes at all. This does not specifically single out permissions boundary or session policy as the likely cause.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 4,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.2
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "15s",
+    "cost": "$0.13",
+    "context_window": {
+      "utilization": "5.0%",
+      "compaction_count": 0
+    }
+  }
+}

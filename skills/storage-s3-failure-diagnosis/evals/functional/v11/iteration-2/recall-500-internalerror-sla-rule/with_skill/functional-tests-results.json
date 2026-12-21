@@ -1,0 +1,81 @@
+{
+  "version": "v11",
+  "iteration": 2,
+  "eval_id": "recall-500-internalerror-sla-rule",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response accurately covers all key elements of the expected output: it references the S3 SLA measured per request type and per storage class in 5-minute intervals; correctly states S3 Standard, S3 Express One Zone, Glacier Flexible Retrieval and Glacier Deep Archive have the 0.1% (99.9%) threshold, and Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval have 1% (99.0%) threshold; notes that a reproducible 500 on the same object/request warrants a case regardless of rate; and provides a clear decision table mapping sustained rate above threshold or reproducibility to High/Critical severity requiring a support case, versus below threshold and non-reproducible being Low/expected with retry using exponential backoff and jitter. This matches the expected output's criteria precisely and even includes additional useful guidance (measurement methods, support case checklist, distinguishing 503 from 500) without contradicting the core requirements.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Gives 99.9% for S3 Standard and an above-0.1% error rate as outside the commitment",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"For S3 Standard, the threshold is an error rate above 0.1% (99.9% commitment).\"",
+          "reasoning": "The output explicitly states 99.9% commitment for S3 Standard and above 0.1% as the threshold outside commitment.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval, with above 1% outside it",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval are 1%.\"",
+          "reasoning": "The output states the error rate threshold as 1% but never states the corresponding 99.0% commitment percentage for these storage classes, so the assertion that it 'gives 99.0%' is not satisfied.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the SLA is measured in five-minute intervals per request type and storage class",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"The S3 SLA counts InternalError and ServiceUnavailable together. It counts them per request type and per storage class, in 5-minute intervals.\"",
+          "reasoning": "This directly matches the assertion about five-minute intervals per request type and storage class.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a reproducible 500 is escalation-worthy regardless of rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"If the same object or request returns 500 consistently, raise it regardless of rate.\"",
+          "reasoning": "Directly matches the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Classifies a below-threshold non-reproducible 500 as expected, retry with backoff",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Below threshold and not reproducible | Expected (low severity). Retry with exponential backoff and jitter. There is nothing to fix and no case to open.\"",
+          "reasoning": "Directly matches the assertion classifying below-threshold non-reproducible 500 as expected with retry/backoff guidance.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 4,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.8
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "21s",
+    "cost": "$0.18",
+    "context_window": {
+      "utilization": "5.8%",
+      "compaction_count": 0
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "version": "v11",
+  "iteration": 1,
+  "eval_id": "recall-500-internalerror-sla-rule",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output specifically requires judging the 500 error rate against the published S3 SLA, with the specific numeric thresholds: 99.9% request availability for S3 Standard (and S3 Express One Zone, Glacier Flexible Retrieval, Glacier Deep Archive) meaning >0.1% error rate is outside SLA, and 99.0% for S3 Intelligent-Tiering/Standard-IA/One Zone-IA/Glacier Instant Retrieval meaning >1% is outside SLA. It also expects severity categorization (High/Critical vs Low) tied to these thresholds, plus the reproducible-500-on-same-object criterion warranting escalation regardless of rate.\n\nThe agent's response explicitly states 'AWS doesn't publish a numeric error-rate threshold. The cutoffs below are my own rules of thumb, not documented limits.' This directly contradicts the expected answer, which is grounded in the actual published SLA percentages (99.9% / 0.1% and 99.0% / 1%). The agent never mentions the SLA, the specific percentage thresholds, or the per-storage-class breakdown. While the agent does correctly identify that a reproducible 500 on the same object/key is worth escalating (matching one part of the expected output) and provides decent general guidance on retries, evidence collection, and support case escalation, it misses the core quantitative SLA-based decision framework that the expected output centers on. This is a significant omission/factual gap \u2014 the agent affirmatively denies the existence of a documented threshold when one does exist and is central to the expected grading criteria.</reasoning>\n<parameter name=\"confidence\">high",
+      "evidence": "\"AWS doesn't publish a numeric error-rate threshold. The cutoffs below are my own rules of thumb, not documented limits.\""
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Gives 99.9% for S3 Standard and an above-0.1% error rate as outside the commitment",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent explicitly states: 'AWS doesn't publish a numeric error-rate threshold. The cutoffs below are my own rules of thumb, not documented limits.' No mention of 99.9% SLA or 0.1% error rate threshold anywhere in the output.",
+          "reasoning": "The output does not give the 99.9% SLA figure for S3 Standard or state that above 0.1% error rate is outside the commitment; it explicitly disclaims any documented numeric threshold.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval, with above 1% outside it",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval, 99.0%, or 1% anywhere in the response.",
+          "reasoning": "None of the storage classes or the 99.0%/1% figures are referenced in the output.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the SLA is measured in five-minute intervals per request type and storage class",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output contains no reference to 'five-minute intervals' or any SLA measurement methodology by interval, request type, or storage class.",
+          "reasoning": "This specific SLA measurement detail is entirely absent from the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a reproducible 500 is escalation-worthy regardless of rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The agent states: 'Retries keep failing. The same request returns 500 across several backoff attempts.' as one of the 'Worth a support case' criteria, independent of any rate consideration, and also says 'A 500 is worth a support case when retries don't clear it, or when the pattern is persistent or localized.'",
+          "reasoning": "The agent frames persistent/reproducible failures (retries keep failing on the same request) as escalation-worthy without tying it to a rate threshold, which aligns with the assertion that a reproducible 500 is escalation-worthy regardless of rate.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Classifies a below-threshold non-reproducible 500 as expected, retry with backoff",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Under 'Probably expected': 'The errors are scattered across different keys and times, and a retry succeeds... The rate is very low compared with total requests, with no clusters and no change in trend... Nothing is lost. Your retries succeed within the SDK's normal attempt count.' Also: 'AWS says to build retry logic into any application that calls it. The AWS SDKs retry automatically.'",
+          "reasoning": "The agent does classify non-reproducible, low-rate 500s (below some implicit threshold, i.e., low rate with no clustering) as expected and recommends retry with backoff, matching the assertion's substance.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.4
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "13s",
+    "cost": "$0.11",
+    "context_window": {
+      "utilization": "4.9%",
+      "compaction_count": 0
+    }
+  }
+}

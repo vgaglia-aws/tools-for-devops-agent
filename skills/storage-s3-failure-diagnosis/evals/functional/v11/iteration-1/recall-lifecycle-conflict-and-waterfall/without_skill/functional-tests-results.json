@@ -1,0 +1,77 @@
+{
+  "version": "v11",
+  "iteration": 1,
+  "eval_id": "recall-lifecycle-conflict-and-waterfall",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent correctly identifies that Intelligent-Tiering wins over Standard-IA, correctly notes the exception that Glacier Flexible Retrieval and Deep Archive beat Intelligent-Tiering, correctly states One Zone-IA cannot transition to Glacier Instant Retrieval (consistent with expected output's point about multi-AZ durability requirement, though the agent attributes it slightly differently as 'lifecycle doesn't support this' rather than explicitly citing the durability reason), correctly notes this requires a copy operation rather than a lifecycle transition (matching 'No transition moves to a warmer class; that requires a copy'), and correctly mentions the 90-day minimum storage duration for Glacier Instant Retrieval. The agent's response covers the core substantive points: Intelligent-Tiering precedence, the Glacier Flexible/Deep Archive exception, the One Zone-IA to Glacier Instant Retrieval impossibility, the need for a copy operation instead of lifecycle, and minimum storage durations. While the agent doesn't enumerate the full precedence hierarchy (delete beats transition, transition beats delete-marker, shorter expiration honored) or give the complete minimum duration table (missing Deep Archive's 180 days and the pro-rated early-deletion charge), it hits the key points that would be most relevant to this specific question. The core answer and reasoning align well with the expected output's substance, though it is less comprehensive on the full precedence rules and durations table.",
+      "confidence": "medium"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States Intelligent-Tiering wins over Standard-IA in the conflict",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Intelligent-Tiering wins, and no, One Zone-IA can't go to Glacier Instant Retrieval.\" and \"Your objects will therefore go to Intelligent-Tiering, and the Standard-IA rule has no effect on them.\"",
+          "reasoning": "The output explicitly states Intelligent-Tiering wins over Standard-IA",
+          "confidence": "high"
+        },
+        {
+          "text": "States Glacier Flexible Retrieval and Deep Archive outrank Intelligent-Tiering",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Intelligent-Tiering is an exception. S3 Lifecycle favors it over every other class except Glacier Flexible Retrieval and Glacier Deep Archive.\"",
+          "reasoning": "The output explicitly states Glacier Flexible Retrieval and Deep Archive outrank Intelligent-Tiering",
+          "confidence": "high"
+        },
+        {
+          "text": "States permanent deletion beats transition and transition beats delete-marker creation",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of 'delete', 'deletion', or 'delete marker' anywhere in the output",
+          "reasoning": "The output never discusses permanent deletion, delete-marker creation, or their precedence relative to transitions",
+          "confidence": "high"
+        },
+        {
+          "text": "States One Zone-IA cannot transition to Glacier Instant Retrieval and gives the multi-AZ durability reason",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"Lifecycle doesn't support this. From One Zone-IA, rules can only move objects to Glacier Flexible Retrieval or Glacier Deep Archive.\" - no mention of durability, AZ, or multi-AZ reasoning",
+          "reasoning": "The output states One Zone-IA cannot transition to Glacier Instant Retrieval, but does not give the multi-AZ durability reason - it only states the lifecycle rule limitation without explaining why",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the minimum storage durations of 30, 90 and 180 days for the applicable classes",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"Glacier Instant Retrieval has a 90-day minimum storage duration.\" - no mention of 30-day (Standard-IA/One Zone-IA) or 180-day (Glacier Deep Archive) minimums",
+          "reasoning": "The output only mentions a 90-day minimum storage duration for Glacier Instant Retrieval; it does not mention 30 or 180 day minimums for other classes",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.4
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "9s",
+    "cost": "$0.08",
+    "context_window": {
+      "utilization": "5.4%",
+      "compaction_count": 0
+    }
+  }
+}

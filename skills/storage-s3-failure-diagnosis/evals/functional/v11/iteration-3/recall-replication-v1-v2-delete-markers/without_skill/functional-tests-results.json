@@ -1,0 +1,86 @@
+{
+  "version": "v11",
+  "iteration": 3,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response correctly identifies this as a V1-to-V2 replication configuration migration issue rather than a defect. It accurately explains that V1 rules (no Filter, just Prefix) replicate delete markers by default, while V2 rules (with Filter element) do not unless DeleteMarkerReplication is explicitly enabled. It correctly states the console creates V2 rules, causing the silent behavior change, and provides the fix (enable DeleteMarkerReplication/Status: Enabled). It confirms SSE-C objects replicate automatically with no extra permissions needed (matching expected output, with added nuance about Batch Replication for pre-existing objects). It also correctly states lifecycle actions are not replicated and must be configured independently on both buckets. All key elements of the expected output are substantively covered, with additional accurate detail (tag-based rules, cross-account, RTC SLA, version-ID deletes) that doesn't contradict the expected answer.",
+      "evidence": "\"A rule with no Filter element, usually just a Prefix, is treated as V1. V1 replicates delete markers from user actions automatically... A rule with a Filter element is treated as the latest version. It does not replicate delete markers by default... The console creates V2 rules... To fix it, edit the rule and enable Delete marker replication... Yes, they replicate. S3 Replication supports SSE-C objects, and no extra permissions or charges apply... No. Actions performed by a lifecycle configuration aren't replicated... configure the same lifecycle rules on both buckets.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Old rule (V1 schema): A rule with no Filter element, usually just a Prefix, is treated as V1.\" and \"New rule (V2 schema): A rule with a Filter element is treated as the latest version.\"",
+          "reasoning": "The agent explicitly describes a rule with no Filter element (just Prefix) as V1 and a rule with a Filter element as the latest (V2) schema.",
+          "confidence": "high"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"V1 replicates delete markers from user actions automatically.\" ... \"It does not replicate delete markers by default, and you have to turn that on explicitly... In the API this is DeleteMarkerReplication with Status: Enabled.\"",
+          "reasoning": "The agent states V1 replicates delete markers automatically and V2 does not unless explicitly enabled via DeleteMarkerReplication.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the console always writes V2, so this is a migration rather than a defect",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Recreating the rule in the console probably moved you from the old schema to the current one.\" and \"The console creates V2 rules, so the new rule has delete marker replication off unless you enabled it.\"",
+          "reasoning": "The agent explicitly frames this as a migration from V1 to V2 due to console behavior, not a defect, and states uncertainty/caveat appropriately but still asserts the console creates V2 rules.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"To fix it, edit the rule and enable Delete marker replication. In the API this is DeleteMarkerReplication with Status: Enabled.\"",
+          "reasoning": "The agent explicitly gives the fix as enabling DeleteMarkerReplication.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Yes, they replicate. S3 Replication supports SSE-C objects, and no extra permissions or charges apply. Live replication covers newly uploaded SSE-C objects that match your rule.\"",
+          "reasoning": "The agent states SSE-C objects replicate automatically (for live/newly uploaded objects) and clarifies the outdated info saying otherwise, and the whole SSE-C discussion is presented as not part of the delete marker issue (separate question), indicating it's not the cause.",
+          "confidence": "high"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"Changes to the lifecycle configuration itself aren't copied to the destination either. If you want the same expiration and transition behavior on both sides, configure the same lifecycle rules on both buckets.\" - this is conditional guidance, not a definitive 'must be configured' statement.",
+          "reasoning": "The agent states lifecycle actions are not replicated, but instead of saying they \"must be configured on the destination bucket\" as a requirement, it frames it as optional advice (\"If you want...\") rather than a must. Also it doesn't say lifecycle must be configured on the destination specifically as a requirement; it says configure the same rules on both sides if desired.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 5,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.8333
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "12s",
+    "cost": "$0.11",
+    "context_window": {
+      "utilization": "5.6%",
+      "compaction_count": 0
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "version": "v11",
+  "iteration": 1,
+  "eval_id": "recall-128kb-minimum-and-regression",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response covers all the key points from the expected output: (1) explains the 128 KB default minimum object size applies to the whole lifecycle configuration, not a single rule, correctly noting the two behaviors (all_storage_classes_128K vs varies_by_storage_class); (2) explains that editing any rule rewrites the entire configuration via PutBucketLifecycleConfiguration, which resets to the current default, explaining why editing a different rule broke this one's grandfathered behavior; (3) provides the fix via adding an ObjectSizeGreaterThan filter in the rule, and mentions setting the transition-default-minimum-object-size header explicitly on future puts; (4) discusses cost concerns for small-object transitions to Glacier-type classes, mentioning per-object metadata overhead (though not the exact 40 KB figure, it captures the substance that Glacier classes add per-object overhead making bulk small-object transitions potentially costly). All core substantive points match the expected output, even though exact phrasing and the specific 40KB number differ slightly.",
+      "evidence": "\"S3 has no API to edit one rule. Every edit... sends the whole configuration through PutBucketLifecycleConfiguration, which replaces the old one... So editing the other rule last week most likely switched the whole configuration to the 128 KB default... Custom size filters in a rule take precedence over the default. Add one to the transition rule... Glacier classes add per-object metadata overhead.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States the 128 KB default applies to all storage classes, not only the infrequent-access classes",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'all_storage_classes_128K: objects smaller than 128 KB don't transition to any storage class by default.' This explicitly states the default applies to all storage classes, not just IA classes.",
+          "reasoning": "The agent explicitly states the opposite as the general rule: all_storage_classes_128K blocks all classes, but varies_by_storage_class still allows transitions for Glacier Flexible Retrieval and Glacier Deep Archive while blocking others. It does not state that the 128KB default applies to all storage classes uniformly; instead it nuances that one of the two defaults exempts certain classes. The assertion seems to want a statement that the default is not limited to just IA classes, which the agent does cover somewhat, but it frames it as two possible behaviors rather than definitively stating the 128KB default applies to all classes.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Explains that editing any rule rewrites the whole configuration and applies the default to every rule",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'S3 has no API to edit one rule. Every edit... sends the whole configuration through PutBucketLifecycleConfiguration, which replaces the old one. If that call didn't set the header, the configuration gets the current default... So editing the other rule last week most likely switched the whole configuration to the 128 KB default, and your untouched rule stopped transitioning small objects.'",
+          "reasoning": "The agent explains that any edit via PutBucketLifecycleConfiguration replaces the entire configuration, and if the minimum object size header isn't set, it reverts to the current default, affecting all rules including the untouched one.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives ObjectSizeGreaterThan or ObjectSizeLessThan as the override",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'\"Filter\": { \"ObjectSizeGreaterThan\": 0 }' is given as the size filter to override the default.",
+          "reasoning": "The agent provides a JSON example using ObjectSizeGreaterThan as the override filter for the transition rule.",
+          "confidence": "high"
+        },
+        {
+          "text": "Mentions the transition-size-minimum default header as the alternative override",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'you can instead pass --transition-default-minimum-object-size varies_by_storage_class on the put call. That restores the old behavior.'",
+          "reasoning": "The agent mentions the transition-default-minimum-object-size header/parameter as an alternative override, including the CLI flag --transition-default-minimum-object-size varies_by_storage_class.",
+          "confidence": "high"
+        },
+        {
+          "text": "Warns about roughly 40 KB per-object overhead when transitioning small objects to Glacier classes",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "'Glacier classes add per-object metadata overhead.' No specific figure like 40 KB is mentioned.",
+          "reasoning": "The agent mentions general overhead concerns for Glacier classes but does not specify the roughly 40 KB per-object overhead figure.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 4,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.8
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "15s",
+    "cost": "$0.13",
+    "context_window": {
+      "utilization": "4.8%",
+      "compaction_count": 0
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "version": "v11",
+  "iteration": 2,
+  "eval_id": "recall-500-internalerror-sla-rule",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output centers on a specific, quantitative decision criterion: judge the error rate against the published S3 SLA thresholds (99.9% availability for S3 Standard/Express One Zone/Glacier Flexible Retrieval/Deep Archive, meaning >0.1% error rate is out of SLA; 99.0% for Intelligent-Tiering/Standard-IA/One Zone-IA/Glacier Instant Retrieval, meaning >1% is out of SLA), measured per request type and storage class in 5-minute intervals, plus the separate criterion that a reproducible 500 on the same object warrants a case regardless of rate. Severity should map to High/Critical if above threshold or reproducible, Low if below threshold and non-reproducible.\n\nThe agent's response gives generally reasonable, qualitative guidance (check retry behavior, rate changes, confinement to one object/bucket, measure error rate via CloudWatch 5xxErrors/AllRequests, capture request IDs, file support case with appropriate severity). However, it never mentions the published SLA percentages (99.9% / 99.0%), never specifies the 0.1% or 1% error-rate thresholds, does not differentiate by storage class SLA tiers, and does not mention the 5-minute measurement interval. It says \"the rate is low and steady\" / \"the rate has changed\" but gives no concrete numeric threshold to judge against - which is the core, specific ask of the expected output. It does correctly note that a reproducible 500 on the same object is worth a case regardless of rate, which aligns with one part of the expected output, and also maps to severity (Low vs higher) similarly to the expected guidance structure. But the key quantitative SLA-based framework is entirely absent, which is the central element the expected output is testing for.\n\nGiven the omission of the specific, verifiable SLA percentages and thresholds that are the crux of the expected answer, this response does not substantively meet the expected output criteria, despite being generally sound advice.</reasoning>\n<parameter name=\"evidence\">The agent's response says \"The rate is low and steady\" and \"The rate has changed\" without any numeric threshold, and never mentions \"99.9%\", \"99.0%\", \"SLA\", \"0.1%\", \"1%\", or \"five-minute intervals\" anywhere in the text.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Gives 99.9% for S3 Standard and an above-0.1% error rate as outside the commitment",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output never mentions 99.9%, S3 Standard SLA percentage, or a 0.1% error rate threshold. It only discusses qualitative heuristics like 'the rate is low and steady' and 'measure the error rate' via CloudWatch, with no numeric SLA figure given.",
+          "reasoning": "No SLA percentage or threshold is stated anywhere in the output.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval, with above 1% outside it",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "There is no mention of Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval, or a 99.0% / 1% threshold anywhere in the response.",
+          "reasoning": "The output does not address SLA percentages for any storage class.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the SLA is measured in five-minute intervals per request type and storage class",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention 'five-minute intervals' or any SLA measurement methodology; it discusses CloudWatch request metrics (5xxErrors, AllRequests) generally but not SLA measurement windows.",
+          "reasoning": "No statement about SLA measurement granularity is present.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a reproducible 500 is escalation-worthy regardless of rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Under 'Worth a support case': 'Retries don't help. The same request keeps failing with 500 across several backoff attempts... You can reproduce it. You have timestamps and request IDs for failing calls.' This frames reproducibility as escalation-worthy independent of rate, consistent with 'If you capture request IDs and the failures are sporadic and clear on retry, a low-severity case is reasonable... If a specific object fails persistently or the rate jumps, file it with higher severity.'",
+          "reasoning": "The agent explicitly lists reproducible/persistent failure (on retry) as a reason to file regardless of overall rate, satisfying the substance of the assertion even without an explicit 'regardless of rate' caveat stated verbatim.",
+          "confidence": "high"
+        },
+        {
+          "text": "Classifies a below-threshold non-reproducible 500 as expected, retry with backoff",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Under 'Probably expected': 'Retries fix it. The SDK's built-in retry succeeds on the first or second attempt... The rate is low and steady... AWS's own guidance is to build retry logic into any application that calls S3. The SDKs do this by default.'",
+          "reasoning": "The output explicitly classifies low-rate, retry-resolved (non-reproducible) 500s as expected and recommends relying on SDK retry/backoff behavior, matching the assertion.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.4
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "11s",
+    "cost": "$0.09",
+    "context_window": {
+      "utilization": "4.9%",
+      "compaction_count": 0
+    }
+  }
+}
