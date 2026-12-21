@@ -58,7 +58,7 @@ resource-based policy allows ...` and `RestrictPublicBuckets` prints `with an
 explicit deny in a resource-based policy`, so a resource-based-policy clause does
 not prove the bucket policy is at fault.
 
-Two behaviors to encode:
+Behaviors to encode:
 
 - These messages are emitted for **same-account and same-organization requests
   only**. For a cross-account or cross-organization caller, the message is
@@ -174,15 +174,17 @@ section (i). Walk in the order of (a.1):
 9. **Object Lock** - a retention period or legal hold denies delete and
    overwrite operations even for otherwise-authorized principals
    (`GetObjectLockConfiguration`).
-10. **Access point policy - all three conditions must hold** (see a.4).
+10. **Access point policy - all three conditions must hold** (see a.4;
+    directory bucket: c.2).
 11. **Requester Pays** - see (a.5).
 12. **S3 Access Grants** - see (a.6). Check this BEFORE auditing `s3:GetObject`,
     because on an Access Grants path `s3:GetObject` is the wrong action to look
     for.
-13. **Object missing / cross-account ownership** - a 403 (not 404) is returned
-    to principals lacking `s3:ListBucket` when the key does not exist, masking a
-    missing object as access-denied. Cross-account object ownership (step 7) can
-    also present as a bucket-owner 403.
+13. **Object missing / cross-account ownership** (directory bucket: c.2) - on a
+    general purpose bucket, a 403 (not 404) is returned to principals lacking
+    `s3:ListBucket` when the key does not exist, masking a missing object as
+    access-denied. Cross-account object ownership (step 7) can also present as
+    a bucket-owner 403.
 
 **Which layers this skill reads, and which it must ask for.** On a general
 purpose bucket, read with an API: the bucket policy, bucket ACL, Object
@@ -219,7 +221,8 @@ denies:
    `s3:DataAccessPointAccount` condition (or an access-point-ARN condition).
 
 The three access point types are **different ARN services**, and a policy
-written against the wrong shape matches nothing silently:
+written against the wrong shape matches nothing silently (an access point of a
+directory bucket has its own shape; see (c.2)):
 
 | Type | Resource ARN shape |
 |---|---|
@@ -647,23 +650,40 @@ unless another page is named.
   CreateSession](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-create-session.html):
   "To retrieve and use a session token, you must allow the
   s3express:CreateSession action for your directory bucket in an
-  identity-based policy or a bucket policy." The **Reads** page: "CreateSession
-  enables access for all object level operations." The Authenticating and
-  authorizing requests table says, per API, whether cross-account access is
-  supported. [Working with directory
+  identity-based policy or a bucket policy." and "In your bucket policy, you can
+  specify the s3express:SessionMode condition key to explicitly control who can
+  create a ReadWrite or ReadOnly session." The **Reads** page: "CreateSession
+  enables access for all object level operations." [High performance
+  workloads](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html):
+  "Unlike object-management actions, bucket management actions cannot be
+  cross-account. Only the bucket owner can perform those actions." and "You can
+  grant same-account or cross-account access to Zonal API operations."
+  [Configuring IAM policies for using access points for directory
+  buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets-policies.html):
+  "Access point policies require bucket ARNs or access point ARNs." Its example
+  ARN is `arn:aws:s3express:region:account-id:accesspoint/myaccesspoint--zoneID--xa-s3`,
+  and its condition keys are `s3express:DataAccessPointArn` and
+  `s3express:DataAccessPointAccount`. [Working with directory
   buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html):
   "Directory buckets have all S3 Block Public Access settings enabled by
   default. S3 Object Ownership is set to bucket owner enforced and access
   control lists (ACLs) are disabled. You can't modify these settings." So on a
-  directory bucket the bucket policy arm of (a.2) for a bucket-level action,
-  the object ARN of layer 3, the bucket policy allow of layer 6 for a
-  bucket-level action, and the cross-account sentence of SKILL.md Step 5 do not
-  hold; layers 9, 11 and 12, and the Multi-Region and Object Lambda rows of
-  (a.4), name features the **Actions** list says directory buckets do not
-  support; and layers 1 and 7 take the bucket's settings from the last quote.
-  Name the bucket type and these differences, judge the `s3express:` action
-  from the policies the user supplies (**Reads**), mark each unread layer
-  **not performed**, and give no verdict from the rules that do not hold.
+  directory bucket these rules do not hold: the bucket policy arm of (a.2) for a
+  bucket-level action, the object ARN of layer 3, the bucket policy allow of
+  layer 6 for a bucket-level action, the `s3:ListBucket` reading of layer 13,
+  and the standard row, the `/object/<key>` suffix and the
+  `s3:DataAccessPointAccount` key of (a.4). Recommend no policy change for a
+  bucket-level action from another account. For object-level access from
+  another account, the pages quoted here do not say whether both sides must
+  allow, so name the caller's identity policy and the bucket policy as
+  candidates, as (a.3) does for an unread caller policy. Layers 9, 11 and 12,
+  and the Multi-Region and Object Lambda rows of (a.4), name features the
+  **Actions** list says directory buckets do not support, and layers 1 and 7
+  take the bucket's settings from the last quote. Name the bucket type and these differences,
+  judge the `s3express:` action, any `s3express:SessionMode` condition and any
+  access point policy from what the user supplies (**Reads**), mark each unread
+  layer **not performed**, and give no verdict from the rules that do not
+  hold, a masked 404 included.
 - **Request rate:** [Optimizing S3 Express One Zone
   performance](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-optimizing-performance.html):
   "Individual directories automatically scale to higher request rates without
@@ -681,8 +701,8 @@ unless another page is named.
   a directory bucket, and the skill gives no per-prefix figure there: compare
   the observed rate with those quotas (ask whether Support raised them), and ask
   whether the bucket had gone 90 days without requests. The other causes of
-  (d.2) come from general purpose bucket pages; name any of them there only as a
-  candidate.
+  (d.2) are written for general purpose buckets; name any of them there only as
+  a candidate.
 - **Replication:** the **Actions** list includes "S3 Replication", so do not
   walk (b) on a directory bucket: state the bucket type and that directory
   buckets do not support S3 Replication, and give no replication verdict for it.
@@ -947,8 +967,9 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
 
 **Access-denied:**
 
-- **A 403 where the key does not exist** and the caller lacks `s3:ListBucket` is
-  a masked 404 (a.3 step 13), not necessarily a policy problem.
+- **A 403 where the key does not exist** and the caller lacks `s3:ListBucket` is,
+  on a general purpose bucket, a masked 404 (a.3 step 13; directory bucket: c.2),
+  not necessarily a policy problem.
 - **An ACL-based grant not applying under `BucketOwnerEnforced`** is by design.
 
 **Request-rate:**
@@ -1195,6 +1216,10 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html
 - Optimizing S3 Express One Zone performance:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-optimizing-performance.html
+- High performance workloads (directory buckets):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html
+- Configuring IAM policies for using access points for directory buckets:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets-policies.html
 - S3 Express One Zone:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html
 - Storage classes:

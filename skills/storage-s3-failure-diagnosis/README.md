@@ -94,7 +94,8 @@ trigger conditions.
 
 ## Inputs
 
-- All families: `bucket`, `region`, `accountId`.
+- All families: `bucket`, `region`, `accountId`, and the bucket type (general
+  purpose or directory bucket).
 - access-denied: failing `requesterArn`, `operation`, exact `errorCode`/message,
   same-account vs cross-account, access point / Requester Pays involvement.
 - replication: rule ID(s), destination bucket + account, KMS usage.
