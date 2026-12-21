@@ -876,8 +876,8 @@ answer.
   a member account in AWS Organizations, use **centralized root access** with
   **Privileged root actions in member accounts** enabled, from the management
   account or the delegated administrator for IAM; otherwise the **account root
-  user**. The IAM pages state: "Select **Privileged root actions in member
-  accounts** to allow the management account and the delegated administrator
+  user**. The IAM pages state: "Select Privileged root actions in member
+  accounts to allow the management account and the delegated administrator
   for IAM to perform certain tasks that require root user credentials"
   ([id_root-enable-root-access](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html))
   and "Once you launch a privileged session, you can delete a misconfigured
@@ -1017,8 +1017,8 @@ implying it passed.
   https://repost.aws/knowledge-center/s3-troubleshoot-403
 - Regain access after accidentally denying access in a bucket policy:
   https://repost.aws/knowledge-center/s3-accidentally-denied-access
-- Centralized root access / root user management:
-  https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-access-management.html
+- AWS account root user:
+  https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html
 - Centralize root access for member accounts (capabilities to enable):
   https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html
 - Perform a privileged task on a member account:
@@ -1058,7 +1058,7 @@ implying it passed.
 - Working with delete markers:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html
 - Lifecycle on S3 Express One Zone directory buckets:
-  https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-lifecycle.html
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-objects-lifecycle.html
 - S3 Express One Zone:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html
 - Storage classes:
