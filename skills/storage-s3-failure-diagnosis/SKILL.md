@@ -177,15 +177,14 @@ itself a finding.
 
 Load the family's section from the reference map and walk it end to end before
 writing any finding. Every branch, threshold and quoted figure comes from that
-section, not from memory. Any single explicit deny wins, and any missing allow
-across the chain is an implicit deny.
+section, not from memory. On a directory bucket, (c.2) says which rules of each
+tree do not hold. Any single explicit deny wins, and any missing allow across
+the chain is an implicit deny.
 
 - **access-denied:** walk (a.0) to (a.7) in order: the enhanced error clause
   first, then the evaluation order in which Block Public Access runs ahead of the
   policy chain (and can surface as a resource-based-policy clause), the
-  same-account rule, the layer walk (identity policy, permissions boundary,
-  session policy, SCP, bucket policy, KMS, Object Ownership and ACLs, Object
-  Lock, access points, Requester Pays, Access Grants) and the masked 404.
+  same-account rule, the layer walk (a.3) and the masked 404.
 - **replication:** record the configuration schema version (b.1) before judging
   delete markers; then what replicates and what does not (b.2), the branch walk
   (b.3), the lifecycle consequence of a backlog (b.4) and, for a failed job,
@@ -196,8 +195,9 @@ across the chain is an implicit deny.
   versioning interplay (c.7) and where the evidence lives (c.8).
 - **request-rate:** separate 500 InternalError from 503 SlowDown (d.1) and quote
   that section's two SLA rows in every 500 verdict; for 503, rule each of the
-  seven causes in (d.2) in or out by name and quote the per-prefix request-rate
-  pair; read (d.3) before recommending a prefix redesign.
+  seven causes in (d.2) in or out by name and, on a general purpose bucket,
+  quote the per-prefix request-rate pair; read (d.3) before recommending a
+  prefix redesign.
 
 **Check every finding against the false-signal rules in section (e)** before
 recording it. Suppressing a false signal is itself a reportable INFO observation:
@@ -262,10 +262,10 @@ Emit a Markdown report named `s3-diagnosis-<bucket>-<YYYY-MM-DD>.md` containing:
    APIs returned "not configured" or were unreadable, and whether the enhanced
    403 context string was present and which layer it named (it outranks every
    control-plane read).
-3. The decision-tree path taken and the root cause. Whenever the requester and
-   bucket are in different accounts, state that access requires an allow on
-   BOTH sides (the requester's identity policy AND the bucket's resource
-   policy) and that a missing allow on either side is an implicit deny. Include
+3. The decision-tree path taken and the root cause. On a general purpose
+   bucket (directory bucket: c.2), whenever the requester and bucket are in
+   different accounts, state that access requires an allow on BOTH sides
+   (the requester's identity policy AND the bucket's resource policy) and that a missing allow on either side is an implicit deny. Include
    the **suppressed false signals** as INFO observations with their reason, and
    the service-event caveat from Step 4b.
 4. The specific recommended fix (Step 4), as review-only guidance.

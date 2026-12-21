@@ -23,14 +23,16 @@ The four families:
    operation (full key ARN, not an alias, cross-account), Object Lock, access
    points (all three requirements and the three ARN shapes), Requester Pays,
    **S3 Access Grants** (`s3:GetDataAccess`, not `s3:GetObject`), and the masked
-   404.
+   404. For a directory bucket, see `references/REFERENCE.md` section
+   (c.2).
 2. **Replication failures and stalls** - the V1 vs V2 configuration schema and its
    opposite delete-marker defaults, rule status, IAM role, destination ownership +
    KMS (including the Bucket-Keys-dependent encryption context), what does and
    does not replicate (lifecycle actions do not; SSE-C does), Object Lock's
    `--token`, RTC's 15-minute commitment and its carve-outs, and a full **Batch
    Replication** module (two IAM roles, the status filter, the four job errors,
-   restore-before-replicate).
+   restore-before-replicate). For a directory bucket, see
+   `references/REFERENCE.md` section (c.2).
 3. **Lifecycle rule conflicts** - the replication-status gate that blocks
    lifecycle entirely, the directory-bucket model, the six-rule conflict
    precedence where Intelligent-Tiering is favored over other classes aside from
@@ -41,10 +43,12 @@ The four families:
    general purpose bucket; for a directory bucket, see
    `references/REFERENCE.md` section (c.2)).
 4. **Request-rate throttling (503 SlowDown) and 500 InternalError** - the seven
-   distinct 503 causes with their own remedies (per-prefix limits, same-key
+   distinct 503 causes with their own remedies (per-prefix limits on a general
+   purpose bucket, same-key
    inconsistent PUT throttling, batch DELETE metered per object, DNS pinning,
    cross-region COPY bandwidth, KMS throttling, hot object) and the published SLA
-   thresholds plus the reproducibility rule for judging a 500.
+   thresholds plus the reproducibility rule for judging a 500. For a directory
+   bucket, see `references/REFERENCE.md` section (c.2).
 
 Plus four cross-family modules: false-signal suppression rules, a service-event
 pre-check, hard-stop referrals (where AWS policy prevents anyone from doing it

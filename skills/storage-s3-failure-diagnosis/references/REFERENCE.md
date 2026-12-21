@@ -17,6 +17,9 @@ S3 authorization is a layered evaluation. The mental model:
 - **Absent an explicit deny, the principal needs an explicit `Allow`** from an
   applicable policy; if none applies, the result is an **implicit deny**.
 
+This tree is written for general purpose buckets; for a directory bucket, (c.2)
+says which of its rules do not hold.
+
 ### (a.0) Read the error message FIRST: enhanced context strings
 
 Since August 2024 S3 emits an enhanced 403 message that names the policy type
@@ -64,8 +67,9 @@ Two behaviors to encode:
   involved" from a message that does not mention one.
 - Two cases where the message is absent even for a same-account or
   same-organization request: a denial by a **VPC endpoint policy** on a
-  same-organization request, and a request to a **directory bucket**. In both,
-  walk the full tree (for a directory bucket's configuration, see (c.2)).
+  same-organization request, and a request to a **directory bucket**. For the
+  first, walk the full tree; for a directory bucket, walk it with the
+  differences in (c.2).
 
 Record in Step 1 whether the enhanced message was present, and state in the
 Step 5 report which layer it named.
@@ -93,7 +97,8 @@ actual order:
 
 ### (a.2) Same-account is not a plain OR
 
-The complete same-account rule is:
+The complete same-account rule on a general purpose bucket (for a directory
+bucket, see (c.2)) is:
 
 ```
 (identity policy OR bucket policy)
@@ -133,8 +138,9 @@ section (i). Walk in the order of (a.1):
    allow. Not readable by this skill from the S3 side; take it from the enhanced
    message or ask the user for the endpoint policy.
 3. **Caller-account policies together** - identity policy allow for the action
-   on the resource ARN (an object action needs the `/*` object ARN, not the
-   bucket ARN), no identity-side deny, permissions boundary allows, session
+   on the resource ARN (on a general purpose bucket, an object action needs the
+   `/*` object ARN, not the bucket ARN; directory bucket: c.2), no
+   identity-side deny, permissions boundary allows, session
    policy allows, no SCP deny. An SCP deny cannot be overridden by any resource
    or identity policy.
 4. **Resource control policy (RCP)** - an Organizations RCP attached above the
@@ -146,9 +152,10 @@ section (i). Walk in the order of (a.1):
 5. **Bucket owner explicit deny** - common shapes: deny when
    `aws:SecureTransport=false`, deny when an SSE header is missing, deny by
    `aws:PrincipalOrgID`, deny by source VPC or source IP.
-6. **Resource owner allow** - a bucket policy `Allow` covering this principal,
-   action, and resource ARN. Cross-account requires an allow on BOTH sides: the
-   caller's identity policy AND the bucket policy.
+6. **Resource owner allow** (directory bucket: c.2) - a bucket policy `Allow`
+   covering this principal, action, and resource ARN. On a general purpose
+   bucket, cross-account requires an allow on BOTH sides: the caller's identity
+   policy AND the bucket policy.
 7. **ACL / Object Ownership** - `GetBucketOwnershipControls`. If
    `BucketOwnerEnforced`, ACLs are disabled and access is policy-only, so an
    ACL-based grant the caller expected will not apply. If ownership is
@@ -195,8 +202,8 @@ standard access point that is not in an account the agent can read (the access
 point owner rule, a.4), the configuration and policy of a
 Multi-Region or Object Lambda Access Point (a.4), and any directory-bucket
 configuration (c.2). This skill does not read a cross-account caller's identity
-policy: say so, and name both sides of the cross-account requirement as
-candidates.
+policy: say so, and, on a general purpose bucket, name both sides of the
+cross-account requirement as candidates.
 
 ### (a.4) Access points: three requirements and three ARN shapes
 
@@ -404,9 +411,10 @@ outranks the control-plane reads.
 
 ## (b) Replication Decision Tree
 
-Sources: `GetBucketReplication`, `GetBucketVersioning`, `GetBucketEncryption`,
-and CloudWatch `ReplicationLatency`, `BytesPendingReplication`,
-`OperationsPendingReplication`.
+Sources on a general purpose bucket: `GetBucketReplication`,
+`GetBucketVersioning`, `GetBucketEncryption`, and CloudWatch
+`ReplicationLatency`, `BytesPendingReplication`, `OperationsPendingReplication`.
+For a directory bucket, see (c.2).
 
 ### (b.1) Record the configuration schema version first
 
@@ -578,8 +586,9 @@ retention does nothing until day 90.
 
 ### (c.2) Bucket type check
 
-On **S3 Express One Zone directory buckets**, lifecycle works differently.
-Quotes in this section are from [Working with S3 Lifecycle for directory
+On **S3 Express One Zone directory buckets**, lifecycle works differently, and
+so do authorization, request rates and replication. Quotes in this section
+are from [Working with S3 Lifecycle for directory
 buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-objects-lifecycle.html)
 unless another page is named.
 
@@ -588,9 +597,10 @@ unless another page is named.
   Lifecycle for directory buckets doesn't support transition actions between
   storage classes." [Differences for directory
   buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-differences.html)
-  lists "S3 Object Lock", "S3 Versioning", "S3 Replication", "Object tags", "S3
-  Event Notifications" and "Server access logs" among the features directory
-  buckets do not support.
+  lists "S3 Object Lock", "Requester Pays", "S3 Access Grants", "S3
+  Multi-Region Access Points", "S3 Object Lambda Access Points", "S3
+  Versioning", "S3 Replication", "Object tags", "S3 Event Notifications" and
+  "Server access logs" among the features directory buckets do not support.
 - **Reads:** [Authorizing Regional endpoint API operations with
   IAM](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-security-iam.html):
   "With directory buckets, you must use the S3 Express One Zone namespace to
@@ -628,9 +638,57 @@ unless another page is named.
   CloudTrail." So without a trail that logs those data events, an empty
   CloudTrail result is not evidence of no lifecycle activity, or of no denial,
   on a directory bucket either; ask for that trail.
+- **Access-denied:** [Authenticating and authorizing
+  requests](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-authenticating-authorizing.html):
+  "The access control boundary for directory buckets is set only at the bucket
+  level." and "Access to bucket-level actions can be granted only in IAM
+  identity-based policies (user or role), not bucket policies." [Authorizing
+  Zonal endpoint API operations with
+  CreateSession](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-create-session.html):
+  "To retrieve and use a session token, you must allow the
+  s3express:CreateSession action for your directory bucket in an
+  identity-based policy or a bucket policy." The **Reads** page: "CreateSession
+  enables access for all object level operations." The Authenticating and
+  authorizing requests table says, per API, whether cross-account access is
+  supported. [Working with directory
+  buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html):
+  "Directory buckets have all S3 Block Public Access settings enabled by
+  default. S3 Object Ownership is set to bucket owner enforced and access
+  control lists (ACLs) are disabled. You can't modify these settings." So on a
+  directory bucket the bucket policy arm of (a.2) for a bucket-level action,
+  the object ARN of layer 3, the bucket policy allow of layer 6 for a
+  bucket-level action, and the cross-account sentence of SKILL.md Step 5 do not
+  hold; layers 9, 11 and 12, and the Multi-Region and Object Lambda rows of
+  (a.4), name features the **Actions** list says directory buckets do not
+  support; and layers 1 and 7 take the bucket's settings from the last quote.
+  Name the bucket type and these differences, judge the `s3express:` action
+  from the policies the user supplies (**Reads**), mark each unread layer
+  **not performed**, and give no verdict from the rules that do not hold.
+- **Request rate:** [Optimizing S3 Express One Zone
+  performance](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-optimizing-performance.html):
+  "Individual directories automatically scale to higher request rates without
+  requiring you to gradually increase traffic or distribute requests across
+  randomized prefixes." and "Directory buckets distribute load automatically,
+  so you don't need to add entropy to object key prefixes." Working with
+  directory buckets (above) gives the quotas "Each directory bucket: up to
+  200,000 read TPS" and "Each directory bucket: up to 100,000 write TPS", each
+  with "To request a quota increase, contact Support.", and says: "Directory
+  buckets in Availability Zones that receive no requests for at least 90 days
+  transition to an inactive state." "When you make a request to an inactive
+  bucket, it typically returns to an active state within a few minutes. During
+  this transition, reads and writes return an HTTP 503 (Service Unavailable)
+  error code." So cause 1 of (d.2) and the scaling rule of (d.3) do not hold on
+  a directory bucket, and the skill gives no per-prefix figure there: compare
+  the observed rate with those quotas (ask whether Support raised them), and ask
+  whether the bucket had gone 90 days without requests. The other causes of
+  (d.2) come from general purpose bucket pages; name any of them there only as a
+  candidate.
+- **Replication:** the **Actions** list includes "S3 Replication", so do not
+  walk (b) on a directory bucket: state the bucket type and that directory
+  buckets do not support S3 Replication, and give no replication verdict for it.
 
 The CloudTrail and `Deny` rules of (c.8) are for general purpose buckets. Do not
-apply the general-purpose tree to a directory bucket.
+apply the general-purpose lifecycle tree to a directory bucket.
 
 ### (c.3) Rule and filter match
 
@@ -792,9 +850,12 @@ routes to (d.2).
 Do not stop at hot prefix. Several of these have a completely different fix and
 prefix sharding does nothing for them.
 
-1. **Index or partition throttle.** S3 scales per prefix to at least **3,500
-   PUT/COPY/POST/DELETE (write)** and **5,500 GET/HEAD (read)** requests per
-   second per prefix. Exceeding this on one prefix causes SlowDown even when the
+1. **Index or partition throttle** (general purpose bucket; directory bucket:
+   c.2). [Optimizing
+   performance](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html):
+   "Amazon S3 supports at least 3,500 PUT/COPY/POST/DELETE or 11,000 GET/HEAD
+   requests per second per partitioned prefix and automatically scales to higher
+   request rates as your traffic grows." Exceeding this on one prefix causes SlowDown even when the
    bucket overall is lightly loaded. Fix: distribute keys across more prefixes.
 2. **Inconsistent PUT throttling.** Repeated overwrites of the **same key**
    within seconds are throttled, because S3 must coordinate the update across
@@ -829,7 +890,8 @@ prefix sharding does nothing for them.
 
 ### (d.3) Scaling behavior that changes the recommendation
 
-S3 scales partitions in the background in response to **sustained** load, so a
+On a general purpose bucket (directory bucket: c.2), S3 scales partitions in
+the background in response to **sustained** load, so a
 bursty analytics workload may never sustain long enough to trigger it. For those
 workloads, **gradual ramp plus retry with exponential backoff and jitter is the
 whole answer**, and a prefix redesign may not help at all. Always confirm
@@ -893,8 +955,9 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
 
 - **A 500 below the SLA threshold and not reproducible** is expected; retry with
   backoff (d.1).
-- **Throttling on a bursty workload that never sustains** may never trigger
-  background partition scaling; ramp and backoff, not a prefix redesign (d.3).
+- **Throttling on a bursty workload that never sustains**, on a general purpose
+  bucket, may never trigger background partition scaling; ramp and backoff, not
+  a prefix redesign (d.3; directory bucket: c.2).
 
 ---
 
@@ -1124,6 +1187,14 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone-logging.html
 - Authorizing Regional endpoint API operations with IAM (directory buckets):
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-security-iam.html
+- Authenticating and authorizing requests (directory buckets):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-authenticating-authorizing.html
+- Authorizing Zonal endpoint API operations with CreateSession:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-create-session.html
+- Working with directory buckets (Block Public Access, Object Ownership, quotas):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html
+- Optimizing S3 Express One Zone performance:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-optimizing-performance.html
 - S3 Express One Zone:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html
 - Storage classes:

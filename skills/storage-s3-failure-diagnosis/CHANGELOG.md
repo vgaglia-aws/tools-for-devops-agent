@@ -39,6 +39,8 @@ Initial release.
   (`references/REFERENCE.md` section (c.2)), and the two timing
   facts every lifecycle finding states (actions can take days or weeks, and the
   clock is the object's `LastModified` timestamp).
+- Directory buckets: `references/REFERENCE.md` section (c.2) quotes what the
+  AWS pages say differs for each family.
 - Request rate: covers seven causes of 503 SlowDown (partition throttle,
   same-key PUT throttling, per-object DELETE metering, DNS pinning, cross-region
   COPY bandwidth, KMS throttling, hot object) and judges 500 InternalError
