@@ -173,8 +173,8 @@ for b in access kms repl-dst repl-fail-src repl-ok-src lifecycle reqpay; do
   aws s3api get-bucket-ownership-controls --bucket s3diag-eval-$b-$SFX
   aws s3api get-bucket-encryption --bucket s3diag-eval-$b-$SFX
 done
-aws kms list-grants --key-id alias/s3diag-eval-invoices
-aws kms list-grants --key-id alias/s3diag-eval-batches
+aws kms list-grants --key-id "$(aws kms describe-key --key-id alias/s3diag-eval-invoices --query KeyMetadata.KeyId --output text)"
+aws kms list-grants --key-id "$(aws kms describe-key --key-id alias/s3diag-eval-batches --query KeyMetadata.KeyId --output text)"
 ```
 
 `get-bucket-policy-status` returns `NoSuchBucketPolicy` on every bucket except the access bucket,
@@ -199,7 +199,7 @@ whose one statement is a Deny and which reports `IsPublic: false`. Both grant li
 
 ## Teardown
 
-Five buckets are versioned. Empty every bucket of all versions and delete markers (console
+Four buckets are versioned (repl-dst, repl-fail-src, repl-ok-src and lifecycle). Empty every bucket of all versions and delete markers (console
 "Empty", or `aws s3api list-object-versions` then `aws s3api delete-objects` with the returned
 versions and markers), then:
 

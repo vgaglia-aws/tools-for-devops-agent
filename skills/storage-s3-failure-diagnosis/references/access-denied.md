@@ -33,9 +33,9 @@ layers:
 
 | Context clause in the customer's error | Layer, and deny type |
 |---|---|
-| `no service control policy allows the <action> action` | Organizations SCP, implicit |
+| `no service control policy allows the <action> action` | Organizations service control policy (SCP), implicit |
 | `with an explicit deny in a service control policy` | Organizations SCP, explicit |
-| `with an explicit deny in a resource control policy, with policy ARN: ...` | Organizations RCP, explicit. No implicit RCP clause is documented. |
+| `with an explicit deny in a resource control policy, with policy ARN: ...` | Organizations resource control policy (RCP), explicit. No implicit RCP clause is documented. |
 | `no VPC endpoint policy allows the <action> action` | VPC endpoint policy, implicit |
 | `with an explicit deny in a VPC endpoint policy` | VPC endpoint policy, explicit |
 | `no permissions boundary allows the <action> action` | Permissions boundary, implicit |
@@ -99,8 +99,9 @@ not rule one out by where it sits in an order.
 
 ### (a.2) Same-account is not a plain OR
 
-The complete same-account rule on a general purpose bucket (for a directory
-bucket, see (c.2 in lifecycle.md)) is:
+The same-account rule on a general purpose bucket (for a directory bucket, see
+(c.2 in lifecycle.md)), for a bucket policy allow that names the IAM role ARN,
+is:
 
 ```
 (identity policy OR bucket policy)
@@ -113,9 +114,16 @@ The OR: "If either the identity-based policy or the resource-based policy
 within the same account allows the request and the other doesn't, the request
 is still allowed." (policy-eval-basics). A permissions boundary adds an **AND**:
 "The effective permissions are the intersection of both policy types."
-([access_policies_boundaries](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html));
-that page also says when an allow in a resource-based policy is not limited by
-a boundary or a session policy. A same-account 403 whose identity policy looks
+([access_policies_boundaries](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html)),
+said there of an identity policy and a boundary. For a resource-based policy the
+same page depends on the principal it names: "resource-based policies that
+grant permissions to an IAM role ARN are limited by an implicit deny in a
+permissions boundary or session policy", but within the same account a grant
+to "an IAM user ARN (that is not an AWS STS federated user principal session)"
+is "not limited by an implicit deny in an identity-based policy or permissions
+boundary", and "Permissions granted directly to a session are not limited by
+an implicit deny in an identity-based policy, a permissions boundary, or
+session policy." So read the bucket policy's principal before applying the AND. A same-account 403 whose identity policy looks
 correct can be either one, so check both before concluding the bucket policy is
 at fault. A session policy applies when the session was created with one:
 "You can pass inline or managed session policies to this operation"
@@ -126,8 +134,9 @@ at fault. A session policy applies when the session was created with one:
 On a general purpose bucket (for a directory bucket, see (c.2 in lifecycle.md)), use
 `GetBucketPolicy`, `GetBucketAcl`, `GetBucketOwnershipControls`,
 `GetPublicAccessBlock`, `GetBucketEncryption`, `GetAccessPoint` /
-`GetAccessPointPolicy`, and CloudTrail `LookupEvents` (errorCode=AccessDenied)
-to source each check. Two optional reads also source checks: on an
+`GetAccessPointPolicy`, and CloudTrail `LookupEvents` (one lookup attribute
+per call, then the events whose errorCode is AccessDenied) to source each
+check. Two optional reads also source checks: on an
 access-denied diagnosis, `GetBucketRequestPayment` when Requester Pays could
 explain the denial (layer 11), and `ListAccessPoints` when access points matter
 and none is named (layer 10). If either call is refused, use the fallback in
@@ -155,7 +164,7 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    an SCP, or an RCP overrides the allow."
    ([evaluation-logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)). Read the caller's policies and boundary by the role and
    user rows of (i) in cross-family-checks.md.
-4. **Resource control policy (RCP)** - an Organizations RCP attached above the
+4. **Resource control policy** - an Organizations RCP attached above the
    bucket's own account can deny the request no matter what the bucket policy
    says. Readable only by the Organizations row of (i) in cross-family-checks.md; the enhanced message
    names it as `with an explicit deny in a resource control policy, with policy
@@ -196,10 +205,14 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
      account." (UsingKMSEncryption).
    A valid `s3:GetObject` allow still returns 403 when KMS decrypt is denied.
    Read the key policy, key state and grants by the KMS row of (i) in cross-family-checks.md.
-9. **Object Lock** - a retention period or legal hold denies delete and
-   overwrite operations even for otherwise-authorized principals
-   (`GetObjectLockConfiguration`); a legal hold keeps an object version from
-   being "overwritten or deleted"
+9. **Object Lock** (`GetObjectLockConfiguration`) - a retention period or legal
+   hold blocks deleting or overwriting the locked object version, a request that
+   names that version ID: "Placing a retention period or a legal hold on an
+   object protects only the version that's specified in the request. Retention
+   periods and legal holds don't prevent new versions of the object from being
+   created, or delete markers to be added on top of the object." In governance
+   mode, "users can't overwrite or delete an object version or alter its lock
+   settings unless they have special permissions"
    ([object-lock-overview](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-overview.html)).
 10. **Access point policy - all three conditions must hold** (see a.4 in access-points-requester-pays-grants.md;
     directory bucket: c.2 in lifecycle.md).

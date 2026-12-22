@@ -138,7 +138,8 @@ trigger conditions.
   applies; the skill reads it by the ListAccessPoints reading in
   `references/access-points-requester-pays-grants.md` section (a.4). See the runtime-permission table in
   `references/cross-family-checks.md` section (i).
-- **CloudTrail:** LookupEvents filtered on errorCode=AccessDenied. Note that on
+- **CloudTrail:** LookupEvents with one lookup attribute and a time window,
+  keeping the events whose errorCode is AccessDenied. Note that on
   a general purpose bucket **lifecycle actions never appear in CloudTrail** - use
   S3 event notifications or server access logs for lifecycle evidence. For a
   directory bucket, see `references/lifecycle.md` section (c.2).

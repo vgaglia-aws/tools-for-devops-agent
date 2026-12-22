@@ -1,6 +1,6 @@
-# IAM policy template
+# AWS Identity and Access Management (IAM) policy template
 
-Least-privilege, read-only AWS Identity and Access Management (IAM) policy for the `storage-s3-failure-diagnosis` skill.
+Least-privilege, read-only IAM policy for the `storage-s3-failure-diagnosis` skill.
 Attach it to the identity (role) the AWS Ops Agent (formerly AWS DevOps Agent)
 uses when running this skill.
 

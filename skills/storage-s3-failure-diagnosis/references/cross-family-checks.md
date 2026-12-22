@@ -215,8 +215,8 @@ settings), `iam:SimulatePrincipalPolicy`, `s3:GetAccessPointPolicyStatus`,
 `s3:GetBucketPolicyStatus`, `s3:ListAccessGrants` and
 `s3:ListAccessGrantsLocations`, `s3:DescribeJob` and `s3:ListJobs` (Batch
 Replication job status), `s3:ListBucketVersions`, `s3:GetObject` (so no
-`HeadObject`: the agent cannot see an object's replication status, its
-encryption key or its tags), and `s3:ListBucket` outside the `AWSLogs` prefixes
+`HeadObject`: the agent cannot see an object's replication status or its
+encryption key), `s3:GetObjectTagging` (object tags), and `s3:ListBucket` outside the `AWSLogs` prefixes
 that version 19 scopes it to. A session policy is passed in the call that
 creates the session: "You can pass inline or managed session policies to this
 operation" ([AssumeRole](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html)),

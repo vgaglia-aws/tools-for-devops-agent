@@ -151,9 +151,8 @@ doubt, collect the full access-denied set:
 - **Replication schema version.** A rule with a top-level `Prefix` is **V1**; a
   rule with a `Filter` is **V2**. The two have opposite delete-marker defaults
   (b.1 in replication.md).
-- **CloudTrail:** `LookupEvents` filtered on `errorCode = AccessDenied` (and by
-  `eventName`, `resources`, and time window) to find the denying call and
-  principal. On a general purpose bucket **lifecycle actions do NOT appear in
+- **CloudTrail:** `LookupEvents` with one lookup attribute and a time window;
+  keep `errorCode` `AccessDenied` events to find the denying call and principal. On a general purpose bucket **lifecycle actions do NOT appear in
   CloudTrail**, so an empty result is never evidence of "no lifecycle activity";
   recommend S3 event notifications or server access logs instead (c.8 in lifecycle.md; for a
   directory bucket, c.2).

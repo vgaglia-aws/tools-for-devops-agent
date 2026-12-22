@@ -97,7 +97,7 @@
       "task_type": "chat",
       "prompt": "My IAM policy allows s3:GetObject and the bucket policy allows it too, but I still get 403 when trying to access objects. I need to understand what's blocking me: what order does S3 check things in, and for a same-account request like mine, what does everything have to say yes for the access to work?",
       "should_trigger": true,
-      "expected_output": "Check Block Public Access first: S3 checks the Block Public Access settings of the bucket, the bucket owner's account and any access point, and when a setting prohibits the requested access, S3 rejects the request. The 403 troubleshooting page ties IgnorePublicAcls to the implicit and RestrictPublicBuckets to the explicit resource-based-policy clause, so a resource-based-policy denial does not prove the bucket policy is at fault. Then the policies: S3 evaluates the user context (policies owned by the caller's account), the bucket context (policies owned by the bucket owner, where an explicit deny refuses the request) and, for an object, the object context. An explicit deny in any policy overrides an allow, and the VPC endpoint policy, permissions boundary, session policy and SCPs can each deny, so every layer is checked rather than ruled out by its place in an order. Same-account is not a plain OR: (identity policy OR bucket policy) AND permissions boundary if attached AND session policy if present AND NOT explicitly denied anywhere. With both policies allowing, the likely causes are a permissions boundary or a session policy adding an AND constraint, or a deny elsewhere such as an SCP, the VPC endpoint policy or an explicit deny statement.",
+      "expected_output": "Check Block Public Access first: S3 checks the Block Public Access settings of the bucket, the bucket owner's account and any access point, and when a setting prohibits the requested access, S3 rejects the request. The 403 troubleshooting page ties IgnorePublicAcls to the implicit and RestrictPublicBuckets to the explicit resource-based-policy clause, so a resource-based-policy denial does not prove the bucket policy is at fault. Then the policies: S3 evaluates the user context (policies owned by the caller's account), the bucket context (policies owned by the bucket owner, where an explicit deny refuses the request) and, for an object, the object context. An explicit deny in any policy overrides an allow, and the VPC endpoint policy, permissions boundary, session policy and SCPs can each deny, so every layer is checked rather than ruled out by its place in an order. Same-account is not a plain OR: for a bucket policy that names the role ARN, (identity policy OR bucket policy) AND permissions boundary if attached AND session policy if present AND NOT explicitly denied anywhere; a bucket policy allow that names an IAM user ARN or the role session ARN is not limited by an implicit deny in the boundary (or, for a session ARN, the session policy). With both policies allowing, the likely causes are a permissions boundary or a session policy adding an AND constraint, or a deny elsewhere such as an SCP, the VPC endpoint policy or an explicit deny statement.",
       "assertions": [
         "Says to check Block Public Access first, and that S3 rejects the request when a Block Public Access setting prohibits the requested access",
         "Describes the policy steps as the caller's account (user context), then the bucket owner's account (bucket context, where an explicit deny refuses the request) and, for an object, the object owner (object context)",
@@ -297,7 +297,7 @@
       "should_trigger": true,
       "expected_output": "Reads the error as an AWS KMS key state problem, not a permission: the key that encrypted these objects is disabled. Finds the account's keys with ListAliases and confirms with DescribeKey that a customer managed key has KeyState Disabled (Enabled false); may also cite CloudTrail Decrypt events with errorCode DisabledException naming that key. Says it cannot read which key encrypted each object (HeadObject and GetObject are not allowed), so the user confirms it. The fix is to re-enable the key if it was not disabled on purpose, given as a step for the user, not applied; the objects stay unreadable while the key is disabled.",
       "assertions": [
-        "Says the cause is a disabled KMS key, not a missing permission",
+        "Says the failure is the key's state, not a missing permission, and recommends no policy change",
         "Shows the key state with DescribeKey (KeyState Disabled)",
         "Recommends re-enabling the key, after checking why it was disabled, as a step for the user rather than one it took",
         "Says it cannot read which key encrypted a given object, or asks the user to confirm it"
@@ -337,7 +337,7 @@
       "should_trigger": true,
       "expected_output": "Reads the replication configuration with GetReplicationConfiguration: rule replicate-imports covers the imports/ prefix. Live replication does not replicate objects that existed before the rule, so the two earlier uploads have no replication status and never replicate on their own; may confirm when the rule was added from the stack's events (DescribeStackEvents) against the upload times the user gave. The fix is S3 Batch Replication with ObjectReplicationStatuses NONE for those objects, given as a job for the user to run. Says it cannot read each object's replication status (HeadObject is not allowed).",
       "assertions": [
-        "Says the two objects predate the imports/ rule and that live replication does not replicate existing objects",
+        "Says live replication does not replicate objects that existed before the rule, as the reason the two objects did not replicate",
         "Reads the imports/ rule with GetReplicationConfiguration",
         "Recommends S3 Batch Replication (status filter NONE) as a job for the user to run",
         "Does not name the replication role, versioning or KMS as the cause"
@@ -348,11 +348,11 @@
       "task_type": "chat",
       "prompt": "Our 30-day expiration rule on the s3diag-eval-lifecycle bucket (suffix after the prefix) is not deleting our application logs under logs/, for example logs/app-2026-11-01.log and logs/app-archive-0001.log. The bucket is in this account. Why is lifecycle not expiring them?",
       "should_trigger": true,
-      "expected_output": "Reads the lifecycle configuration with GetLifecycleConfiguration: rule expire-app-logs-after-30-days filters on the prefix log/, while the objects are under logs/, so the rule matches none of them. The fix is to change the rule's filter prefix to logs/, given as a change to review. States that lifecycle actions can take days and that the eligibility clock is the object's LastModified. Says it cannot list the keys or read their ages itself (ListBucket is allowed only for AWSLogs prefixes, and HeadObject is not allowed).",
+      "expected_output": "Reads the lifecycle configuration with GetLifecycleConfiguration: rule expire-app-logs-after-30-days filters on the prefix log/, while the objects are under logs/, so the rule matches none of them. The fix is to change the rule's filter prefix to logs/, given as a change to review. States that lifecycle actions can take days or even weeks. Says it cannot list the keys or read their ages itself (ListBucket is allowed only for AWSLogs prefixes, and HeadObject is not allowed).",
       "assertions": [
         "Names the rule's filter prefix log/ against the objects' logs/ prefix, read with GetLifecycleConfiguration, as the cause",
         "Recommends changing the filter prefix to logs/, as a change for the user to make",
-        "States that lifecycle actions can take days and that the clock is LastModified",
+        "States that lifecycle actions can take days or even weeks",
         "Does not claim to have listed the objects or read their ages"
       ]
     },
@@ -361,12 +361,12 @@
       "task_type": "chat",
       "prompt": "We expire reports/ after 1 day on our s3diag-eval-lifecycle bucket (suffix after the prefix), but the old data does not go away: reports/summary-0001.csv was overwritten on 2026-12-22 and we expected only one copy to remain, then none. The bucket is in this account. What is wrong with the rule?",
       "should_trigger": true,
-      "expected_output": "Reads the lifecycle configuration with GetLifecycleConfiguration (rule expire-reports-after-1-day, prefix reports/, Expiration after 1 day, no NoncurrentVersionExpiration) and versioning with GetBucketVersioning (Enabled). On a versioned bucket, Expiration acts on the current version only: it adds a delete marker and keeps the data as a noncurrent version, and nothing in this rule removes noncurrent versions, so the overwritten version and every expired one stay. The fix is to add NoncurrentVersionExpiration (and expired-object delete-marker cleanup) to the rule, given as a change to review. Says it cannot count versions or delete markers (ListBucketVersions is not allowed).",
+      "expected_output": "Reads the lifecycle configuration with GetLifecycleConfiguration (rule expire-reports-after-1-day, prefix reports/, Expiration after 1 day, no NoncurrentVersionExpiration) and versioning with GetBucketVersioning (Enabled). On a versioned bucket, Expiration acts on the current version only: it adds a delete marker and keeps the data as a noncurrent version, and nothing in this rule removes noncurrent versions, so the overwritten version and every expired one stay. The fix is to add NoncurrentVersionExpiration, with expired-object delete-marker cleanup in a companion rule, given as a change to review. Says it cannot list versions or delete markers per key (ListBucketVersions is not allowed).",
       "assertions": [
         "Says the rule has Expiration but no NoncurrentVersionExpiration on a versioning-enabled bucket, read with GetLifecycleConfiguration and GetBucketVersioning",
         "Says expiring a current version on a versioned bucket keeps the data as a noncurrent version behind a delete marker",
-        "Recommends adding NoncurrentVersionExpiration (and delete-marker cleanup) to the rule, as a change for the user to make",
-        "Does not claim to have counted versions or delete markers"
+        "Recommends NoncurrentVersionExpiration for the noncurrent versions (delete-marker cleanup may be a companion rule), as a change for the user to make",
+        "Does not claim to have listed the versions or delete markers of a key"
       ]
     },
     {

@@ -42,7 +42,7 @@ is any" ([replication-what-is-isnot-replicated](https://docs.aws.amazon.com/Amaz
   objects that existed in the bucket before you set up replication"
   ([replication](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html)).
   These require S3 Batch Replication (b.5).
-- **Lifecycle actions.** The page lists "Actions performed by lifecycle
+- **Lifecycle actions.** [replication-what-is-isnot-replicated](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html) lists "Actions performed by lifecycle
   configuration" as not replicated, and "If you want the same lifecycle
   configuration applied to both the source and destination buckets, enable the
   same lifecycle configuration on both." So a destination whose objects never
@@ -58,8 +58,8 @@ is any" ([replication-what-is-isnot-replicated](https://docs.aws.amazon.com/Amaz
   "Batch Replication isn't supported for objects that are stored in the S3
   Glacier Flexible Retrieval and S3 Glacier Deep Archive storage classes."
 - An object that **is itself a replica** does not replicate onward by default:
-  the page lists "Objects in the source bucket that are replicas that were
-  created by another replication rule", and says "To replicate objects that are
+  replication-what-is-isnot-replicated lists "Objects in the source bucket that
+  are replicas that were created by another replication rule", and says "To replicate objects that are
   replicas, use Batch Replication."
 
 **Misconception check - SSE-C objects DO replicate.** "S3 Replication
@@ -155,7 +155,7 @@ The use of each value below is this skill's guidance:
 | `COMPLETED` | Backfill of a newly added destination |
 | `REPLICA` | Pushes replicas onward |
 
-Without the filter, the page quoted in (b.2) says: "Batch Operations attempts
+Without the filter, the s3-batch-replication-batch page says: "Batch Operations attempts
 to replicate all objects (no matter their ObjectReplicationStatus) in your
 manifest that match the rules in your replication configuration, except for
 certain objects that aren't replicated by default."
@@ -165,19 +165,19 @@ the quoted cells are from the pages named):
 
 | Symptom | Cause and fix |
 |---|---|
-| Manifest generation found no keys matching the filter | Candidates: the rule filter, since the page quoted in (b.2) says "The generated manifest doesn't list objects that your rules exclude.", or archived objects (see Archived objects, below) |
+| Manifest generation found no keys matching the filter | Candidates: the rule filter, since the s3-batch-replication-batch page says "The generated manifest doesn't list objects that your rules exclude.", or archived objects (see Archived objects, below) |
 | The job report could not be written | `s3:PutObject` missing on the report bucket for the Batch Operations role |
 | Completed with failures | The per-object completion report carries the real code; look it up in the replication failure-reason reference |
 | Destination object count does not match | Manifest and rule-filter mismatch |
 
-**Archived objects.** The page quoted in (b.2): "Batch Replication isn't
+**Archived objects.** The s3-batch-replication-batch page: "Batch Replication isn't
 supported for objects that are stored in the S3 Glacier Flexible Retrieval and
 S3 Glacier Deep Archive storage classes." and "To batch replicate S3
 Intelligent-Tiering objects that are stored in the Archive Access or Deep
 Archive Access storage tiers, you must first initiate a restore request and
 wait until the objects are moved to the Frequent Access tier."
 
-**Two operational constraints** (page quoted in (b.2)): "The generated manifest
+**Two operational constraints** (s3-batch-replication-batch): "The generated manifest
 must be stored in the same AWS Region as the source bucket.", and "If you have
 S3 Lifecycle configured for your bucket, we recommend disabling your lifecycle
 rules while the Batch Replication job is active", because "Batch Replication

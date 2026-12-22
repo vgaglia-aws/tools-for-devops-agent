@@ -34,8 +34,9 @@ Initial release.
   is refused, the resource is in another account, or the read is not in that
   version.
 - The reference is split into seven files under `references/`, each at most
-  30,000 characters; the single 74,662-character file had come back to the
-  agent as a 3,500-character preview.
+  30,000 characters; the single reference file (81,993 characters when it was
+  split) had come back to the agent as a 3,500-character preview of 74,662
+  characters in the functional runs.
 - Replication: tells V1 from V2 configurations (delete marker replication
   differs between them), lists what does and does not replicate, and covers
   Replication Time Control limits and the Batch Replication roles, manifest and
