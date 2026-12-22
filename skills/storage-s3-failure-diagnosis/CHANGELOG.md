@@ -85,15 +85,15 @@ Initial release.
   configuration and policy.
 - Evals: 26 cases in `evals/evals.json` (18 that should trigger the skill and 8
   that should not, 88 assertions), and the skill evaluation tool's structure,
-  best-practices and functional results under `evals/`. Structure
-  (`evals/structure/structure-tests-results-v6.json`) scored 100 (12 of 12
-  checks passed). Best practices (`evals/best-practices/v7`) scored 100, 100 and
-  94 in three iterations: BP-03 ("Detailed reference materials must not be in
-  body") failed in iteration 3. Functional (`evals/functional/v11`, three
-  iterations of every case): with the skill available, it loaded in 43 of the 54
-  runs that should trigger it and in one of the 24 runs that should not. None of
-  the 132 runs started with a reduced context window. In the 54 runs with the
-  skill available the agent passed 226 of 264 assertion checks and met the
-  expected output in 47; without the skill it passed 141 of the 258 checks the
-  judge graded (it could not grade the 6 checks of one run) and met it in 33 of
-  54.
+  best-practices and functional results under `evals/`, from runs on 2026-12-22
+  (UTC). Structure (`evals/structure/structure-tests-results-v7.json`) scored
+  100 (12 of 12 checks passed). Best practices (`evals/best-practices/v8`)
+  scored 100, 94 and 100 in three iterations: BP-03 ("Detailed reference
+  materials must not be in body") failed in iteration 2. Functional
+  (`evals/functional/v12`, three iterations of every case): with the skill
+  available, it loaded in 44 of the 54 runs that should trigger it and in none
+  of the 24 runs that should not. None of the 132 runs started with a reduced
+  context window. In the 54 runs with the skill available the agent passed 228
+  of 264 assertion checks and met the expected output in 49; without the skill
+  it passed 138 of the 262 checks the judge graded (it returned no result for 2
+  of the 4 checks of one run) and met it in 31 of 54.
