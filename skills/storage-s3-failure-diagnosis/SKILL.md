@@ -140,8 +140,8 @@ doubt, collect the full access-denied set:
 - **Policy reads.** Read the KMS key policy, key state and grants, the
   caller's, replication role's and Batch Operations role's policies and
   boundary, the VPC endpoint policy, and SCPs and resource control policies (RCPs) where allowed, by the
-  policy reads of (i) in cross-family-checks.md; the end of (a.3) in
-  access-denied.md says what to ask for instead.
+  policy reads of (i) in cross-family-checks.md; the end of
+  (a.3) in access-denied.md says what to ask for instead.
 - **Optional reads.** On a general purpose bucket, `GetBucketRequestPayment` and
   `ListAccessPoints` are not granted under the default agent role. On an
   access-denied diagnosis, call each when the "Call it when" column of (i) in cross-family-checks.md says,
@@ -176,8 +176,8 @@ section, not from memory. On a directory bucket, (c.2 in lifecycle.md) says whic
 tree do not hold. Any single explicit deny wins, and any missing allow across
 the chain is an implicit deny.
 
-- **access-denied:** walk (a.0 in access-denied.md) to (a.3), then (a.4 in
-  access-points-requester-pays-grants.md) to (a.7), in order: the enhanced error clause
+- **access-denied:** walk (a.0 in access-denied.md) to (a.3), then
+  (a.4 in access-points-requester-pays-grants.md) to (a.7), in order: the enhanced error clause
   first, then Block Public Access ahead of the policies (it can surface as a
   resource-based-policy clause) and the policy steps (a.1), the
   same-account rule, the layer walk (a.3) and the masked 404.
@@ -185,8 +185,8 @@ the chain is an implicit deny.
   delete markers; then what replicates and what does not (b.2), the branch walk
   (b.3), the lifecycle consequence of a backlog (b.4) and, for a failed job,
   Batch Replication (b.5).
-- **lifecycle:** the replication gate (c.1 in lifecycle.md) first, then (c.2) to
-  (c.8) in order: bucket type, filter match, conflict precedence, the 128 KB
+- **lifecycle:** the replication gate (c.1 in lifecycle.md) first, then
+  (c.2) to (c.8) in order: bucket type, filter match, conflict precedence, the 128 KB
   minimum and its override, transitions and minimum durations, versioning,
   evidence.
 - **request-rate:** separate 500 InternalError from 503 SlowDown (d.1 in request-rate-and-500.md) and quote

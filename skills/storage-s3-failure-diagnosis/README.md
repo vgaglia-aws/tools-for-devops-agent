@@ -23,8 +23,8 @@ The four families:
    operation (full key ARN, not an alias, cross-account), Object Lock, access
    points (all three requirements and the three ARN shapes), Requester Pays,
    **S3 Access Grants** (`s3:GetDataAccess`, not `s3:GetObject`), and the masked
-   404. For a directory bucket, see `references/lifecycle.md` section
-   (c.2).
+   404. For a directory bucket, see
+   `references/lifecycle.md` section (c.2).
 2. **Replication failures and stalls** - the V1 vs V2 configuration schema and its
    opposite delete-marker defaults, rule status, AWS Identity and Access Management (IAM) role, destination ownership +
    KMS (including the Bucket-Keys-dependent encryption context), what does and
@@ -169,8 +169,8 @@ Support will ask for.
 ## Files
 
 - `SKILL.md` - the skill definition and 5-step procedure (plus Step 4b).
-- `references/access-denied.md` - decision tree (a), access-denied (403), sections (a.0)
-  to (a.3).
+- `references/access-denied.md` - decision tree (a), access-denied (403), sections
+  (a.0) to (a.3).
 - `references/access-points-requester-pays-grants.md` - the rest of the access-denied tree: access points,
   Requester Pays, S3 Access Grants and the 400 public-ACL case, (a.4) to (a.7).
 - `references/replication.md` - decision tree (b), replication and Batch Replication.

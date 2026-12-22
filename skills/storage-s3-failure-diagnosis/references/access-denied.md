@@ -181,8 +181,8 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    for the principal that policy names. An identity policy allow must cover the
    action on the resource ARN (on a general purpose bucket, an object action
    needs the `/*` object ARN, not the bucket ARN; directory bucket:
-   c.2 in lifecycle.md). No explicit deny in any of them or in an SCP (the first rule
-   of (a)). Read the caller's policies and boundary by the role and
+   c.2 in lifecycle.md). No explicit deny in any of them or in an SCP
+   (the first rule of (a)). Read the caller's policies and boundary by the role and
    user rows of (i) in cross-family-checks.md.
 4. **Resource control policy** - an Organizations RCP attached above the
    bucket's own account can deny the request no matter what the bucket policy
