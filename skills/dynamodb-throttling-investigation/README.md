@@ -1,7 +1,8 @@
 # DynamoDB Throttling Investigation
 
 An AWS Ops Agent (formerly AWS DevOps Agent) skill that names which Amazon DynamoDB throttle ceiling a
-request hit and the one fix for that ceiling.
+request hit and the fix for that ceiling, or, when two readings fit, the check that decides between
+them and each reading's fix.
 
 ## Purpose
 

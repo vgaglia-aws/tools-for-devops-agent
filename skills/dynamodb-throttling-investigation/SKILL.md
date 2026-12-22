@@ -1,10 +1,10 @@
 ---
 name: dynamodb-throttling-investigation
-description: "Use this skill when Amazon DynamoDB reads or writes throttle, even with no table named, to learn which ceiling the request hit and the one fix: ProvisionedThroughputExceededException, ThrottlingException, RequestLimitExceeded, a ThrottlingReasons value like TableWriteKeyRangeThroughputExceeded, an error naming a GSI ARN, throttling below provisioned capacity, ThrottledRequests climbing, auto scaling lag, a new on-demand table throttled at launch, raising table capacity or quota, write sharding, a hot partition, or a throttling risk review before a peak. Use it, not service-quota-check, for DynamoDB throttles: only the table-level quota (L-CF0CBE56 reads, L-AB614373 writes) is fixed by a Service Quotas increase. Item size, TTL and unused indexes go to dynamodb-data-health-inspection; latency to dynamodb-latency; endpoint timeouts to aws-db-connectivity-pathtrace. Not for data modeling or cost without throttling. Read-only, recommend-only."
+description: "Use this skill when Amazon DynamoDB reads or writes throttle, even with no table named, to learn which ceiling the request hit and its fix (each reading's fix when two readings fit): ProvisionedThroughputExceededException, ThrottlingException, RequestLimitExceeded, a ThrottlingReasons value like TableWriteKeyRangeThroughputExceeded, an error naming a GSI ARN, throttling below provisioned capacity, ThrottledRequests climbing, auto scaling lag, a new on-demand table throttled at launch, raising table capacity or quota, write sharding, a hot partition, or a throttling risk review before a peak. Use it, not service-quota-check, for DynamoDB throttles: only the table-level quota (L-CF0CBE56 reads, L-AB614373 writes) is fixed by a Service Quotas increase. Item size, TTL and unused indexes go to dynamodb-data-health-inspection; latency to dynamodb-latency; endpoint timeouts to aws-db-connectivity-pathtrace. Not for data modeling or cost without throttling. Read-only, recommend-only."
 metadata:
   version: "1.0.0"
   author: vgaglia-aws
-  summary: "Names the DynamoDB throttle ceiling a request hit (partition, provisioned capacity, GSI back pressure, on-demand maximum, table-level quota, ramp) and the one fix. Read-only."
+  summary: "Names the DynamoDB throttle ceiling a request hit (partition, provisioned capacity, GSI back pressure, on-demand maximum, table-level quota, ramp) and its fix, or both readings' fixes. Read-only."
   aws-devops-agent-skills.agent-types: "CHAT, INCIDENT_RCA"
   aws-devops-agent-skills.aws-services: "Amazon DynamoDB"
   aws-devops-agent-skills.technical-domains: "Databases, Capacity Planning"
@@ -12,13 +12,13 @@ metadata:
 
 # DynamoDB Throttling Investigation
 
-Answer one question with evidence: which DynamoDB throttle ceiling did this request hit, and what is
-the one fix for it? DynamoDB throttles for four documented reasons: a partition's key range exceeded
-its per-partition limit (both capacity modes), a provisioned table or GSI exceeded its provisioned
-capacity, an on-demand table or GSI exceeded the table-level quota, or an on-demand table
-or GSI exceeded the maximum throughput its owner configured. Only the table-level quota is fixed by
-a Service Quotas increase, so "add capacity" is the wrong answer for most throttles. Read the reason
-first, then the cause-specific CloudWatch metrics; return one verdict token per finding with its fix.
+Answer one question with evidence: which DynamoDB throttle ceiling did this request hit, and what
+fixes it (each reading's fix when two readings fit)? DynamoDB throttles for four documented reasons:
+a partition's key range exceeded its per-partition limit (both capacity modes), a provisioned table
+or GSI exceeded its provisioned capacity, an on-demand table or GSI exceeded the table-level quota,
+or an on-demand table or GSI exceeded the maximum throughput its owner configured. Only the
+table-level quota is fixed by a Service Quotas increase, so "add capacity" is the wrong answer for
+most throttles. Return one verdict token per finding with its fix.
 
 **Operating constraints (read first):**
 
