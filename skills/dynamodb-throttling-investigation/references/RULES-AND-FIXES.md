@@ -140,8 +140,9 @@ a nonzero cause-specific series from Step 3 decides with the same mapping.
    stopped (no key data for the window, as rule 7 lists it, or Contributor Insights on the GSI in
    throttled keys mode, which holds none of its most accessed keys: section (i) of `REFERENCE.md`),
    or its throttles are spread over many keys but throttling is still active at the window's end.
-   Each needs a read or a pasted context, as in rule 7. Section (o) gives the fix for each cause and for these two cases. What `ThrottledRequests` counts, and why it
-   hides this throttle: section (m) of `REFERENCE.md`; cite it in the finding.
+   A described ramp of the GSI's writes that gives no key data is the first case, as in rule 7.
+   Section (o) gives the fix for each cause and for these two cases. What `ThrottledRequests` counts,
+   and why it hides this throttle: section (m) of `REFERENCE.md`; cite it in the finding.
 5. **`PROVISIONED`: `ProvisionedThroughputExceeded` on a table, or on reads from an index.** Consumed
    capacity at the provisioned value without auto scaling is under-provisioning; auto scaling at
    `MaxCapacity` makes the maximum the ceiling; `DynamicScalingOutSuspended` true means scale-out is
@@ -171,10 +172,11 @@ a nonzero cause-specific series from Step 3 decides with the same mapping.
    or not throttling stopped (no key data for the window: Contributor Insights
    off, its rules created after the window, its report read denied, or its state not given), or the
    throttles are spread over many keys but throttling is still active at the window's end. In either
-   case rule 7 does not hold and the verdict line carries `KEY_RANGE`, as the `KEY_RANGE` row of section
-   (j) gives it when the `ONDEMAND_RAMP` row does not hold; its fix is the both-readings fix of section
-   (o). This needs a read or a pasted context; a described symptom keeps the pattern's token
-   (`SKILL.md`, Verdict discipline).
+   case rule 7 does not hold and the verdict line carries `KEY_RANGE`, as the `KEY_RANGE` row of
+   section (j) gives it when the `ONDEMAND_RAMP` row does not hold; its fix is the both-readings fix of
+   section (o). A described ramp (an on-demand table, or reads from an index, throttled at a launch or
+   traffic spike) that gives no key data is the first case, with or without a reason named; any other
+   described symptom keeps the pattern's token (`SKILL.md`, Verdict discipline).
 8. **`INCONCLUSIVE`: nothing above decides.** No reason, and none of the eight cause-specific series
    is nonzero with correct dimensions and an active operation, so only aggregates show throttling. Do
    not infer the class from `WriteThrottleEvents`, `ReadThrottleEvents` or `ThrottledRequests` alone.

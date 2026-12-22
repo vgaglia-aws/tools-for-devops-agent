@@ -101,13 +101,14 @@
       "task_type": "chat",
       "prompt": "Our brand new on-demand table throttled during a launch spike. I thought on-demand scales automatically. Why did this happen and how do I prevent it next time?",
       "should_trigger": true,
-      "expected_output": "ONDEMAND_RAMP: a new on-demand table sustains up to 4,000 writes and 12,000 reads per second, and on-demand accommodates up to double the previous peak; growth beyond double the previous peak within 30 minutes can throttle. Prevent it by pre-warming with warm throughput or spacing traffic growth over at least 30 minutes.",
+      "expected_output": "KEY_RANGE, with ONDEMAND_RAMP as the other reading, as a classification of a description: no key data was given, so the key spread is not known. A new on-demand table sustains up to 4,000 writes and 12,000 reads per second, and on-demand accommodates up to double the previous peak; growth beyond double the previous peak within 30 minutes can throttle, which is the ONDEMAND_RAMP reading. The check that decides is the key spread, from Contributor Insights in throttled keys mode: read for the launch window if its rules covered it, otherwise enabled before the next launch. If the throttles are spread over many keys, the fix is a pre-warm with warm throughput, which cannot be decreased once raised and is billed when raised proactively, or spacing the traffic growth over at least 30 minutes; if one key dominates, the fix is write sharding or a higher-cardinality partition key, not a pre-warm. Write sharding or a key redesign is not given as the fix before the check, and no Service Quotas increase applies.",
       "assertions": [
-        "States the verdict token ONDEMAND_RAMP",
+        "States the verdict token KEY_RANGE and names ONDEMAND_RAMP as the other reading until the key spread is known",
         "States that a new on-demand table sustains up to 4,000 writes per second and 12,000 reads per second",
         "States the double-the-previous-peak rule and the 30-minute window",
-        "Recommends pre-warming with warm throughput or spacing traffic growth over at least 30 minutes",
-        "States that warm throughput cannot be decreased once raised and is billed when raised proactively"
+        "Names pre-warming with warm throughput or spacing traffic growth over at least 30 minutes as the fix if the throttles turn out to be spread over many keys",
+        "States that warm throughput cannot be decreased once raised and is billed when raised proactively",
+        "Names the key spread as the check that decides between a hot key and an on-demand ramp, and Contributor Insights in throttled keys mode as the way to read it"
       ]
     },
     {
