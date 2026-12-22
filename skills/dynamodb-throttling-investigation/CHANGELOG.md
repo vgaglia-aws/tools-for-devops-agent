@@ -61,4 +61,12 @@ Initial release.
 - Read-only, recommend-only and control-plane only: no table, scaling, Contributor Insights or quota
   changes, and no item reads (Contributor Insights reports can show partition and sort key values).
   `automation/iam-policy.json` lists the 20 read actions it uses, all inside the default agent policy.
-- Evals: 25 functional cases in `evals/evals.json` (20 positives, 5 negatives).
+- Evals: 25 functional cases in `evals/evals.json` (20 positives, 5 negatives) with 89 assertions.
+  The results under `evals/` ran on the skill files of this release. Structure passed 12 of 12
+  checks, and best-practices 17 of 17 in each of its 3 iterations. All 135 functional runs
+  completed (3 iterations). With the skill, the agent loaded it in 56 of the 60 positive runs (33 of
+  the 33 that started in a normal agent context and 23 of the 27 that started in a reduced one),
+  passed 256 of 267 judged assertion checks and met the expected output in 59 of 60 runs. Without
+  the skill, it passed 112 of 250 judged checks (17 more were not graded because the run ended with
+  no final response) and met the expected output in 38 of 60. None of the 15 negative runs loaded
+  the skill. 68 of the 135 runs started in a reduced agent context.
