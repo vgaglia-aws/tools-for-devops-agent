@@ -42,11 +42,11 @@ The four families:
    interplay, and where the evidence actually lives (not CloudTrail, on a
    general purpose bucket; for a directory bucket, see
    `references/REFERENCE.md` section (c.2)).
-4. **Request-rate throttling (503 SlowDown) and 500 InternalError** - the seven
-   distinct 503 causes with their own remedies (per-prefix limits on a general
-   purpose bucket, same-key
-   inconsistent PUT throttling, batch DELETE metered per object, DNS pinning,
-   cross-region COPY bandwidth, KMS throttling, hot object) and the published SLA
+4. **Request-rate throttling (503 SlowDown) and 500 InternalError** - six
+   503 causes with their remedies (per-prefix limits on a general purpose
+   bucket, concurrent requests to the same key, DNS and a single IP address,
+   cross-Region copy bandwidth, the AWS KMS request quota, hot object), the
+   Expedited restore 503 that is not SlowDown, and the published SLA
    thresholds plus the reproducibility rule for judging a 500. For a directory
    bucket, see `references/REFERENCE.md` section (c.2).
 

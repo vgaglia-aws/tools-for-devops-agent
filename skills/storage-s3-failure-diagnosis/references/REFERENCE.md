@@ -446,8 +446,11 @@ configured), object tags, Object Lock retention, and legal hold.
   independently on the destination bucket. A destination whose objects never
   transition or expire is a missing destination lifecycle configuration, not a
   replication fault.
-- Objects already in **Glacier Flexible Retrieval or Deep Archive**, unless run
-  through Batch Replication after a restore.
+- Objects in **Glacier Flexible Retrieval or Deep Archive**. [Replicating
+  existing objects with Batch
+  Replication](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html):
+  "Batch Replication isn't supported for objects that are stored in the S3
+  Glacier Flexible Retrieval and S3 Glacier Deep Archive storage classes."
 - An object that **is itself a replica** does not replicate onward by default.
 
 **Misconception check - SSE-C objects DO replicate.** SSE-C replication is
@@ -532,15 +535,17 @@ already replicas fail.
 
 | Symptom | Cause and fix |
 |---|---|
-| Manifest generation found no keys matching the filter | Objects are archived (restore first, below), or the prefix was written with a leading slash |
+| Manifest generation found no keys matching the filter | Objects are archived (see Archived objects, below), or the prefix was written with a leading slash |
 | The job report could not be written | `s3:PutObject` missing on the report bucket for the Batch Operations role |
 | Completed with failures | The per-object completion report carries the real code; look it up in the replication failure-reason reference |
 | Destination object count does not match | Manifest and rule-filter mismatch |
 
-**Restore before replicating.** Glacier Flexible Retrieval and Deep Archive
-objects, and Intelligent-Tiering objects in the archive tiers, must be restored
-first with a Batch Operations restore job. This is the most common cause of the
-empty-manifest error.
+**Archived objects.** The page quoted in (b.2): "Batch Replication isn't
+supported for objects that are stored in the S3 Glacier Flexible Retrieval and
+S3 Glacier Deep Archive storage classes." and "To batch replicate S3
+Intelligent-Tiering objects that are stored in the Archive Access or Deep
+Archive Access storage tiers, you must first initiate a restore request and
+wait until the objects are moved to the Frequent Access tier."
 
 **Two operational constraints:** the manifest must live in the **same region as
 the source bucket**, and **pause lifecycle for the duration** of the job, because
@@ -576,8 +581,10 @@ families.
   date**. A large blocked backlog is Medium or High by volume, not Low.
 - **The unblock path is to fix the replication cause and then run Batch
   Replication** for the stuck objects (or delete them deliberately). Changing
-  the lifecycle rule does nothing. Removing the replication configuration
-  eventually clears the status for new objects.
+  the lifecycle rule does nothing. [How S3 Lifecycle interacts with other
+  bucket configurations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-and-other-bucket-config.html):
+  "Once you fix the underlying replication configuration or IAM permissions,
+  new objects will replicate automatically."
 - Identify affected objects from the failed-replication metric, an S3 Inventory
   report, or per-object metadata (customer-run, data-plane).
 
@@ -713,8 +720,7 @@ apply the general-purpose lifecycle tree to a directory bucket.
 ### (c.3) Rule and filter match
 
 Confirm the rule filter (prefix, tag, size) matches the target objects. A
-too-narrow filter is the most common "rule does nothing". A prefix written with
-a leading slash matches nothing.
+too-narrow filter is one cause of a rule that does nothing.
 
 ### (c.4) Conflict resolution precedence
 
@@ -750,18 +756,30 @@ comparison instead.
   Glacier branches inherit this.
 - **Override:** add an explicit `ObjectSizeGreaterThan` or `ObjectSizeLessThan`
   filter to the rule, or set the transition-size-minimum default header on the
-  configuration request. This is the recommendation to hand back.
-- **The regression trigger.** Configurations created before that date keep the
-  previous behavior **only until they are modified**, and editing *any* rule in
-  a lifecycle configuration counts as writing the whole configuration, which
-  applies the 128 KB default to **every** rule in it, including the
-  grandfathered ones. So "my old rule stopped transitioning small objects and I
-  never touched it" is almost always "you edited a different rule in the same
-  configuration". This presents as a service defect and is not one.
-- **Cost warning before recommending a bulk transition:** transitioning to
-  Glacier Flexible Retrieval or Deep Archive adds roughly **40 KB of per-object
-  overhead** (metadata retained in Standard plus archive index metadata), so a
-  bucket of millions of small objects can see costs **rise** on transition.
+  configuration request. This is the recommendation to hand back. [Transitioning
+  objects using Amazon S3
+  Lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)
+  scopes the header: "If your use case requires, you can change the default
+  transition behavior so that objects smaller than 128KB will transition to S3
+  Glacier Flexible Retrieval and S3 Glacier Deep Archive. To do this, use the
+  optional x-amz-transition-default-minimum-object-size header in a
+  PutBucketLifecycleConfiguration request."
+- **The regression trigger.** The same page: "Configurations created before
+  September 2024 retain the previous transition behavior unless you modify
+  them. That is, if you create, edit, or delete rules, the default transition
+  behavior for your configuration changes to the updated behavior." So "my old
+  rule stopped transitioning small objects and I never touched it" fits an edit
+  to a different rule in the same configuration. This presents as a service
+  defect and is not one.
+- **Cost warning before recommending a bulk transition:** [Setting an S3
+  Lifecycle configuration on a
+  bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/how-to-set-lifecycle-configuration-intro.html):
+  "For transitions to S3 Glacier Flexible Retrieval and S3 Glacier Deep
+  Archive, the per-object storage overhead (40 KB per object) and minimum
+  storage duration charges (90 days for S3 Glacier Flexible Retrieval, 180 days
+  for S3 Glacier Deep Archive) also begin when the lifecycle rule is satisfied,
+  regardless of when the physical transition occurs." So a bucket of millions of
+  small objects can see costs **rise** on transition.
 
 ### (c.6) The transition waterfall is not linear
 
@@ -770,11 +788,17 @@ comparison instead.
   Retrieval, Glacier Flexible Retrieval, or Deep Archive; Archive Instant Access
   can go to the three Glacier classes; Archive Access can go to Glacier Flexible
   Retrieval or Deep Archive; Deep Archive Access can only go to Deep Archive.
-- **One Zone-IA cannot transition to Glacier Instant Retrieval**, because
-  Glacier Instant Retrieval requires multi-AZ durability that One Zone-IA does
-  not provide. This is a legal-looking rule that never fires.
-- **Glacier Instant Retrieval cannot go back to Standard-IA or One Zone-IA.** No
-  transition ever moves to a warmer class; that requires a copy.
+- **One Zone-IA cannot transition to Glacier Instant Retrieval.** For One
+  Zone-IA, the supported transitions on [Transitioning objects using Amazon S3
+  Lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)
+  list only "The S3 One Zone-IA storage class to the S3 Glacier Flexible
+  Retrieval or S3 Glacier Deep Archive storage classes." The page gives no
+  reason. This is a legal-looking rule that never fires.
+- **Glacier Instant Retrieval cannot go back to Standard-IA or One Zone-IA.**
+  For Glacier Instant Retrieval, the same list gives only "The S3 Glacier Instant
+  Retrieval storage class to the S3 Glacier Flexible Retrieval or S3 Glacier
+  Deep Archive storage classes." No supported transition moves an object to a
+  warmer class.
 
 **Minimum storage durations** (early deletion or early transition out incurs a
 pro-rated charge for the remainder):
@@ -786,8 +810,9 @@ pro-rated charge for the remainder):
 | Glacier Instant Retrieval, Glacier Flexible Retrieval | 90 days |
 | Glacier Deep Archive | 180 days |
 
-Transition to Standard-IA and One Zone-IA additionally requires a minimum of
-**30 days after creation**.
+The table follows the Min storage duration column of [Understanding and
+managing Amazon S3 storage
+classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html).
 
 **Intelligent-Tiering caveats that change whether recommending it is correct:**
 the **Archive Access** tier requires an explicit restore call before the object
@@ -809,7 +834,14 @@ This section is for general purpose buckets; for a directory bucket, see (c.2).
 **Lifecycle actions do not appear in CloudTrail.** They are performed by using
 internal Amazon S3 endpoints and do not use the S3 DeleteObject operation, so an
 empty CloudTrail result is **not** evidence of "no lifecycle activity" and must
-never be reported as such.
+never be reported as such. Sources: [How S3 Lifecycle interacts with other bucket
+configurations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-and-other-bucket-config.html)
+("Amazon S3 Lifecycle actions aren't captured by AWS CloudTrail object level
+logging.") and [Troubleshooting Amazon S3 Lifecycle
+issues](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-lifecycle.html)
+("Deny statements in a bucket policy don't prevent the expiration of the objects
+defined in a lifecycle rule. Lifecycle actions (such as transitions or
+expirations) don't use the S3 DeleteObject operation.").
 
 Customer-visible sources:
 
@@ -824,7 +856,7 @@ does not call that action. State this in the report when a deny statement is
 present. On a directory bucket, see the explicit-deny sentence in (c.2).
 
 **Fix output:** the specific rule plus the constraint hit (clear the replication
-block, raise the transition to 30 days, add the object-size filter override,
+block, add the object-size filter override,
 deconflict the rules, add the non-current-version action, or configure lifecycle
 on the destination bucket).
 
@@ -865,10 +897,22 @@ Severity mapping:
 **503 SlowDown** ("Please reduce your request rate") with rising `5xxErrors`
 routes to (d.2).
 
-### (d.2) The seven causes of 503, with their distinct remedies
+**A 503 on an Expedited restore is not SlowDown.** A 503 with the code
+`GlacierExpeditedRetrievalNotAvailable` on a `RestoreObject` request with the
+Expedited tier is a retrieval capacity error. [RestoreObject API
+reference](https://docs.aws.amazon.com/AmazonS3/latest/API/API_RestoreObject.html):
+"Returned if there is insufficient capacity to process the Expedited request.
+This error applies only to Expedited retrievals and not to S3 Standard or Bulk
+retrievals." [How do I troubleshoot an HTTP 500 or 503 error from Amazon
+S3?](https://repost.aws/knowledge-center/http-5xx-errors-s3) gives the
+remedies: "Use provisioned capacity units to make sure that there's Expedited
+retrieval capacity available on demand.", "You can also use Standard or Bulk
+retrieval options." and "You can retry the retrieval." Do not route it to
+(d.2).
 
-Do not stop at hot prefix. Several of these have a completely different fix and
-prefix sharding does nothing for them.
+### (d.2) The six causes of 503 SlowDown and related throttling, with their remedies
+
+Do not stop at hot prefix. Prefix sharding is not the fix for causes 2 to 6.
 
 1. **Index or partition throttle** (general purpose bucket; directory bucket:
    c.2). [Optimizing
@@ -877,47 +921,81 @@ prefix sharding does nothing for them.
    requests per second per partitioned prefix and automatically scales to higher
    request rates as your traffic grows." Exceeding this on one prefix causes SlowDown even when the
    bucket overall is lightly loaded. Fix: distribute keys across more prefixes.
-2. **Inconsistent PUT throttling.** Repeated overwrites of the **same key**
-   within seconds are throttled, because S3 must coordinate the update across
-   replicas to hold its strong-consistency guarantee. This looks like a rate
-   problem and is **not** fixed by sharding prefixes. Fix: space updates to the
-   same key, or write distinct keys and rely on versioning, or aggregate
-   client-side.
-3. **Batch DELETE is metered per object, not per request.** A `DeleteObjects`
-   call removing N objects counts as **N** operations against the prefix write
-   budget. The HTTP connection saving does not extend to throttle accounting, so
-   a loop of thousand-object delete calls saturates the write budget exactly as
-   fast as individual deletes. Fix: throttle or stagger the batch. This is a
-   documented common misconception and a self-service fix.
-4. **DNS pinning and per-host concurrency.** S3 returns different IP addresses
-   on a short DNS TTL to spread load. A client that caches or pins beyond that
-   TTL sends all of its load at one endpoint and is throttled while the bucket
-   overall is idle. Common origins: cluster DNS caching, JVM DNS caching,
-   on-premises resolvers, and connection pools pinned to one address. Fix: honor
-   the DNS TTL, re-resolve, spread connections across resolved addresses.
-5. **Cross-region COPY bandwidth.** COPY between regions is subject to a
-   bandwidth ceiling separate from request rate; substituting GET plus PUT uses
-   a different allocation. Relevant because a migration or backfill is a common
-   503 context.
-6. **KMS throttling.** With SSE-KMS the throttle can be on the **KMS** side, not
-   S3. Recommend in this order: **S3 Bucket Keys** first, which cuts KMS request
-   volume substantially by using a bucket-level data key instead of calling KMS
-   per object; then a KMS quota increase through Service Quotas; then client-side
-   rate limiting.
-7. **Hot object.** Concentrated requests against a **single key**, where prefix
-   sharding does nothing. Fix: a CDN in front of the object, caching, or
-   replicating the object under several keys.
+2. **Concurrent requests to the same key.** [How do I troubleshoot an HTTP 500
+   or 503 error from Amazon
+   S3?](https://repost.aws/knowledge-center/http-5xx-errors-s3): "In some
+   scenarios, rapid concurrent requests to the same key can result in a 503
+   response. In these scenarios, it's a best practice to retry failed
+   requests." The requests go to one key, so spreading keys across prefixes does
+   not change them. Fix: retry the failed requests.
+3. **DNS and a single IP address.** [Performance design patterns for Amazon
+   S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html):
+   "DNS queries for Amazon S3 cycle through a large list of IP endpoints. But
+   caching resolvers or application code that reuses a single IP address do not
+   benefit from address diversity and the load balancing that follows from it."
+   The page does not name 503 for this, so give it as a candidate when the
+   clients sit behind a caching resolver or reuse one address. The page names
+   netstat as a way to see the addresses in use, and: "When you retry a request,
+   we recommend using a new connection to Amazon S3 and performing a fresh DNS
+   lookup."
+4. **Cross-Region copy bandwidth.** The article named in cause 2 says S3 might
+   send a "503 Slow Down" response "if your requests exceed the bandwidth that's
+   available to you to copy across AWS Regions." Relevant when
+   a migration or backfill copies across Regions. The article gives no remedy
+   for this cause beyond its general actions, such as a retry mechanism and a
+   gradual increase in request rate.
+5. **AWS KMS request quota.** [Request quotas (AWS KMS Developer
+   Guide)](https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html):
+   "These requests count toward your quota, so AWS KMS throttles the requests if
+   you exceed a combined total of 5,500 (or 10,000 or 50,000 depending upon your
+   AWS Region) uploads or downloads per second of S3 objects encrypted with
+   SSE-KMS." For Cross-Region Replication, [Replicating encrypted objects
+   (SSE-S3, SSE-KMS, DSSE-KMS,
+   SSE-C)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-config-for-kms-objects.html)
+   says: "you might experience throttling (HTTP 503 Service Unavailable errors).
+   Throttling occurs when the number of AWS KMS transactions per second exceeds
+   the current quota." Outside replication, these pages do not name the error S3
+   returns, so give KMS as a candidate when the objects use SSE-KMS. Recommend
+   **S3 Bucket Keys** first: [Reducing the cost of SSE-KMS with Amazon S3 Bucket
+   Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html)
+   says a bucket-level key works "by decreasing the request traffic from Amazon
+   S3 to AWS KMS". Then a KMS quota increase: the quotas page says "All AWS KMS
+   request quotas are adjustable, except for the AWS CloudHSM key store request
+   quota."
+6. **Hot object.** [Performance design patterns for Amazon
+   S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html):
+   "If an application generates high request rates (typically sustained rates
+   of over 5,000 requests per second to a small number of objects), it might
+   receive HTTP 503 slowdown responses." Prefix sharding does not spread
+   requests for one object. Fix: a cache, from the same page: "If a workload is
+   sending repeated GET requests for a common set of objects, you can use a
+   cache such as Amazon CloudFront or Amazon ElastiCache to optimize
+   performance."
+
+**`DeleteObjects`:** the pages above do not say how a `DeleteObjects` request
+counts against the per-prefix request rate, so state no per-object figure for
+it. [DeleteObjects API
+reference](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObjects.html):
+"The request can contain a list of up to 1,000 keys that you want to delete."
 
 ### (d.3) Scaling behavior that changes the recommendation
 
-On a general purpose bucket (directory bucket: c.2), S3 scales partitions in
-the background in response to **sustained** load, so a
-bursty analytics workload may never sustain long enough to trigger it. For those
-workloads, **gradual ramp plus retry with exponential backoff and jitter is the
-whole answer**, and a prefix redesign may not help at all. Always confirm
-backoff with jitter is implemented before recommending a key-scheme change.
+On a general purpose bucket (directory bucket: c.2), [Performance design
+patterns for Amazon
+S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html)
+says: "Amazon S3 automatically scales in response to sustained new request
+rates, dynamically optimizing performance. While Amazon S3 is internally
+optimizing for a new request rate, you will receive HTTP 503 request responses
+temporarily until the optimization completes." For a workload that jumps to its
+peak, the same page advises to "gradually increase your traffic over time
+rather than immediately jumping to peak rates" and, on a 503, to "implement
+retry logic with exponential backoff". The AWS SDKs' standard retry mode "retries failed
+requests using exponential backoff with jitter" ([Retry
+behavior](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html)).
+Always confirm backoff with jitter is implemented before recommending a
+key-scheme change.
 
-**Fix output:** name which of the seven causes the evidence supports, give that
+**Fix output:** name which of the six causes the evidence supports, give that
 cause's own remedy (not prefix sharding by default), and confirm
 backoff-with-jitter.
 
@@ -976,9 +1054,9 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
 
 - **A 500 below the SLA threshold and not reproducible** is expected; retry with
   backoff (d.1).
-- **Throttling on a bursty workload that never sustains**, on a general purpose
-  bucket, may never trigger background partition scaling; ramp and backoff, not
-  a prefix redesign (d.3; directory bucket: c.2).
+- **503 responses while S3 scales for a new request rate**, on a general
+  purpose bucket, are temporary: apply the ramp and backoff that (d.3) quotes
+  before recommending a prefix redesign (directory bucket: c.2).
 
 ---
 
@@ -1230,6 +1308,17 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html
 - Reducing the cost of SSE-KMS with S3 Bucket Keys:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html
+- How do I troubleshoot an HTTP 500 or 503 error from Amazon S3? (same-key
+  requests, cross-Region copy bandwidth, Expedited retrievals):
+  https://repost.aws/knowledge-center/http-5xx-errors-s3
+- RestoreObject API reference (GlacierExpeditedRetrievalNotAvailable):
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_RestoreObject.html
+- DeleteObjects API reference:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObjects.html
+- AWS KMS request quotas (SSE-KMS uploads and downloads):
+  https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html
+- Retry behavior in the AWS SDKs and Tools Reference Guide:
+  https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html
 - Amazon S3 Service Level Agreement:
   https://aws.amazon.com/s3/sla/
 - Amazon S3 event notifications and event types:

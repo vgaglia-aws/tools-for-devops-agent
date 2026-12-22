@@ -43,10 +43,20 @@ Initial release.
   AWS pages say differs for each family. The skill makes no S3 read of a
   directory bucket or its access points; it asks the user for the
   configuration the family's checks use.
-- Request rate: covers seven causes of 503 SlowDown (partition throttle,
-  same-key PUT throttling, per-object DELETE metering, DNS pinning, cross-region
-  COPY bandwidth, KMS throttling, hot object) and judges 500 InternalError
+- Request rate: covers six causes of 503 SlowDown and related throttling
+  (partition throttle, concurrent requests to the same key, DNS and a single IP
+  address, cross-Region copy bandwidth, the AWS KMS request quota, hot object),
+  each cited to an AWS page, tells a `GlacierExpeditedRetrievalNotAvailable` 503
+  on an Expedited restore apart from SlowDown, and judges 500 InternalError
   against the published SLA thresholds for each storage class.
+- Corrections before release: the request-rate, lifecycle and Batch
+  Replication sections now quote AWS pages for the 503 causes and the corrected
+  rules, and drop claims no AWS page states, such as a replica-coordination reason for same-key
+  503s, per-object metering of `DeleteObjects`, a multi-AZ reason for the One
+  Zone-IA rule, a 30-day wait before a Standard-IA or One Zone-IA transition,
+  and a restore that lets Batch Replication copy Glacier Flexible Retrieval or
+  Deep Archive objects. The eval texts now follow the AWS pages where they
+  contradicted them.
 - Checks for an AWS service event before naming a configuration cause, tests
   each finding against known non-findings, and, when a finding is High or
   Critical or the fix is not self-serviceable, adds an escalation packet listing

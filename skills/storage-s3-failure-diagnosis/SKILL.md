@@ -62,7 +62,7 @@ section the current step needs:
 - Load [references/REFERENCE.md](references/REFERENCE.md) section (a) Access-Denied when the family is access-denied; read (a.0) first when the user quotes an error message.
 - Load [references/REFERENCE.md](references/REFERENCE.md) section (b) Replication when the family is replication; read (b.5) when a Batch Replication job failed.
 - Load [references/REFERENCE.md](references/REFERENCE.md) section (c) Lifecycle when the family is lifecycle; read (c.5) when objects under 128 KB stop transitioning and (c.6) when a transition never fires or minimum storage durations matter.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (d) Request-Rate when the family is request-rate; read (d.1) for every 500 verdict and (d.2) for every 503 verdict.
+- Load [references/REFERENCE.md](references/REFERENCE.md) section (d) Request-Rate when the family is request-rate; read (d.1) for every 500 and Expedited restore 503, and (d.2) for any other 503.
 - Load [references/REFERENCE.md](references/REFERENCE.md) section (e) False-signal suppression before recording any finding.
 - Load [references/REFERENCE.md](references/REFERENCE.md) section (f) Service-event pre-check before asserting a configuration root cause.
 - Load [references/REFERENCE.md](references/REFERENCE.md) section (g) Hard-stop referrals when a principal is locked out by the bucket's own policy or the tree stays ambiguous.
@@ -117,7 +117,7 @@ Gather the minimum inputs for the chosen family:
 - **lifecycle:** rule ID, intended action, object age and size, versioning,
   whether replication is configured, and any recent edit to any rule.
 - **request-rate:** prefixes, request rate, read and write mix, **sustained or
-  bursty**, repeated same-key overwrites, `DeleteObjects` batches, SSE-KMS.
+  bursty**, repeated same-key requests, SSE-KMS.
 
 If an input is missing, DISCOVER it with the read-only control plane first (for
 example `ListBuckets` plus `GetBucketLocation` when no bucket is named, then
@@ -195,7 +195,7 @@ the chain is an implicit deny.
   versioning interplay (c.7) and where the evidence lives (c.8).
 - **request-rate:** separate 500 InternalError from 503 SlowDown (d.1) and quote
   that section's two SLA rows in every 500 verdict; for 503, rule each of the
-  seven causes in (d.2) in or out by name and, on a general purpose bucket,
+  six causes in (d.2) in or out by name and, on a general purpose bucket,
   quote the per-prefix request-rate pair; read (d.3) before recommending a
   prefix redesign.
 
