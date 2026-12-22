@@ -43,9 +43,9 @@ Not live:
 - A 503 request-rate case. It needs heavy request volume.
 
 Some names still hint at a result. The bucket names `repl-fail-src`, `repl-ok-src` and `reqpay`
-and the logical IDs `BucketReplFailSrc`, `BucketReplOkSrc`, `BucketReqPay`, `KeyDisabled` and
-`KeyIamOnly` (the key whose key policy holds only the account statement) stay
-because renaming them would replace a non-empty bucket or a KMS key. The agent sees the logical
+(and `kms`, which names the area, not the cause) and the logical IDs `BucketReplFailSrc`,
+`BucketReplOkSrc`, `BucketReqPay`, `KeyDisabled` and `KeyIamOnly` (the key whose key policy holds
+only the account statement) stay because renaming them would replace a non-empty bucket or a KMS key. The agent sees the logical
 IDs in the template and in each bucket's `aws:cloudformation:logical-id` tag, and the template's
 `Phase` condition shows which key is disabled and when the `imports/` rule was added. A rebuild in
 a new account can rename them before the first deploy. The live cases grade the read that shows
