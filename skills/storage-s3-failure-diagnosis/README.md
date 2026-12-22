@@ -173,13 +173,13 @@ Support will ask for.
   runtime-permission table in `references/REFERENCE.md` section (i) documents the two
   reads the default agent role lacks on a general purpose bucket and how the
   skill degrades without them; for a directory bucket, see section (c.2).
-- **AWS resources:** One or more Amazon S3 buckets exhibiting (or to be checked for) the covered failure modes; CloudTrail enabled improves AccessDenied evidence.
+- **AWS resources:** One or more Amazon S3 buckets exhibiting the covered failure modes; CloudTrail enabled improves AccessDenied evidence.
 - **Agent:** AWS Ops Agent with the skill uploaded to your Agent Space
   (Chat tasks and Incident RCA agent types).
 
 ## How to Use This Skill
 
-Describe the failure or the review you want in natural language. You do not need
+Describe the failure in natural language. You do not need
 to name the skill. Pasting an error message verbatim gives the best result.
 
 ### Chat
