@@ -174,7 +174,7 @@ a nonzero cause-specific series from Step 3 decides with the same mapping.
    throttles are spread over many keys but throttling is still active at the window's end. In either
    case rule 7 does not hold and the verdict line carries `KEY_RANGE`, as the `KEY_RANGE` row of
    section (j) gives it when the `ONDEMAND_RAMP` row does not hold; its fix is the both-readings fix of
-   section (o). A described ramp (an on-demand table, or reads from an index, throttled at a launch or
+   section (o). A described ramp (an on-demand table or reads from its index, throttled at a launch or
    traffic spike) that gives no key data is the first case, with or without a reason named; any other
    described symptom keeps the pattern's token (`SKILL.md`, Verdict discipline).
 8. **`INCONCLUSIVE`: nothing above decides.** No reason, and none of the eight cause-specific series

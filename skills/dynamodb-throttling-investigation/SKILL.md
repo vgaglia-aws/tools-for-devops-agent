@@ -48,7 +48,8 @@ finding per throttled resource (the table and each GSI are separate). Tie each v
 or a cause-specific metric, never to `ThrottledRequests`, `ReadThrottleEvents` or `WriteThrottleEvents`
 alone. Say in every verdict whether a DynamoDB throughput quota increase applies, as section (j) of
 `RULES-AND-FIXES.md` gives it for the token; only `ACCOUNT_LIMIT` takes one.
-For a described symptom with no live table, give the pattern's token and say it classifies a description.
+For a described symptom with no live table, give the pattern's token (except a described ramp with
+no key data: rule 7 of section (n) of `RULES-AND-FIXES.md`) and say it classifies a description.
 
 ## When to Use
 
@@ -129,7 +130,7 @@ only the section the current step needs.
 
 [references/RULES-AND-FIXES.md](references/RULES-AND-FIXES.md):
 
-- (j) Verdict tokens: when mapping a signal to a token or writing a verdict line (signal, cause-specific metrics, capacity mode, and whether a DynamoDB throughput quota increase applies).
+- (j) Verdict tokens: when mapping a signal to a token or writing a verdict line.
 - (n) Classification rules: at Step 4, for each rule's conditions, mechanics and thresholds and the wording of the finding.
 - (o) Fixes per token: at Step 7 and in the four-part answer, for each token's fix with its parameters, ranges, sharding shapes and the pointer to the quota prerequisite of (j).
 - (q) Review mode risk checks: at Step 8, for the risks to check on each table.
