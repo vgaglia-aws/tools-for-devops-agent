@@ -11,7 +11,7 @@ uses when running this skill.
   replication, lifecycle, Object Lock, and location, plus `ListAllMyBuckets` for the
   Step 1 bucket discovery when the user names none. The template grants no
   `s3express:` action; for a directory bucket, see the skill's
-  `references/REFERENCE.md` section (c.2).
+  `references/lifecycle.md` section (c.2).
 - **`S3AccessPointReadOnlyWithinAgentBaseline`** - `GetAccessPoint` and
   `GetAccessPointPolicy`, which fully inspect a **named** standard access point
   in an account the agent can read. Multi-Region and Object Lambda Access
@@ -47,7 +47,7 @@ are isolated in their own statement rather than mixed in silently:
 
 | Action | Effect of it being absent |
 |---|---|
-| `s3:GetBucketRequestPayment` | Requester Pays cannot be read under the default agent role. The skill reports the check as not performed and names the header rule fix in the skill's `references/REFERENCE.md` section (a.5) for the failing request as a candidate remedy rather than a confirmed finding. |
+| `s3:GetBucketRequestPayment` | Requester Pays cannot be read under the default agent role. The skill reports the check as not performed and names the header rule fix in the skill's `references/access-denied.md` section (a.5) for the failing request as a candidate remedy rather than a confirmed finding. |
 | `s3:ListAccessPoints` | Access points cannot be *enumerated*. Inspecting a named standard access point in an account the agent can read still works, because `GetAccessPoint` and `GetAccessPointPolicy` are granted. The skill asks for the access point name instead of discovering it. |
 
 Attach this template to a role you control and the skill calls both reads when

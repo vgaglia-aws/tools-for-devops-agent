@@ -23,7 +23,7 @@ The four families:
    operation (full key ARN, not an alias, cross-account), Object Lock, access
    points (all three requirements and the three ARN shapes), Requester Pays,
    **S3 Access Grants** (`s3:GetDataAccess`, not `s3:GetObject`), and the masked
-   404. For a directory bucket, see `references/REFERENCE.md` section
+   404. For a directory bucket, see `references/lifecycle.md` section
    (c.2).
 2. **Replication failures and stalls** - the V1 vs V2 configuration schema and its
    opposite delete-marker defaults, rule status, IAM role, destination ownership +
@@ -32,7 +32,7 @@ The four families:
    `--token`, RTC's 15-minute commitment and its carve-outs, and a full **Batch
    Replication** module (two IAM roles, the status filter, the four job errors,
    restore-before-replicate). For a directory bucket, see
-   `references/REFERENCE.md` section (c.2).
+   `references/lifecycle.md` section (c.2).
 3. **Lifecycle rule conflicts** - the replication-status gate that blocks
    lifecycle entirely, the directory-bucket model, the six-rule conflict
    precedence where Intelligent-Tiering is favored over other classes aside from
@@ -41,14 +41,14 @@ The four families:
    non-linear transition waterfall and minimum durations, versioning
    interplay, and where the evidence actually lives (not CloudTrail, on a
    general purpose bucket; for a directory bucket, see
-   `references/REFERENCE.md` section (c.2)).
+   `references/lifecycle.md` section (c.2)).
 4. **Request-rate throttling (503 SlowDown) and 500 InternalError** - six
    503 causes and candidates with their remedies (per-prefix limits on a general purpose
    bucket, concurrent requests to the same key, DNS and a single IP address,
    cross-Region copy bandwidth, the AWS KMS request quota, hot object), the
    Expedited restore 503 that is not SlowDown, and the published SLA
    thresholds plus the reproducibility rule for judging a 500. For a directory
-   bucket, see `references/REFERENCE.md` section (c.2).
+   bucket, see `references/lifecycle.md` section (c.2).
 
 Plus four cross-family modules: false-signal suppression rules, a service-event
 pre-check, hard-stop referrals (where AWS policy prevents anyone from doing it
@@ -109,30 +109,30 @@ trigger conditions.
   GetBucketReplication, GetBucketLifecycleConfiguration,
   GetObjectLockConfiguration, GetBucketLocation, GetAccessPoint,
   GetAccessPointPolicy. For five of these the IAM action name differs from the API
-  name; `references/REFERENCE.md` section (i) carries the mapping. The default
+  name; `references/cross-family-checks.md` section (i) carries the mapping. The default
   agent role also grants the Multi-Region and Object Lambda Access Point
   configuration, policy and policy status reads (not their list calls,
   `ListMultiRegionAccessPoints` and `ListAccessPointsForObjectLambda`), but the
   skill does not call them: it asks for their configuration and policy.
   **Not available under the default agent role:** `GetBucketRequestPayment` and
   `ListAccessPoints`, and, on a directory bucket, the reads that
-  `references/REFERENCE.md` section (c.2) describes. On an access-denied diagnosis the skill calls
+  `references/lifecycle.md` section (c.2) describes. On an access-denied diagnosis the skill calls
   `GetBucketRequestPayment` when Requester Pays could explain the denial, and
   `ListAccessPoints` when access points matter and none is named. When
   `GetBucketRequestPayment` is refused, Requester Pays is undetermined and the
-  skill names the header rule fix in `references/REFERENCE.md` section (a.5)
+  skill names the header rule fix in `references/access-denied.md` section (a.5)
   for the failing request as a candidate fix. When
   `ListAccessPoints` is refused, access points cannot be *enumerated* and the
   skill asks for the access point name (a named standard access point in an
   account the agent can read is still fully inspectable). A
   `ListAccessPoints` result, empty or not, can miss the access point that
   applies; the skill reads it by the ListAccessPoints reading in
-  `references/REFERENCE.md` section (a.4). See the runtime-permission table in
-  `references/REFERENCE.md` section (i).
+  `references/access-denied.md` section (a.4). See the runtime-permission table in
+  `references/cross-family-checks.md` section (i).
 - **CloudTrail:** LookupEvents filtered on errorCode=AccessDenied. Note that on
   a general purpose bucket **lifecycle actions never appear in CloudTrail** - use
   S3 event notifications or server access logs for lifecycle evidence. For a
-  directory bucket, see `references/REFERENCE.md` section (c.2).
+  directory bucket, see `references/lifecycle.md` section (c.2).
 - **CloudWatch:** 5xxErrors, 4xxErrors, ReplicationLatency,
   BytesPendingReplication, OperationsPendingReplication.
 - **Service Quotas:** ListServiceQuotas and GetServiceQuota for the account's applied
@@ -156,10 +156,17 @@ Support will ask for.
 ## Files
 
 - `SKILL.md` - the skill definition and 5-step procedure (plus Step 4b).
-- `references/REFERENCE.md` - the four decision trees (a to d), the four cross-family
-  modules: false-signal suppression (e), service-event pre-check (f), hard-stop
-  referrals (g), escalation-readiness packet (h), and the lookup tables: read
-  permissions and the API-to-IAM-action mapping (i), severity definitions (j).
+- `references/access-denied.md` - decision tree (a), access-denied (403).
+- `references/replication.md` - decision tree (b), replication and Batch Replication.
+- `references/lifecycle.md` - decision tree (c), lifecycle, and the directory bucket
+  differences for every family (c.2).
+- `references/request-rate-and-500.md` - decision tree (d), 503 SlowDown and 500
+  InternalError.
+- `references/cross-family-checks.md` - the four cross-family modules: false-signal
+  suppression (e), service-event pre-check (f), hard-stop referrals (g),
+  escalation-readiness packet (h), and the lookup tables: read permissions and the
+  API-to-IAM-action mapping (i), severity definitions (j).
+- `references/reference-links.md` - the AWS pages the report links.
 - `assets/sample-s3-context.json` - sample context used by the smoke-test eval.
 - `evals/evals.json` - smoke test + knowledge-recall evals (trigger routing is
   the `should_trigger` flag on each case, not a separate file).
@@ -170,9 +177,9 @@ Support will ask for.
 - **IAM permissions:** most reads are covered by the `AIDevOpsAgentAccessPolicy`
   managed policy; the exact least-privilege action list this skill calls ships in
   `automation/iam-policy.json` (apply per `automation/README.md`). The
-  runtime-permission table in `references/REFERENCE.md` section (i) documents the two
+  runtime-permission table in `references/cross-family-checks.md` section (i) documents the two
   reads the default agent role lacks on a general purpose bucket and how the
-  skill degrades without them; for a directory bucket, see section (c.2).
+  skill degrades without them; for a directory bucket, see `references/lifecycle.md` section (c.2).
 - **AWS resources:** One or more Amazon S3 buckets exhibiting the covered failure modes; CloudTrail enabled improves AccessDenied evidence.
 - **Agent:** AWS Ops Agent with the skill uploaded to your Agent Space
   (Chat tasks and Incident RCA agent types).
@@ -220,7 +227,8 @@ Three ways to deploy this skill to your Agent Space.
    > On the folder prefix inside the zip: the SDK upload stores every file under a
    > folder-name prefix. The functional evals used that upload, and so did two
    > live runs, on 2026-12-02 and 2026-12-03. In both live runs the agent's
-   > `read_skill_resource` calls for `references/REFERENCE.md` succeeded, so the
+   > `read_skill_resource` calls for `references/REFERENCE.md`, then the skill's only
+   > reference file, succeeded, so the
    > prefix did not break reference reads on that upload. Neither live run tested
    > a console upload of a hand-made zip. Building the archive from inside the
    > skill directory as above keeps `SKILL.md` at the zip root.
@@ -234,10 +242,10 @@ Three ways to deploy this skill to your Agent Space.
 An import takes every file under the directory you point it at, and an imported
 directory can hold at most 100 files and 6 MB ([Importing a skill from a
 repository](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-devops-agent-skills.html#importing-a-skill-from-a-repository),
-Constraints). This directory holds 280 files, 272 of them under `evals/`, and
+Constraints). This directory holds 285 files, 272 of them under `evals/`, and
 about 7 MB, so pointing the import at `skills/storage-s3-failure-diagnosis` is
-refused ("Repository scope contains 280 files, exceeds the import limit", tested
-2026-12-04). To import, copy the zip file set above (`SKILL.md`, `references/`,
+refused (tested 2026-12-04, when the import answered "Repository scope contains
+280 files, exceeds the import limit"). To import, copy the zip file set above (`SKILL.md`, `references/`,
 `assets/` and `automation/iam-policy.json`) into a directory of a repository the
 connected GitHub account can read. Then open the **Knowledge** page in the Ops
 Agent web app, choose the **Skills** tab, then **Add skill** -> **Import from

@@ -56,19 +56,20 @@ Ownership and ACLs, or access point and VPC endpoint policies.
 
 ## Reference map
 
-The full decision trees and every lookup table live in one file. Load only the
-section the current step needs:
+The decision trees and lookup tables live in six files under `references/`. Load only the
+file and section the current step needs:
 
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (a) Access-Denied when the family is access-denied; read (a.0) first when the user quotes an error message.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (b) Replication when the family is replication; read (b.5) when a Batch Replication job failed.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (c) Lifecycle when the family is lifecycle; read (c.5) when objects under 128 KB stop transitioning and (c.6) when a transition never fires or minimum storage durations matter.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (d) Request-Rate when the family is request-rate; read (d.1) for a 500 or an Expedited restore 503, (d.2) for other 503s.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (e) False-signal suppression before recording any finding.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (f) Service-event pre-check before asserting a configuration root cause.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (g) Hard-stop referrals when a principal is locked out by the bucket's own policy or the tree stays ambiguous.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (h) Escalation-readiness packet when any finding is High or Critical or the fix is not self-serviceable.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (i) Read permissions when writing or checking the IAM policy for the Step 2 reads, or when a Step 2 read is denied.
-- Load [references/REFERENCE.md](references/REFERENCE.md) section (j) Severity definitions when the severity is not clear from the summary in Step 3.
+- Load [references/access-denied.md](references/access-denied.md) section (a) Access-Denied when the family is access-denied; read (a.0) first when the user quotes an error message.
+- Load [references/replication.md](references/replication.md) section (b) Replication when the family is replication; read (b.5) when a Batch Replication job failed.
+- Load [references/lifecycle.md](references/lifecycle.md) section (c) Lifecycle when the family is lifecycle; read (c.5) when objects under 128 KB stop transitioning and (c.6) when a transition never fires or minimum storage durations matter. Read its (c.2) for any family when the bucket is a directory bucket.
+- Load [references/request-rate-and-500.md](references/request-rate-and-500.md) section (d) Request-Rate when the family is request-rate; read (d.1) for a 500 or an Expedited restore 503, (d.2) for other 503s.
+- Load [references/cross-family-checks.md](references/cross-family-checks.md) section (e) False-signal suppression before recording any finding.
+- Load [references/cross-family-checks.md](references/cross-family-checks.md) section (f) Service-event pre-check before asserting a configuration root cause.
+- Load [references/cross-family-checks.md](references/cross-family-checks.md) section (g) Hard-stop referrals when a principal is locked out by the bucket's own policy or the tree stays ambiguous.
+- Load [references/cross-family-checks.md](references/cross-family-checks.md) section (h) Escalation-readiness packet when any finding is High or Critical or the fix is not self-serviceable.
+- Load [references/cross-family-checks.md](references/cross-family-checks.md) section (i) Read permissions when writing or checking the IAM policy for the Step 2 reads, or when a Step 2 read is denied.
+- Load [references/cross-family-checks.md](references/cross-family-checks.md) section (j) Severity definitions when the severity is not clear from the summary in Step 3.
+- Load [references/reference-links.md](references/reference-links.md) when writing the reference links of the Step 5 report.
 
 ## Workflow
 
@@ -97,7 +98,7 @@ context shape.
 August 2024 S3 emits an enhanced 403 whose `because <context>` clause names the
 denying policy type: `no <policy type> allows the <action> action` is an
 implicit deny at that layer, and `with an explicit deny in a <policy type>` is
-an explicit deny. Match it against the thirteen-clause table in section (a.0)
+an explicit deny. Match it against the thirteen-clause table in section (a.0 in access-denied.md)
 and branch straight to that layer instead of walking all thirteen layers. Record whether the
 message was present. The message is emitted for **same-account and
 same-organization requests only**, so a cross-account or cross-organization
@@ -107,7 +108,7 @@ of a layer**.
 Gather the minimum inputs for the chosen family:
 
 - **All families:** bucket, region, account, and the **bucket type** (general
-  purpose or **S3 Express One Zone directory bucket**, c.2).
+  purpose or **S3 Express One Zone directory bucket**, c.2 in lifecycle.md).
 - **access-denied:** requester ARN, operation, the exact error message
   **verbatim**, same-account, same-org or cross-account, any permissions
   boundary or session policy, and any access point, Access Grants, or Requester
@@ -129,18 +130,18 @@ confirm the candidates). Ask only for what the control plane cannot enumerate
 Call only read-only APIs, collecting the subset relevant to the family; when in
 doubt, collect the full access-denied set:
 
-- **S3** (directory bucket: c.2): `GetBucketPolicy`, `GetBucketAcl`, `GetBucketOwnershipControls`,
+- **S3** (directory bucket: c.2 in lifecycle.md): `GetBucketPolicy`, `GetBucketAcl`, `GetBucketOwnershipControls`,
   `GetPublicAccessBlock`, `GetBucketEncryption`, `GetBucketVersioning`,
   `GetBucketReplication`, `GetBucketLifecycleConfiguration`,
   `GetObjectLockConfiguration`, `GetBucketLocation`, `GetAccessPoint`,
   `GetAccessPointPolicy`. Some IAM action names differ from the API names: load
-  section (i) before writing or checking a policy.
+  section (i) in cross-family-checks.md before writing or checking a policy.
 - **Optional reads.** On a general purpose bucket, two reads are not granted under
-  the default agent role; a deployment can grant them (see (i)). On an access-denied diagnosis,
+  the default agent role; a deployment can grant them (see (i) in cross-family-checks.md). On an access-denied diagnosis,
   call `GetBucketRequestPayment` when Requester Pays could explain the denial,
   and `ListAccessPoints` when access points matter and none is named. When
   `GetBucketRequestPayment` succeeds, apply the Payer reading in
-  (a.5). Read a `ListAccessPoints` result, empty or not, by the
+  (a.5 in access-denied.md). Read a `ListAccessPoints` result, empty or not, by the
   ListAccessPoints reading in (a.4). If a call
   is refused: for `s3:GetBucketRequestPayment`, Requester Pays is
   undetermined, so name the header rule fix in (a.5) for the failing
@@ -155,12 +156,12 @@ doubt, collect the full access-denied set:
   implying it passed.
 - **Replication schema version.** A rule with a top-level `Prefix` is **V1**; a
   rule with a `Filter` is **V2**. The two have opposite delete-marker defaults
-  (b.1).
+  (b.1 in replication.md).
 - **CloudTrail:** `LookupEvents` filtered on `errorCode = AccessDenied` (and by
   `eventName`, `resources`, and time window) to find the denying call and
   principal. On a general purpose bucket **lifecycle actions do NOT appear in
   CloudTrail**, so an empty result is never evidence of "no lifecycle activity";
-  recommend S3 event notifications or server access logs instead (c.8; for a
+  recommend S3 event notifications or server access logs instead (c.8 in lifecycle.md; for a
   directory bucket, c.2).
 - **CloudWatch:** `5xxErrors`, `4xxErrors`, `ReplicationLatency`,
   `BytesPendingReplication`, `OperationsPendingReplication`, and the
@@ -177,34 +178,34 @@ itself a finding.
 
 Load the family's section from the reference map and walk it end to end before
 writing any finding. Every branch, threshold and quoted figure comes from that
-section, not from memory. On a directory bucket, (c.2) says which rules of each
+section, not from memory. On a directory bucket, (c.2 in lifecycle.md) says which rules of each
 tree do not hold. Any single explicit deny wins, and any missing allow across
 the chain is an implicit deny.
 
-- **access-denied:** walk (a.0) to (a.7) in order: the enhanced error clause
+- **access-denied:** walk (a.0 in access-denied.md) to (a.7) in order: the enhanced error clause
   first, then the evaluation order in which Block Public Access runs ahead of the
   policy chain (and can surface as a resource-based-policy clause), the
   same-account rule, the layer walk (a.3) and the masked 404.
-- **replication:** record the configuration schema version (b.1) before judging
+- **replication:** record the configuration schema version (b.1 in replication.md) before judging
   delete markers; then what replicates and what does not (b.2), the branch walk
   (b.3), the lifecycle consequence of a backlog (b.4) and, for a failed job,
   Batch Replication (b.5).
-- **lifecycle:** the replication gate (c.1) comes first; then bucket type (c.2),
+- **lifecycle:** the replication gate (c.1 in lifecycle.md) comes first; then bucket type (c.2),
   rule and filter match (c.3), conflict precedence (c.4), the 128 KB minimum and
   its override (c.5), the transition waterfall and minimum durations (c.6),
   versioning interplay (c.7) and where the evidence lives (c.8).
-- **request-rate:** separate 500 InternalError from 503 SlowDown (d.1) and quote
+- **request-rate:** separate 500 InternalError from 503 SlowDown (d.1 in request-rate-and-500.md) and quote
   that section's two SLA rows in every 500 verdict; for a 503 other than an
   Expedited restore 503, rule each (d.2) cause in or out by name and, on a
   general purpose bucket, quote the per-prefix request-rate pair; read (d.3)
   before recommending a prefix redesign.
 
-**Check every finding against the false-signal rules in section (e)** before
+**Check every finding against the false-signal rules in section (e) in cross-family-checks.md** before
 recording it. Suppressing a false signal is itself a reportable INFO observation:
 say what was suppressed and why.
 
 **Assign a severity** (Critical, High, Medium or Low) with the definitions and
-examples in section (j), and state the evidence that places the finding there.
+examples in section (j) in cross-family-checks.md, and state the evidence that places the finding there.
 
 ### Step 4: Produce the specific fix and self-service guidance
 
@@ -240,7 +241,7 @@ user can act on themselves:
   use centralized root access with **Privileged root actions in member
   accounts** enabled, from the management account or the delegated
   administrator for IAM, whose privileged session can delete a misconfigured
-  S3 bucket policy; otherwise the account root user (section g).
+  S3 bucket policy; otherwise the account root user (section (g) in cross-family-checks.md).
 
 ### Step 4b: Service-event pre-check before asserting a configuration cause
 
@@ -249,7 +250,7 @@ event** could explain the symptom (AWS Health Dashboard plus the account's own
 AWS Health events). For **replication**, check **both the source and the
 destination region**. If the check was not performed, present the configuration
 finding as a **caveated** conclusion rather than a certainty, and name which
-region's event status is unknown (section f).
+region's event status is unknown (section (f) in cross-family-checks.md).
 
 ### Step 5: Validate, then deliver the Markdown report
 
@@ -263,14 +264,14 @@ Emit a Markdown report named `s3-diagnosis-<bucket>-<YYYY-MM-DD>.md` containing:
    403 context string was present and which layer it named (it outranks every
    control-plane read).
 3. The decision-tree path taken and the root cause. On a general purpose
-   bucket (directory bucket: c.2), whenever the requester and bucket are in
+   bucket (directory bucket: c.2 in lifecycle.md), whenever the requester and bucket are in
    different accounts, state that access requires an allow on BOTH sides
    (the requester's identity policy AND the bucket's resource policy) and that a missing allow on either side is an implicit deny. Include
    the **suppressed false signals** as INFO observations with their reason, and
    the service-event caveat from Step 4b.
 4. The specific recommended fix (Step 4), as review-only guidance.
 5. Self-service next steps, plus the **escalation-readiness packet** from
-   section (h) whenever any finding is High or Critical or the fix is not
+   section (h) in cross-family-checks.md whenever any finding is High or Critical or the fix is not
    self-serviceable, framed as "what AWS Support will ask for if you open a
    case" and pre-filled with everything the diagnosis already knows. **All
    families:** bucket name and region, AWS account id, a time window in **UTC**
@@ -279,7 +280,7 @@ Emit a Markdown report named `s3-diagnosis-<bucket>-<YYYY-MM-DD>.md` containing:
    family-specific set from (h), for example the example keys with their
    replication status, or the prefixes and observed request rate.
 6. The reference links from the Reference Links section of
-   [references/REFERENCE.md](references/REFERENCE.md).
+   [references/reference-links.md](references/reference-links.md).
 
 Before delivering, check the draft report:
 

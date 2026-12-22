@@ -36,10 +36,10 @@ Initial release.
   noncurrent version under an active retention period or legal hold cannot. Also
   covers the transition conflict precedence, the 128 KB minimum object size for
   transitions, minimum storage durations, directory buckets
-  (`references/REFERENCE.md` section (c.2)), and the two timing
+  (`references/lifecycle.md` section (c.2)), and the two timing
   facts every lifecycle finding states (actions can take days or weeks, and the
   clock is the object's `LastModified` timestamp).
-- Directory buckets: `references/REFERENCE.md` section (c.2) quotes what the
+- Directory buckets: `references/lifecycle.md` section (c.2) quotes what the
   AWS pages say differs for each family. The skill makes no S3 read of a
   directory bucket or its access points; it asks the user for the
   configuration the family's checks use.
@@ -78,7 +78,7 @@ Initial release.
   `s3:GetBucketRequestPayment` when Requester Pays could explain the denial,
   and `s3:ListAccessPoints` when access points matter and none is named. It
   reads a `GetBucketRequestPayment` result
-  by the Payer reading in `references/REFERENCE.md` section (a.5), and a
+  by the Payer reading in `references/access-denied.md` section (a.5), and a
   `ListAccessPoints` result, empty or not, by the ListAccessPoints reading in
   section (a.4). When a call is refused, the skill states that the check was not
   performed. For `s3:GetBucketRequestPayment` it treats Requester Pays as
