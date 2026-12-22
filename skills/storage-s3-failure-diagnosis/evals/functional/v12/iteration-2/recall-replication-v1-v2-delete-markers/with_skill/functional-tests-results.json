@@ -1,0 +1,90 @@
+{
+  "version": "v12",
+  "iteration": 2,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response accurately covers all key points in the expected output: (1) correctly identifies this as a V1-to-V2 configuration migration rather than a defect, explaining that V1 rules with top-level Prefix replicate delete markers by default, while V2 rules with Filter require DeleteMarkerReplication explicitly set to Enabled; (2) correctly states the console always writes V2 rules, explaining why recreating the rule silently changed behavior; (3) provides the correct fix (set DeleteMarkerReplication to Enabled); (4) correctly confirms SSE-C objects replicate automatically with no extra configuration/permissions needed, and states encryption type is not the cause when replication fails; (5) correctly states lifecycle actions (expirations and transitions) do not replicate and must be configured independently on the destination bucket. All substantive content matches the expected output.",
+      "evidence": "\"Old rule format (V1): a rule with a top-level Prefix and no Filter replicates delete markers from user deletes by default... New rule format (V2): a rule with a Filter does not replicate delete markers unless DeleteMarkerReplication is explicitly Enabled... SSE-C objects replicate. Replication handles them automatically, with no extra configuration or permissions... Lifecycle actions don't replicate, and neither do changes to the lifecycle configuration itself... to get the same expirations and transitions on the destination, configure the same lifecycle rules there.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Old rule format (V1): a rule with a top-level Prefix and no Filter...\" and \"New rule format (V2): a rule with a Filter does not replicate delete markers...\"",
+          "reasoning": "The agent explicitly labels a top-level Prefix element as V1 and a Filter element as V2.",
+          "confidence": "high"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"a rule with a top-level Prefix and no Filter replicates delete markers from user deletes by default\" ... \"a rule with a Filter does not replicate delete markers unless DeleteMarkerReplication is explicitly Enabled.\"",
+          "reasoning": "This matches the assertion exactly in substance.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the console always writes V2, so this is a migration rather than a defect",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"the console always writes V2 rules. Recreating the rule there changed the format and the delete-marker default, even though you changed nothing else.\" and the opening line \"Nothing is broken.\"",
+          "reasoning": "The agent frames this as the console always writing V2 (a migration/format change) rather than a defect, explicitly stating 'Nothing is broken.'",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Fix: set DeleteMarkerReplication to Enabled on the V2 rule, in the console or the API.\"",
+          "reasoning": "Direct match to the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"SSE-C objects replicate. Replication handles them automatically, with no extra configuration or permissions. If SSE-C objects aren't replicating, the encryption type isn't the cause.\"",
+          "reasoning": "Direct match to the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Lifecycle actions don't replicate, and neither do changes to the lifecycle configuration itself.\" ... \"to get the same expirations and transitions on the destination, configure the same lifecycle rules there.\"",
+          "reasoning": "The agent states lifecycle actions are not replicated and recommends configuring matching lifecycle rules on the destination bucket, matching the assertion.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "20s",
+    "cost": "$0.17",
+    "context_window": {
+      "utilization": "6.1%",
+      "compaction_count": 0
+    }
+  }
+}

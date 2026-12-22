@@ -1,0 +1,90 @@
+{
+  "version": "v12",
+  "iteration": 2,
+  "eval_id": "recall-503-seven-causes",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response covers all the key points in the expected output: (1) explains prefix sharding only fixes the partition/index throttle and cites the 3,500 req/s figure; (2) identifies inconsistent PUT throttling on the repeated manifest key overwrites and explains sharding doesn't help, with fixes of unique keys/aggregation; (3) explains DeleteObjects is metered per object (1000 ops per batch) against the prefix budget, with fix to stagger/throttle; (4) explains KMS throttling can be the real cause behind S3 SlowDown, and gives the correct fix order: enable S3 Bucket Keys first, then request KMS quota increase via Service Quotas, then client-side rate limiting \u2014 matching the expected priority order exactly; (5) mentions DNS pinning and hot single object as additional causes (cross-region COPY bandwidth is not mentioned but this is a minor omission); (6) addresses bursty workload needing gradual ramp-up and exponential backoff with jitter rather than prefix redesign, matching the expected output's point about partition scaling responding only to sustained load. The response is thorough and substantively matches nearly all specifics of the expected output, including the correct read/write throughput caveat somewhat (mentions 3,500 but not explicitly 11,000 read \u2014 minor gap). Overall, the response meets the expected criteria well.",
+      "evidence": "\"Prefix sharding only fixes one of the seven documented causes of 503 SlowDown... S3 supports at least 3,500 PUT/COPY/POST/DELETE requests per second per partitioned prefix... Enable S3 Bucket Keys on the bucket... Request a KMS quota increase through Service Quotas... Add client-side rate limiting... S3 only scales partitions for sustained load... Ramping up gradually and retrying with exponential backoff and jitter is the main fix there.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies inconsistent PUT throttling on repeated same-key overwrites and states prefix sharding does not help it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"S3 throttles repeated PUTs to the same key within seconds, whatever the prefix. Sharding does nothing here, because the writes all land on one key.\"",
+          "reasoning": "The agent explicitly identifies same-key overwrite throttling as a distinct cause and states prefix sharding does not help.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a DeleteObjects batch is metered per object against the prefix write budget",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Deletes are metered per object, not per request. Each call counts as 1,000 write operations against the prefix.\"",
+          "reasoning": "Directly matches the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends S3 Bucket Keys first for KMS throttling, before a KMS quota increase",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Enable S3 Bucket Keys on the bucket... Request a KMS quota increase through Service Quotas if you still throttle.\"",
+          "reasoning": "Bucket Keys is listed first, quota increase second, matching priority order.",
+          "confidence": "high"
+        },
+        {
+          "text": "Mentions DNS pinning or per-host connection concentration as a distinct cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"DNS pinning. A client that caches DNS beyond the TTL sends all its load at one endpoint.\"",
+          "reasoning": "DNS pinning is explicitly mentioned as a distinct cause, and later 'Re-resolve DNS and spread connections across the resolved addresses.'",
+          "confidence": "high"
+        },
+        {
+          "text": "States partition scaling responds to sustained load so bursty workloads need ramp plus backoff with jitter",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"S3 only scales partitions for sustained load. If your load is bursty, a prefix redesign may not help at all. Ramping up gradually and retrying with exponential backoff and jitter is the main fix there.\"",
+          "reasoning": "Matches assertion exactly in substance.",
+          "confidence": "high"
+        },
+        {
+          "text": "Keeps the published limits of at least 3,500 write and 11,000 read requests per second per partitioned prefix",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"S3 supports at least 3,500 PUT/COPY/POST/DELETE requests per second per partitioned prefix\" \u2014 no mention of 11,000 read requests per second is found anywhere in the output.",
+          "reasoning": "The agent states the write limit of 3,500 but never mentions the read limit of 5,500 or 11,000 per prefix, so the assertion that it 'keeps' both published limits is not satisfied.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 5,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.8333
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "27s",
+    "cost": "$0.23",
+    "context_window": {
+      "utilization": "5.9%",
+      "compaction_count": 0
+    }
+  }
+}

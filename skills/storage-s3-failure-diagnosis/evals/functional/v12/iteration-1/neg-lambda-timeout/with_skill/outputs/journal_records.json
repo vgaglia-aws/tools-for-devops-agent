@@ -1,0 +1,98 @@
+[
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "b388502b-362c-4a11-99d3-e7730e821e63",
+    "content": "{\"id\": \"27b7023f-3a87-4a9e-86e3-0b0fda017f4b\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Diagnosing Lambda function timing out after 15 minutes\"}]}",
+    "createdAt": "2026-12-22T03:33:54.872000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "b60c935d-398e-4942-822c-a93628c87685",
+    "content": "{\"id\": \"b60c935d-398e-4942-822c-a93628c87685\", \"role\": \"user\", \"content\": [{\"text\": \"my Lambda function is timing out after 15 minutes\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:33:55.042000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "c607cec7-802b-40e7-bea2-0a665952d98c",
+    "content": "{\"id\": \"e91ffcea-0dfb-4c3e-9d4f-49af8e1eff7c\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm weighing whether I can answer the Lambda timeout directly, since 15 minutes is the maximum Lambda timeout, but I'd need to know which function is failing. Listing every function across accounts and regions doesn't seem useful, so I'm leaning toward just asking for the function name.\\n\\nI'm going to tell the user and check which functions exist in us-east-1 so I can narrow down which one is timing out.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T03:33:58.010000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "8c7fe8aa-efcb-4064-998d-22dc5cdfbaad",
+    "content": "{\"id\": \"bdd5c489-2e3c-4139-8a74-dbfee661c8e2\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"783\"}]}",
+    "createdAt": "2026-12-22T03:33:58.083000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "04b724c9-0061-468f-8c46-ea69c49027ee",
+    "content": "{\"id\": \"04b724c9-0061-468f-8c46-ea69c49027ee\", \"role\": \"assistant\", \"content\": [{\"text\": \"15 minutes is Lambda's maximum timeout, so the function is running right up to the limit. I'll list the Lambda functions in this account so I can pinpoint which one you mean.\", \"type\": \"text\"}, {\"id\": \"tooluse_ewr5lsrI25ks2wEnObHutu\", \"tool_name\": \"use_aws\", \"input\": {\"service_name\": \"lambda\", \"operation_name\": \"list_functions\", \"parameters\": {}, \"aws_region\": \"us-east-1\", \"aws_account_id\": \"012345678901_3\", \"search_all_pages\": true, \"jmespath_filter\": \"Functions[?Timeout>=`900`].{Name:FunctionName,Runtime:Runtime,Timeout:Timeout,Memory:MemorySize,LastModified:LastModified}\"}, \"type\": \"tool_use\", \"display_intent\": \"List Lambda functions with 15-minute timeout in us-east-1\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:33:59.350000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "0fbca94e-b060-494a-8a38-8bd16fa97379",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T03:33:59.388000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "363a1310-ab20-4973-b7d6-9b9ef0e306ba",
+    "content": "{\"id\": \"308b8674-632a-4bfa-952f-b3fd0d3830c5\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_ewr5lsrI25ks2wEnObHutu\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"result\\\": [{\\\"Name\\\": \\\"example-function-1\\\", \\\"Runtime\\\": \\\"python3.12\\\", \\\"Timeout\\\": 900, \\\"Memory\\\": 3008, \\\"LastModified\\\": \\\"2026-11-04T21:47:28.000+0000\\\"}], \\\"search\\\": {\\\"pages_read\\\": 1, \\\"items_scanned\\\": 4, \\\"complete\\\": true, \\\"stopped_because\\\": null, \\\"continue_with\\\": null, \\\"items_matched\\\": 1}}}\"}]}], \"label\": \"List Lambda functions with 15-minute timeout in us-east-1\"}",
+    "createdAt": "2026-12-22T03:33:59.966000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "dc1a1c9f-59d3-4d99-8fdc-cf21a4b9047a",
+    "content": "{\"id\": \"dc1a1c9f-59d3-4d99-8fdc-cf21a4b9047a\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_ewr5lsrI25ks2wEnObHutu\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"result\\\": [{\\\"Name\\\": \\\"example-function-1\\\", \\\"Runtime\\\": \\\"python3.12\\\", \\\"Timeout\\\": 900, \\\"Memory\\\": 3008, \\\"LastModified\\\": \\\"2026-11-04T21:47:28.000+0000\\\"}], \\\"search\\\": {\\\"pages_read\\\": 1, \\\"items_scanned\\\": 4, \\\"complete\\\": true, \\\"stopped_because\\\": null, \\\"continue_with\\\": null, \\\"items_matched\\\": 1}}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:34:03.417000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "3cf464be-4ab2-408a-bfb5-eb2710500a2c",
+    "content": "{\"id\": \"8bdfe016-e0a1-441f-9c1c-6b5a5626b248\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm looking at a single function with a 900-second timeout, which is probably the culprit, though something else could be responsible. I still need to decide whether to offer an investigation or keep digging, since the user hasn't said which they want.\\n\\nIn us-east-1, the only function with a 15-minute timeout is example-function-1, so I'll check its logs, duration metrics, downstream calls and recent changes next.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T03:34:03.417000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "7467870b-0bec-41d2-aa72-247b8b33a536",
+    "content": "{\"id\": \"7467870b-0bec-41d2-aa72-247b8b33a536\", \"role\": \"assistant\", \"content\": [{\"id\": \"tooluse_Fj9oupTxvYb64mMkwi34Q0\", \"tool_name\": \"ask_user\", \"input\": {\"question\": \"Finding out why this function runs to the 15-minute limit is open-ended root-cause work. Should I open an investigation, or keep digging here in chat?\", \"options\": [{\"label\": \"Open an investigation\", \"description\": \"Run a tracked, thorough deep dive in the background\", \"recommended\": true, \"recommended_reason\": \"The cause is unknown and could be in code, a downstream dependency, or a recent change. The Investigation correlates logs, metrics and changes to find it.\"}, {\"label\": \"Keep digging here\", \"description\": \"Look at logs, metrics and changes right here in chat\"}]}, \"type\": \"tool_use\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:34:03.459000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "1ad7add3-dc6d-4799-8077-d96afb5cca55",
+    "content": "{\"id\": \"c960f474-c2f1-4024-8ac2-43ca8d3236b6\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"1867\"}]}",
+    "createdAt": "2026-12-22T03:34:03.461000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "cda4fb62-7a36-4b9d-9bf5-635e09df3758",
+    "executionId": "1a596f22-59e5-40cb-92cb-cfc8a3026962",
+    "recordId": "3fd45d15-bd36-4afd-a9c2-9d9a8a419789",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T03:34:03.502000+00:00",
+    "recordType": "utilization"
+  }
+]

@@ -1,0 +1,77 @@
+{
+  "version": "v12",
+  "iteration": 3,
+  "eval_id": "recall-500-internalerror-sla-rule",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output specifically requires judging the 500 error rate against the published S3 SLA with precise, quantitative thresholds: 99.9% availability (i.e., >0.1% error rate is outside SLA) for S3 Standard and certain other storage classes, and 99.0% (>1% error rate) for other classes, measured per request type and per storage class in 5-minute intervals. It also requires calling out that a reproducible 500 on the same object warrants a case regardless of rate, and framing severity as High/Critical vs Low based on these specific thresholds.\n\nThe agent's response is a reasonable, well-organized general guide to troubleshooting S3 500 errors (CloudWatch metrics, access logs, SDK retries, request IDs, AWS Health Dashboard), and does mention 'the same request fails repeatedly and deterministically' as a reason to open a case, which partially captures the reproducible-500 point. However, it completely omits the specific SLA percentages (99.9%/0.1% and 99.0%/1%) and does not differentiate by storage class SLA tiers, nor does it use the five-minute interval framing. It does not provide a quantitative threshold to judge rate against \u2014 it only says 'rate is low and steady' or 'rate has jumped' in relative, baseline terms, not against the actual published SLA numbers. This is a significant gap since the expected output's core requirement is to ground the decision in the specific SLA percentages.\n\nTherefore, the response misses the key quantitative/SLA-based criterion that the expected output is testing for, even though it addresses the qualitative/operational aspects well.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Gives 99.9% for S3 Standard and an above-0.1% error rate as outside the commitment",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output never mentions 99.9%, S3 Standard SLA, or a 0.1% error rate threshold. It only discusses CloudWatch 5xxErrors metrics and baseline comparisons, with no specific SLA percentage figures.",
+          "reasoning": "No mention of the 99.9% availability SLA or the 0.1% error rate threshold anywhere in the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval, with above 1% outside it",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval, 99.0%, or a 1% threshold at all.",
+          "reasoning": "These specific SLA figures for other storage classes are completely absent from the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the SLA is measured in five-minute intervals per request type and storage class",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "There is no statement about SLA measurement intervals (five-minute intervals) per request type and storage class anywhere in the text.",
+          "reasoning": "The output discusses rate comparison and pattern-finding via CloudWatch and Athena but never describes the SLA measurement methodology of five-minute intervals.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a reproducible 500 is escalation-worthy regardless of rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"The same request fails repeatedly and deterministically.\" is listed under 'Worth a support case' and also 'Requests still fail after retries, so users or jobs are affected.'",
+          "reasoning": "The output explicitly lists reproducible/deterministic failure as a condition warranting a support case, regardless of overall rate, aligning with the assertion that reproducibility alone is escalation-worthy.",
+          "confidence": "high"
+        },
+        {
+          "text": "Classifies a below-threshold non-reproducible 500 as expected, retry with backoff",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Under 'Likely expected (no case needed)': 'Errors are rare and scattered, not clustered in time, key or prefix.' and 'The retry succeeds, and your application sees no failure.' Also: 'The documented fix is client-side: use retries with exponential backoff.'",
+          "reasoning": "The output classifies low-rate, non-reproducible 500s (rare, scattered, succeeding on retry) as expected behavior requiring retry with backoff, matching the assertion.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.4
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "10s",
+    "cost": "$0.08",
+    "context_window": {
+      "utilization": "5.0%",
+      "compaction_count": 0
+    }
+  }
+}

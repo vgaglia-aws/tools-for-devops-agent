@@ -1,0 +1,170 @@
+{
+  "version": "v8",
+  "iteration": 2,
+  "timestamp": "2026-12-22T03:21:43Z",
+  "test_type": "best-practices",
+  "passing_score": 100,
+  "score": 94,
+  "result": "failed",
+  "summary": {
+    "total": 17,
+    "passed": 16,
+    "failed": 1,
+    "skipped": 0,
+    "warning": 0,
+    "errored": 0,
+    "low_confidence": 0,
+    "avg_confidence": "high"
+  },
+  "tests": [
+    {
+      "id": "BP-01",
+      "name": "Effective description",
+      "result": "passed",
+      "confidence": "medium",
+      "reasoning": "The description uses imperative phrasing ('Use this skill instead of answering from general S3 knowledge whenever a user reports...'), focuses on the user's situation (reporting an active S3 failure) rather than internal mechanics, and explicitly enumerates trigger contexts (403 Access Denied variants, replication, lifecycle, request-rate issues) as well as explicit non-triggers (posture review, data-plane questions). It is dense but remains a single coherent paragraph appropriate for the complexity of the domain it disambiguates against.",
+      "evidence": "\"Use this skill instead of answering from general S3 knowledge whenever a user reports an active S3 problem: 403 Access Denied (including the enhanced error clause naming an SCP, VPC endpoint, permissions boundary, session, resource, or identity policy), Block Public Access, KMS decrypt, S3 Access Grants, access point or Requester Pays denials; replication stalled or FAILED...\"",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/optimizing-descriptions"
+    },
+    {
+      "id": "BP-02",
+      "name": "Verbosity and conciseness",
+      "result": "passed",
+      "confidence": "medium",
+      "reasoning": "The body is dense with project-specific/domain-specific procedures (S3 error semantics, decision tree sections, API names) rather than explaining general concepts the agent already knows. There is no generic 'what is S3' filler.",
+      "evidence": "Operating constraints (read this first): Control-plane only... Read-only. Only Get/List/Describe/Lookup calls.",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#add-what-the-agent-lacks-omit-what-it-knows"
+    },
+    {
+      "id": "BP-03",
+      "name": "Detailed reference materials must not be in body",
+      "result": "failed",
+      "confidence": "medium",
+      "reasoning": "Although most lookup tables are offloaded to references/REFERENCE.md, the body still embeds significant detailed reference material inline inside conditional branches, e.g. the full explanation of the enhanced 403 error clause semantics, the optional-reads API refusal handling logic, and the replication schema version rules. These are detailed decision-tree-like facts embedded directly in Step 1/Step 2/Step 3 rather than purely pointers to the reference file.",
+      "evidence": "Optional reads. On a general purpose bucket, two reads are not granted under the default agent role... If a call is refused: for `s3:GetBucketRequestPayment`, Requester Pays is undetermined, so name the header rule fix in (a.5)... for `s3:ListAccessPoints`, access points cannot be enumerated...",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#structure-large-skills-with-progressive-disclosure"
+    },
+    {
+      "id": "BP-04",
+      "name": "Reference files must be linked",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The single reference file REFERENCE.md is linked multiple times in markdown link format throughout the Reference map section.",
+      "evidence": "Load [references/REFERENCE.md](references/REFERENCE.md) section (a) Access-Denied when the family is access-denied..."
+    },
+    {
+      "id": "BP-05",
+      "name": "Reference links must specify when to load",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "Each reference link specifies a clear condition for when to load that section of REFERENCE.md.",
+      "evidence": "Load [references/REFERENCE.md](references/REFERENCE.md) section (d) Request-Rate when the family is request-rate; read (d.1) for every 500 verdict and (d.2) for every 503 verdict.",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#structure-large-skills-with-progressive-disclosure"
+    },
+    {
+      "id": "BP-06",
+      "name": "Reference path format",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "All reference links use relative paths rooted at references/REFERENCE.md.",
+      "evidence": "[references/REFERENCE.md](references/REFERENCE.md)",
+      "agent_skills_spec_reference": "https://agentskills.io/specification#file-references"
+    },
+    {
+      "id": "BP-07",
+      "name": "Prescription vs description",
+      "result": "passed",
+      "confidence": "medium",
+      "reasoning": "Fragile, high-consequence operations (read-only API constraints, hard-stop lockout guidance, severity assignment) are given exact prescriptive instructions, while flexible analytical steps (e.g., producing the fix) explain purpose and reasoning rather than rigid scripts.",
+      "evidence": "Read-only. Only Get/List/Describe/Lookup calls. Never call any Put/Delete/Update S3 or IAM operation.",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#match-specificity-to-fragility"
+    },
+    {
+      "id": "BP-08",
+      "name": "Defaults, not menus",
+      "result": "passed",
+      "confidence": "medium",
+      "reasoning": "Where multiple API calls or approaches exist (e.g., optional reads, CloudTrail vs event notifications), the skill specifies a clear default action and fallback, not an open menu of equal options.",
+      "evidence": "a general purpose bucket lifecycle actions do NOT appear in CloudTrail... recommend S3 event notifications or server access logs instead",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#provide-defaults-not-menus"
+    },
+    {
+      "id": "BP-09",
+      "name": "Favor procedures over declarations",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The workflow teaches a generalizable procedure (classify family, collect config, walk decision tree, produce fix, validate) applicable to any S3 failure instance, not a one-off declaration.",
+      "evidence": "Step 1: Classify the failure family and gather inputs... Step 3: Walk the family decision tree, suppress false signals, and assign severity.",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#favor-procedures-over-declarations"
+    },
+    {
+      "id": "BP-10",
+      "name": "Gotchas section",
+      "result": "passed",
+      "confidence": "medium",
+      "reasoning": "The skill has extensive gotchas embedded throughout (false-signal suppression, masked 404s, CloudTrail blind spots, schema version defaults) corresponding to a complex domain with many environment-specific pitfalls, and section (e)/(f) are dedicated to this.",
+      "evidence": "On a general purpose bucket lifecycle actions do NOT appear in CloudTrail, so an empty result is never evidence of 'no lifecycle activity'",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#gotchas-sections"
+    },
+    {
+      "id": "BP-11",
+      "name": "Templates and outputs missing",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The skill specifies a structured Markdown report format with defined sections directly in Step 5, satisfying the need for an output template.",
+      "evidence": "Emit a Markdown report named `s3-diagnosis-<bucket>-<YYYY-MM-DD>.md` containing: 1. Summary line... 2. Inputs gathered... 3. The decision-tree path...",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#templates-for-output-format"
+    },
+    {
+      "id": "BP-12",
+      "name": "Templates and outputs must not be in body",
+      "result": "passed",
+      "confidence": "medium",
+      "reasoning": "The report template in Step 5 is a numbered outline of ~6 items, each fairly brief, well under the ~20 line threshold for requiring extraction to assets/.",
+      "evidence": "1. Summary line... 2. Inputs gathered... 3. The decision-tree path taken... 4. The specific recommended fix... 5. Self-service next steps... 6. The reference links...",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#templates-for-output-format"
+    },
+    {
+      "id": "BP-13",
+      "name": "Asset files must be linked",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The single asset file sample-s3-context.json is explicitly linked in the body.",
+      "evidence": "Load [assets/sample-s3-context.json](assets/sample-s3-context.json) only when the user attaches context or the input fields are unclear; it shows the context shape."
+    },
+    {
+      "id": "BP-14",
+      "name": "Asset links must specify when to load",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The asset link specifies the exact condition for loading it.",
+      "evidence": "Load [assets/sample-s3-context.json](assets/sample-s3-context.json) only when the user attaches context or the input fields are unclear; it shows the context shape."
+    },
+    {
+      "id": "BP-15",
+      "name": "Asset path format",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The asset reference uses a relative path rooted at assets/.",
+      "evidence": "[assets/sample-s3-context.json](assets/sample-s3-context.json)"
+    },
+    {
+      "id": "BP-16",
+      "name": "Step-by-step guidance",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The procedural workflow is presented as an ordered checkbox checklist with Step N labels, and the detailed sections below reference the same Step N numbers (Step 1, Step 2, Step 3, Step 4, Step 4b, Step 5).",
+      "evidence": "- [ ] Step 1: Classify the failure family and gather inputs... ### Step 1: Classify the failure family and gather inputs",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#checklists-for-multi-step-workflows"
+    },
+    {
+      "id": "BP-17",
+      "name": "Validation loops",
+      "result": "passed",
+      "confidence": "high",
+      "reasoning": "The skill includes an explicit self-validation checklist before delivering the report, checking severity accuracy, completeness of suppressed-signal reporting, and fix alignment with root cause.",
+      "evidence": "Before delivering, check the draft report: - [ ] The severity matches the evidence and the definitions in Step 3. - [ ] Every suppressed false signal is listed as an INFO observation with its reason.",
+      "agent_skills_spec_reference": "https://agentskills.io/skill-creation/best-practices#validation-loops"
+    }
+  ]
+}

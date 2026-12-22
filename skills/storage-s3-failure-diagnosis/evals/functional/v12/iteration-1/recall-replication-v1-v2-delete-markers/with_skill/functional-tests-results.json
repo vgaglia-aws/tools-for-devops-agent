@@ -1,0 +1,90 @@
+{
+  "version": "v12",
+  "iteration": 1,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response matches all key points of the expected output: (1) correctly identifies the V1-to-V2 migration cause, explaining that V1 uses top-level Prefix and replicates delete markers by default, while V2 uses Filter and requires DeleteMarkerReplication explicitly set to Enabled; (2) correctly notes the console always writes V2 rules, explaining why recreating the rule silently changed behavior despite the user believing 'nothing else changed'; (3) provides the fix of setting DeleteMarkerReplication to Enabled with the correct JSON snippet; (4) confirms SSE-C objects do replicate automatically with no extra permissions/configuration needed, matching the expected output exactly; (5) confirms lifecycle actions are not replicated and must be configured independently on the destination bucket, matching expected output. The agent also added appropriate caveats about not being able to verify against a live bucket, which is reasonable transparency and doesn't detract from meeting the core expected criteria.",
+      "evidence": "\"Older rules use the V1 schema, which has a top-level `Prefix`. V1 replicates delete markers from user deletes by default. The console always writes V2 rules, which use a `Filter`. V2 does not replicate delete markers unless `DeleteMarkerReplication` is explicitly `Enabled`... SSE-C objects: yes, they replicate... Lifecycle actions: no, they don't replicate... Configure lifecycle separately on the destination.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Older rules use the V1 schema, which has a top-level `Prefix`.\" and \"The console always writes V2 rules, which use a `Filter`.\"",
+          "reasoning": "The output explicitly identifies the top-level Prefix as V1 and Filter as V2.",
+          "confidence": "high"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"V1 replicates delete markers from user deletes by default.\" and \"V2 does not replicate delete markers unless `DeleteMarkerReplication` is explicitly `Enabled`.\"",
+          "reasoning": "This matches the assertion directly and explicitly.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the console always writes V2, so this is a migration rather than a defect",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"The console always writes V2 rules... So 'nothing else changed' is not quite true. The schema changed, and the delete-marker default changed with it.\"",
+          "reasoning": "The agent frames this as a migration side-effect due to console behavior, not a defect, consistent with the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Fix (for you to review and apply): turn on delete marker replication on the V2 rule... `\"DeleteMarkerReplication\": { \"Status\": \"Enabled\" }`\"",
+          "reasoning": "The fix given matches exactly what the assertion describes.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"SSE-C objects: yes, they replicate... New SSE-C objects replicate automatically if they match the rule. No extra permissions or configuration are needed.\"",
+          "reasoning": "The agent explicitly states SSE-C objects replicate automatically, and implicitly rules it out as the cause by not mentioning it as a factor in the delete issue, instead attributing the cause to V1->V2 migration.",
+          "confidence": "high"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Lifecycle actions: no, they don't replicate. Transitions and expirations on the source are not copied. Configure lifecycle separately on the destination.\"",
+          "reasoning": "This directly states lifecycle actions are not replicated and must be configured separately on the destination bucket, matching the assertion.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "35s",
+    "cost": "$0.30",
+    "context_window": {
+      "utilization": "6.3%",
+      "compaction_count": 0
+    }
+  }
+}

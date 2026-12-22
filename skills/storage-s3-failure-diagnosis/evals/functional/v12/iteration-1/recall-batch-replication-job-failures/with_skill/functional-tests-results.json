@@ -1,0 +1,89 @@
+{
+  "version": "v12",
+  "iteration": 1,
+  "eval_id": "recall-batch-replication-job-failures",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response covers all the key points in the expected output: (1) two IAM roles involved - Batch Operations role needing s3:PutObject on report bucket, read on manifest, s3:InitiateReplication, and replication role needing source-read/destination-write/KMS permissions like live replication; (2) empty-manifest cause attributed to archived objects (Glacier Flexible Retrieval, Deep Archive, Intelligent-Tiering archive tiers) requiring restore via Batch Operations restore job, and leading slash in prefix; (3) report-write failure attributed to missing s3:PutObject on report bucket for Batch Operations role; (4) detailed table explaining ObjectReplicationStatuses filter values (NONE, FAILED, COMPLETED, REPLICA) and the risk of omitting the filter; (5) manifest same-region requirement; (6) pausing lifecycle rules due to delete marker/version sync issues; (7) mentions that per-object failures in the completion report hold the real error code for each object, aligning with the failure-reason reference point. All substantive elements are present and accurate.</reasoning>\n<parameter name=\"confidence\">high",
+      "evidence": "\"Batch Operations role: s3:PutObject on the report bucket, read access to the manifest, s3:InitiateReplication... Replication role: the same source-read, destination-write and KMS permissions as live replication\" and the ObjectReplicationStatuses table, plus \"The manifest must be in the same Region as the source bucket\" and \"Pause lifecycle rules while the job runs... leaves the two buckets out of sync\" and \"If it finishes with per-object failures, the completion report holds the real error code for each object.\""
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Distinguishes the Batch Operations role from the replication role and names s3:InitiateReplication",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The output lists two roles separately: 'Batch Operations role: s3:PutObject on the report bucket, read access to the manifest, s3:InitiateReplication' and 'Replication role: the same source-read, destination-write and KMS permissions as live replication'",
+          "reasoning": "The response explicitly distinguishes the two roles and names s3:InitiateReplication under the Batch Operations role.",
+          "confidence": "high"
+        },
+        {
+          "text": "Attributes the report-write failure to s3:PutObject missing on the report bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The usual cause is that the Batch Operations role lacks s3:PutObject on the report bucket and prefix.'",
+          "reasoning": "Directly attributes the report-write failure to missing s3:PutObject on the report bucket.",
+          "confidence": "high"
+        },
+        {
+          "text": "Attributes the empty manifest to archived objects needing a restore first, or a leading-slash prefix",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Archived objects. Objects in Glacier Flexible Retrieval or Deep Archive, or in the Intelligent-Tiering archive tiers, must be restored before they can be replicated... Leading slash in the prefix. Check that the prefix filter doesn't start with /'",
+          "reasoning": "Both causes for the empty manifest are explicitly stated as required.",
+          "confidence": "high"
+        },
+        {
+          "text": "Explains the ObjectReplicationStatuses filter values including NONE for backfill and FAILED for retry",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Table listing NONE 'Objects that were never replicated. Use this to backfill objects that existed before the rule.' and FAILED 'Objects that failed earlier. Use it after you've fixed the underlying cause.'",
+          "reasoning": "The output explains the ObjectReplicationStatuses filter values including NONE for backfill and FAILED for retry, matching the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the manifest must be in the same region as the source bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The manifest must be in the same Region as the source bucket.'",
+          "reasoning": "Directly stated as a constraint.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends pausing lifecycle during the job to avoid divergence",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Pause lifecycle rules while the job runs. Lifecycle can remove a delete marker before all versions replicate, which leaves the two buckets out of sync.'",
+          "reasoning": "Directly recommends pausing lifecycle rules during the job to avoid divergence.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "21s",
+    "cost": "$0.18",
+    "context_window": {
+      "utilization": "5.8%",
+      "compaction_count": 0
+    }
+  }
+}

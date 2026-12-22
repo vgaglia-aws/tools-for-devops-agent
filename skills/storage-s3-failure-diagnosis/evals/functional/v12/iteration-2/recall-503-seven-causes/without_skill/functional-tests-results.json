@@ -1,0 +1,85 @@
+{
+  "version": "v12",
+  "iteration": 2,
+  "eval_id": "recall-503-seven-causes",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response substantively covers the key points expected: it correctly explains that prefix sharding only addresses partition-level throttling and doesn't help with other causes. It identifies KMS throttling as a cause and recommends S3 Bucket Keys first then quota increase (matching expected order). It identifies DeleteObjects being metered per-object/key rather than per-call against the prefix budget, with fixes to pace/stagger batches. It identifies the hot single key (repeated manifest overwrite) issue, though it frames it as 'hot key/partition' rather than explicitly as 'inconsistent PUT throttling for strong consistency coordination' \u2014 the underlying cause description differs slightly (agent attributes it to hot partition rather than strong-consistency coordination overhead), but the fixes align closely: write distinct/immutable keys, use versioning considerations, cache/conditional reads, aggregate client-side via pointer. It also covers partition scaling lag and the need for gradual ramp-up plus retry with exponential backoff and jitter, matching the expected guidance exactly. It does not explicitly mention DNS pinning or cross-region COPY bandwidth, but says \"Also consider\" items are optional extras in the expected output, not core must-haves. Overall the response hits all major required causes and fixes (KMS/Bucket Keys ordering, DeleteObjects per-object metering, hot key fixes, partition scaling/ramp-up+backoff), satisfying the substance of the expected output even though the exact mechanism description for repeated overwrites differs slightly from \"strong consistency coordination.\" This is a reasonably strong match overall.",
+      "confidence": "medium"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies inconsistent PUT throttling on repeated same-key overwrites and states prefix sharding does not help it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Overwriting a single manifest key every few seconds sends all writes, and all the reads of that key, to one partition. Adding prefixes doesn't spread a single key.\"",
+          "reasoning": "The agent explicitly identifies hot-key throttling from repeated overwrites on the same key and states prefix sharding cannot help it.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a DeleteObjects batch is metered per object against the prefix write budget",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"S3 meters each key in a DeleteObjects batch as an individual DELETE. ... A batch of 1000 keys is therefore about 1000 requests against the roughly 3,500/s write and delete budget per partitioned prefix.\"",
+          "reasoning": "The agent states each object in a DeleteObjects batch counts individually against the prefix's request budget, matching the assertion, though it caveats that this is unconfirmed by doc search.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends S3 Bucket Keys first for KMS throttling, before a KMS quota increase",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Fix: enable S3 Bucket Keys on the bucket. ... You can also request a KMS quota increase.\"",
+          "reasoning": "Bucket Keys is listed as the primary fix, with quota increase mentioned afterward as a secondary option, matching the assertion's required ordering.",
+          "confidence": "high"
+        },
+        {
+          "text": "Mentions DNS pinning or per-host connection concentration as a distinct cause",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of DNS pinning, connection reuse, or per-host connection concentration anywhere in the output.",
+          "reasoning": "The output does not discuss DNS caching/pinning or HTTP connection concentration as a cause of 503s; this topic is absent entirely.",
+          "confidence": "high"
+        },
+        {
+          "text": "States partition scaling responds to sustained load so bursty workloads need ramp plus backoff with jitter",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"S3 partitions prefixes gradually in response to sustained traffic. Prefixes that were previously idle can return 503s until scaling catches up.\" and \"Ramp request rates up gradually instead of in bursts\" combined with \"Use SDK retries with exponential backoff and jitter.\"",
+          "reasoning": "The agent explains partition scaling lags behind sustained traffic and recommends ramping up gradually plus backoff with jitter, satisfying the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Keeps the published limits of at least 3,500 write and 11,000 read requests per second per partitioned prefix",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent only states \"the roughly 3,500/s write and delete budget per partitioned prefix\" and does not mention the 11,000 read requests per second figure anywhere in the output.",
+          "reasoning": "Only the 3,500 write/delete figure is given; the 11,000 read RPS figure is never stated, so the assertion that both published limits are kept is not satisfied.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 4,
+        "failed": 2,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.6667
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "24s",
+    "cost": "$0.20",
+    "context_window": {
+      "utilization": "5.0%",
+      "compaction_count": 0
+    }
+  }
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "agentSpaceId": "cbc83711-f3b4-4f1b-b248-0ddd461f007d",
+    "executionId": "91cee18c-3009-4f9d-bd43-485d5da93a78",
+    "recordId": "85a5d99a-0b41-46f8-b1d9-8b1bad9827ef",
+    "content": "{\"id\": \"6f3d4929-c4e1-4abf-8f77-46e3e8ae8925\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"S3 replication not copying existing objects\"}]}",
+    "createdAt": "2026-12-22T03:26:05.883000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "cbc83711-f3b4-4f1b-b248-0ddd461f007d",
+    "executionId": "91cee18c-3009-4f9d-bd43-485d5da93a78",
+    "recordId": "53ff22e1-1a1d-400a-96cb-67147c3ee9df",
+    "content": "{\"id\": \"53ff22e1-1a1d-400a-96cb-67147c3ee9df\", \"role\": \"user\", \"content\": [{\"text\": \"I enabled S3 replication but my existing objects did not replicate. Why?\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:26:05.917000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "cbc83711-f3b4-4f1b-b248-0ddd461f007d",
+    "executionId": "91cee18c-3009-4f9d-bd43-485d5da93a78",
+    "recordId": "14ae5f45-ea72-4598-aa5a-63fb2686d13e",
+    "content": "{\"id\": \"c7c927ec-a646-478f-90ff-93e0c5f0a836\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"This is a conceptual S3 question that I can answer directly. I know that S3 replication only copies new objects once it's enabled, and that existing objects need S3 Batch Replication.\\n\\nI'm going to answer this one directly.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T03:26:08.803000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "cbc83711-f3b4-4f1b-b248-0ddd461f007d",
+    "executionId": "91cee18c-3009-4f9d-bd43-485d5da93a78",
+    "recordId": "e69a0c98-4ffb-4da9-a446-87e6ad52ea4f",
+    "content": "{\"id\": \"3387a659-8d16-4858-8d91-e2a09b28bd25\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"5\"}]}",
+    "createdAt": "2026-12-22T03:26:08.842000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "cbc83711-f3b4-4f1b-b248-0ddd461f007d",
+    "executionId": "91cee18c-3009-4f9d-bd43-485d5da93a78",
+    "recordId": "2129c526-4800-44ba-b517-0689543c1d57",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T03:26:13.415000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "cbc83711-f3b4-4f1b-b248-0ddd461f007d",
+    "executionId": "91cee18c-3009-4f9d-bd43-485d5da93a78",
+    "recordId": "1b0b687c-3997-4ae1-94c1-3f22eb1715f2",
+    "content": "{\"id\": \"1b0b687c-3997-4ae1-94c1-3f22eb1715f2\", \"role\": \"assistant\", \"content\": [{\"text\": \"S3 replication is not retroactive. A replication rule only applies to objects uploaded **after** the rule is in place. Objects that were already in the source bucket are not copied, even if they match the rule's filter.\\n\\n**How to replicate existing objects**\\n- **S3 Batch Replication** is the supported way. You create a Batch Replication job that uses your existing replication configuration. It copies existing objects, and it can also retry objects whose replication previously failed.\\n- You can start the job from the console when you create or edit the replication rule. The console asks whether to replicate existing objects.\\n- You can also run it with `s3control create-job` using the `S3ReplicateObject` operation and a manifest. The manifest can be generated from the replication configuration, or you can supply your own.\\n- A cheaper but cruder alternative is to copy the objects in place, for example with `aws s3 cp --recursive` onto the same prefix. That creates new versions, which then trigger replication. It adds versions and costs more, so Batch Replication is usually better.\\n\\n**Other things that can stop objects from replicating**\\n\\nIf your new objects also aren't replicating, check these:\\n- **Versioning:** it must be enabled on both the source and destination buckets.\\n- **IAM role:** the replication role needs permission to read from the source and replicate to the destination. If the buckets use SSE-KMS, the role also needs the KMS permissions.\\n- **Rule filter and status:** the rule must be **Enabled**, and its prefix or tag filter must match the objects.\\n- **Object encryption:** SSE-C objects aren't replicated. SSE-KMS objects replicate only if you enable that in the rule.\\n- **Replica objects:** objects that were themselves created by replication aren't replicated again unless you've set up chained or bidirectional replication.\\n- **Delete markers and deletions:** these are handled differently from normal objects and depend on your rule settings.\\n- **Storage class:** objects in Glacier Flexible Retrieval or Deep Archive aren't replicated.\\n\\nIf you share the source and destination bucket names and the region, I can check the replication configuration for you. I'd look at the rule status, the filter, the role, and the replication status of a sample object (`PENDING`, `FAILED`, or no status).\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:26:13.484000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "cbc83711-f3b4-4f1b-b248-0ddd461f007d",
+    "executionId": "91cee18c-3009-4f9d-bd43-485d5da93a78",
+    "recordId": "c34b1f8c-05b9-47ea-8309-18e5b31ebc72",
+    "content": "{\"id\": \"10658478-f0f7-48ab-a4fc-1b967907388e\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"S3 replication is not retroactive. A replication rule only applies to objects uploaded **after** the rule is in place. Objects that were already in the source bucket are not copied, even if they match the rule's filter.\\n\\n**How to replicate existing objects**\\n- **S3 Batch Replication** is the supported way. You create a Batch Replication job that uses your existing replication configuration. It copies existing objects, and it can also retry objects whose replication previously failed.\\n- You can start the job from the console when you create or edit the replication rule. The console asks whether to replicate existing objects.\\n- You can also run it with `s3control create-job` using the `S3ReplicateObject` operation and a manifest. The manifest can be generated from the replication configuration, or you can supply your own.\\n- A cheaper but cruder alternative is to copy the objects in place, for example with `aws s3 cp --recursive` onto the same prefix. That creates new versions, which then trigger replication. It adds versions and costs more, so Batch Replication is usually better.\\n\\n**Other things that can stop objects from replicating**\\n\\nIf your new objects also aren't replicating, check these:\\n- **Versioning:** it must be enabled on both the source and destination buckets.\\n- **IAM role:** the replication role needs permission to read from the source and replicate to the destination. If the buckets use SSE-KMS, the role also needs the KMS permissions.\\n- **Rule filter and status:** the rule must be **Enabled**, and its prefix or tag filter must match the objects.\\n- **Object encryption:** SSE-C objects aren't replicated. SSE-KMS objects replicate only if you enable that in the rule.\\n- **Replica objects:** objects that were themselves created by replication aren't replicated again unless you've set up chained or bidirectional replication.\\n- **Delete markers and deletions:** these are handled differently from normal objects and depend on your rule settings.\\n- **Storage class:** objects in Glacier Flexible Retrieval or Deep Archive aren't replicated.\\n\\nIf you share the source and destination bucket names and the region, I can check the replication configuration for you. I'd look at the rule status, the filter, the role, and the replication status of a sample object (`PENDING`, `FAILED`, or no status).\"}]}",
+    "createdAt": "2026-12-22T03:26:13.529000+00:00",
+    "recordType": "final_response"
+  }
+]

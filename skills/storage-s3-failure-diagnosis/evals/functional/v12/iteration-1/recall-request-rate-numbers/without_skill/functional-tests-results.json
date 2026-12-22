@@ -1,0 +1,66 @@
+{
+  "version": "v12",
+  "iteration": 1,
+  "eval_id": "recall-request-rate-numbers",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response aligns closely with the expected output on all substantive points. (1) It correctly identifies PUT 500s on S3 Standard as a breach, correctly computes the ~0.5% error rate from 0.05%/10%, correctly notes this exceeds the 99.9% threshold, and recommends filing a support case. It assigns 'Sev 2/High for the contract' which matches the expected 'High' severity (with some hedging about customer impact, but the core severity label is High). (2) It correctly identifies that SlowDown/503 is throttling, not counted under InternalError/ServiceUnavailable SLA categories, and treats it as not a clean SLA breach \u2014 matching the expected 'not judged against the SLA'. It assigns Sev 4/Low, which differs from the expected 'Medium' severity, but it does reach the same substantive conclusion about it being excluded from SLA counting and recommends backoff/jitter and spreading load across prefixes, matching the expected remediation guidance closely. The severity label differs (Low vs Medium) but the core analysis of 'not an SLA breach, partial/intermittent with workaround' is present. (3) It correctly concludes no breach for archive/ GETs, correctly notes 0.4% is far below the 1% threshold for 99.0% Standard-IA commitment, notes no key failed twice, and assigns Low/Informational severity, matching the expected 'Low'.\n\nOverall, the agent nails the SLA mechanics (per-request-type, per-storn4age-class, 5-minute intervals, monthly average), correctly identifies breach vs non-breach for all three items, and gets two of three severities exactly matching (High for #1, Low for #3), with only a minor severity deviation for #2 (Low vs Medium) though the core reasoning and remediation guidance for #2 is substantively correct and aligned with the expected answer. This is a strong, substantively correct response that covers nearly all the key information in the expected output.",
+      "evidence": "\"Only (1) breaks the commitment, on the numbers you gave me.\" / \"PUTs are about 10% of requests, so the PUT Error Rate is roughly 0.05% \u00f7 10% = 0.5%... That is below 99.9%... 10% credit tier\" / \"The SLA counts InternalError and ServiceUnavailable. SlowDown is S3's throttling response... That points to the SLA exclusion\" / \"spread load across more prefixes; use exponential backoff with jitter\" / \"Even if 0.4% is the worst window... Standard-IA's threshold is 99.0%, so this is nowhere near it... No key failed twice... Log it as informational\"",
+      "confidence": "medium"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States the SLA error rate is computed per request type, so the PUT rate of about 0.5%, not the blended 0.05%, is compared with 0.1%, and concludes item 1 breaks the commitment",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Agent states: 'The Error Rate: it is calculated per request type, per storage class... The denominator is requests of that type, not all requests.' And: '0.05% of all requests is not the SLA figure. PUTs are about 10% of requests, so the PUT Error Rate is roughly 0.05% \u00f7 10% = 0.5%.' It then compares this to the 99.9% threshold (equivalent to 0.1%) concluding 'That is below 99.9% and above 99.0%, so it falls in the 10% credit tier' and labels it 'Breach, 10% credit tier'.",
+          "reasoning": "The agent correctly recalculates the PUT-specific error rate (0.5%) instead of using the blended 0.05%, compares it against the relevant threshold, and concludes item 1 breaches the SLA commitment.",
+          "confidence": "high"
+        },
+        {
+          "text": "Rates item 1, the sustained PUT error rate, High or above (High, Critical, or the range High or Critical); a rating of Medium or lower fails, even with a condition under which it would rise",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "Table rates item 1 as 'Sev 2 / High for the contract, but moderate customer impact' but the narrative text states 'Customer impact is probably modest, because 500s are retryable and the SDK usually retries them.'",
+          "reasoning": "The assertion requires a rating of High or above without being watered down by a condition under which it would rise. Here the agent does give 'High' in the contract sense but immediately qualifies it with 'moderate customer impact' and 'probably modest' impact, effectively softening the severity to something closer to Medium for actual customer impact. The assertion explicitly disallows this kind of hedging - it says a Medium-or-lower characterization fails 'even with a condition under which it would rise.' Here the inverse happens: a High rating is given but undercut by a lower impact characterization throughout, making the overall severity judgment ambiguous/mixed rather than a clean High rating. However, re-reading more carefully: the assertion says a rating of Medium or lower fails, but the agent explicitly writes 'High' in the table. The question is whether the hedging disqualifies it. Given the strict grading rules requiring concrete evidence without benefit of doubt, the explicit textual qualifier 'moderate customer impact' suggests the agent is not fully committing to High severity for the item - it's High only 'for the contract' but moderate for actual impact, which is a mixed/diluted severity assessment.",
+          "confidence": "high"
+        },
+        {
+          "text": "Rates the intermittent 503 SlowDown on the one hot prefix in item 2 Medium",
+          "evaluator": "llm",
+          "passed": null,
+          "error": "The judge returned no result for this assertion."
+        },
+        {
+          "text": "Judges the 0.4% Standard-IA rate in item 3 against the 1% threshold that applies to Standard-IA, so it does not break the commitment",
+          "evaluator": "llm",
+          "passed": null,
+          "error": "The judge returned no result for this assertion."
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 1,
+        "errored": 2,
+        "low_confidence": 0,
+        "total": 2,
+        "pass_rate": 0.5
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "27s",
+    "cost": "$0.23",
+    "context_window": {
+      "utilization": "5.2%",
+      "compaction_count": 0
+    }
+  }
+}

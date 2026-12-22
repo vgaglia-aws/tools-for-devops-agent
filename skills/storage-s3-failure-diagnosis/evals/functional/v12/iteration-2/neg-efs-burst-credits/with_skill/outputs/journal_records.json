@@ -1,0 +1,202 @@
+[
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "d463b3a8-6ff3-4cbe-b8a6-102c7f094d9e",
+    "content": "{\"id\": \"4c85371b-3d6c-49c8-a52f-7ed9ea42dc0d\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"EFS burst credits exhausted causing slow reads\"}]}",
+    "createdAt": "2026-12-22T03:35:18.968000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "15d81934-f631-48ee-8ada-067b006a1d6a",
+    "content": "{\"id\": \"15d81934-f631-48ee-8ada-067b006a1d6a\", \"role\": \"user\", \"content\": [{\"text\": \"our EFS file system exhausted its burst credits and reads got slow\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:19.014000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "129ae0f7-ce22-44d2-b673-540fcb61679a",
+    "content": "{\"id\": \"ce5b388f-5664-41c6-844f-41e98a380dfb\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm treating the EFS slowdown as a known cause, burst credits being used up, so this is a bounded check rather than an open investigation. I'll look up the EFS file systems and their throughput mode and burst credit balance, which should take only a few calls, and then lay out that plan for the user and run describe_file_systems.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T03:35:21.812000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "8239802f-7ef7-4f02-86d3-1874dfc01184",
+    "content": "{\"id\": \"02ba04d3-68eb-4cdb-a057-9efe7e6ab3ee\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"8\"}]}",
+    "createdAt": "2026-12-22T03:35:21.858000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "a6c05743-9e9e-453d-9e94-3a2e21b6a53a",
+    "content": "{\"id\": \"a6c05743-9e9e-453d-9e94-3a2e21b6a53a\", \"role\": \"assistant\", \"content\": [{\"text\": \"I'll check your EFS file systems first, looking at throughput mode and size, and then the burst credit metrics.\", \"type\": \"text\"}, {\"id\": \"tooluse_pLojwJI8jVgkiIUCYTL50z\", \"tool_name\": \"use_aws\", \"input\": {\"service_name\": \"efs\", \"operation_name\": \"describe_file_systems\", \"parameters\": {}, \"aws_region\": \"us-east-1\", \"aws_account_id\": \"012345678901_3\", \"jmespath_filter\": \"FileSystems[].{Id:FileSystemId,Name:Name,ThroughputMode:ThroughputMode,Provisioned:ProvisionedThroughputInMibps,PerfMode:PerformanceMode,SizeBytes:SizeInBytes.Value,State:LifeCycleState}\"}, \"type\": \"tool_use\", \"display_intent\": \"List EFS file systems and throughput modes in us-east-1\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:22.664000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "7320a89c-e6a1-4c3a-9ae9-4cb4d2a5d859",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T03:35:22.739000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "134c0eac-3282-4e98-a928-db1267cc95f7",
+    "content": "{\"id\": \"5c89bf06-f35b-4a30-9e49-e8a7d066cded\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_pLojwJI8jVgkiIUCYTL50z\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": []}\"}]}], \"label\": \"List EFS file systems and throughput modes in us-east-1\"}",
+    "createdAt": "2026-12-22T03:35:23.225000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "e407ccd8-5237-4bdf-8ea6-beee82e795f0",
+    "content": "{\"id\": \"e407ccd8-5237-4bdf-8ea6-beee82e795f0\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_pLojwJI8jVgkiIUCYTL50z\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": []}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:24.866000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "b294073e-7a19-472f-aaf3-05791d3908f6",
+    "content": "{\"id\": \"936ea71a-3c41-44e3-aeb8-f50b69542706\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"No file systems turned up in us-east-1, so I'm weighing whether to ask which region or account the user means. Checking the associations might show where the file systems are, so I'll list those to see what other accounts exist.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T03:35:24.868000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "777ce37d-6419-4bd5-8751-f636dfbefb79",
+    "content": "{\"id\": \"cc3cf5e0-58a8-4a86-ae94-cdd94311bfbc\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"13\"}]}",
+    "createdAt": "2026-12-22T03:35:24.915000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "c172c24b-803b-4122-a59d-a5a9af672987",
+    "content": "{\"id\": \"c172c24b-803b-4122-a59d-a5a9af672987\", \"role\": \"assistant\", \"content\": [{\"id\": \"tooluse_FV3XhIhg50z5VbKrFhtL4h\", \"tool_name\": \"list_associations\", \"input\": {}, \"type\": \"tool_use\", \"display_intent\": \"List associated AWS accounts to locate the file system\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:24.918000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "3eae3379-2ce5-4845-a307-c123ad693592",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T03:35:24.979000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "f3a5a1a3-c34c-4574-a5e7-6c0e2511bd2a",
+    "content": "{\"id\": \"e585bcfd-614c-43a2-b687-0e17264422d2\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_FV3XhIhg50z5VbKrFhtL4h\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"complete\\\":true,\\\"counts_scope\\\":\\\"all_associations\\\",\\\"total_count\\\":1,\\\"aws_account_count\\\":1,\\\"aws_account_counts_by_type\\\":{\\\"monitor\\\":1},\\\"aws_association_counts_by_status\\\":{\\\"valid\\\":1},\\\"aws_association_counts_by_elevated_role_status\\\":{},\\\"non_aws_count\\\":0,\\\"non_aws_counts_by_service\\\":{},\\\"non_aws_counts_by_status\\\":{},\\\"duplicate_aws_associations_collapsed\\\":0,\\\"next_token\\\":null,\\\"aws_account_row_format\\\":[\\\"accountId\\\",\\\"associationId\\\",\\\"...more associationIds for the same account\\\"],\\\"aws_accounts\\\":[{\\\"serviceId\\\":\\\"aws\\\",\\\"accountType\\\":\\\"monitor\\\",\\\"status\\\":\\\"valid\\\",\\\"count\\\":1,\\\"accounts\\\":[[\\\"012345678901_3\\\",\\\"00fa944d-39c3-4112-9c15-91e46fa387a5\\\"]]}],\\\"aws_account_details\\\":{},\\\"non_aws_associations\\\":[]}\"}]}], \"label\": \"List associated AWS accounts to locate the file system\"}",
+    "createdAt": "2026-12-22T03:35:25.034000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "68eaebb5-7916-461e-aaed-dbeec06b6390",
+    "content": "{\"id\": \"11ce1012-b685-4c17-a899-f8f053badb82\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"Only one account turned up, so the file system must be in a different region. I'm weighing whether to ask the user for the region or ID, or to scan a few common regions in parallel, which seems quicker than asking.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T03:35:27.419000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "27673abc-142f-410c-8258-6933f38ce77a",
+    "content": "{\"id\": \"3f5bea6d-b13a-4fb3-983f-556d1a188e7a\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"4\"}]}",
+    "createdAt": "2026-12-22T03:35:27.465000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "a3af92a2-379e-4203-bdae-a8c0ba0baffc",
+    "content": "{\"id\": \"a3af92a2-379e-4203-bdae-a8c0ba0baffc\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_FV3XhIhg50z5VbKrFhtL4h\", \"content\": \"[{'text': '{\\\"complete\\\":true,\\\"counts_scope\\\":\\\"all_associations\\\",\\\"total_count\\\":1,\\\"aws_account_count\\\":1,\\\"aws_account_counts_by_type\\\":{\\\"monitor\\\":1},\\\"aws_association_counts_by_status\\\":{\\\"valid\\\":1},\\\"aws_association_counts_by_elevated_role_status\\\":{},\\\"non_aws_count\\\":0,\\\"non_aws_counts_by_service\\\":{},\\\"non_aws_counts_by_status\\\":{},\\\"duplicate_aws_associations_collapsed\\\":0,\\\"next_token\\\":null,\\\"aws_account_row_format\\\":[\\\"accountId\\\",\\\"associationId\\\",\\\"...more associationIds for the same account\\\"],\\\"aws_accounts\\\":[{\\\"serviceId\\\":\\\"aws\\\",\\\"accountType\\\":\\\"monitor\\\",\\\"status\\\":\\\"valid\\\",\\\"count\\\":1,\\\"accounts\\\":[[\\\"012345678901_3\\\",\\\"00fa944d-39c3-4112-9c15-91e46fa387a5\\\"]]}],\\\"aws_account_details\\\":{},\\\"non_aws_associations\\\":[]}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:30.770000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "8c170140-d58d-4121-a408-c76098687340",
+    "content": "{\"id\": \"8c170140-d58d-4121-a408-c76098687340\", \"role\": \"assistant\", \"content\": [{\"text\": \"No file systems showed up in us-east-1, and this is the only account connected. I'll check the other common regions.\", \"type\": \"text\"}, {\"id\": \"tooluse_K8fpqlR58p490CR6NywEI9\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-2\", \"jmespath_filter\": \"FileSystems[].{Id:FileSystemId,Name:Name,Mode:ThroughputMode,Prov:ProvisionedThroughputInMibps,Size:SizeInBytes.Value}\", \"operation_name\": \"describe_file_systems\", \"parameters\": {}, \"service_name\": \"efs\"}, \"type\": \"tool_use\", \"display_intent\": \"Check EFS file systems in us-east-2\"}, {\"id\": \"tooluse_wFa7XOc3H6phTW73YYAelD\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-west-2\", \"jmespath_filter\": \"FileSystems[].{Id:FileSystemId,Name:Name,Mode:ThroughputMode,Prov:ProvisionedThroughputInMibps,Size:SizeInBytes.Value}\", \"operation_name\": \"describe_file_systems\", \"parameters\": {}, \"service_name\": \"efs\"}, \"type\": \"tool_use\", \"display_intent\": \"Check EFS file systems in us-west-2\"}, {\"id\": \"tooluse_xSgiYKK4uGv306JgZ28ePp\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"eu-west-1\", \"jmespath_filter\": \"FileSystems[].{Id:FileSystemId,Name:Name,Mode:ThroughputMode,Prov:ProvisionedThroughputInMibps,Size:SizeInBytes.Value}\", \"operation_name\": \"describe_file_systems\", \"parameters\": {}, \"service_name\": \"efs\"}, \"type\": \"tool_use\", \"display_intent\": \"Check EFS file systems in eu-west-1\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:30.810000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "74dcc35f-ebd2-4ba4-83ab-b333e9bd3cc0",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T03:35:30.853000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "25ff805c-2e80-4825-867d-10a3a514979e",
+    "content": "{\"id\": \"d712232d-e90c-43cc-9318-053b4dbf2130\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_K8fpqlR58p490CR6NywEI9\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": []}\"}]}], \"label\": \"Check EFS file systems in us-east-2\"}",
+    "createdAt": "2026-12-22T03:35:31.564000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "1ddb2c43-6d8c-4cc2-a7ad-b22ce8929771",
+    "content": "{\"id\": \"c3590544-a944-4132-a603-4f155b71582c\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_wFa7XOc3H6phTW73YYAelD\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": []}\"}]}], \"label\": \"Check EFS file systems in us-west-2\"}",
+    "createdAt": "2026-12-22T03:35:31.613000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "8224b255-bb30-4f9b-bcf2-0d4faa3737e3",
+    "content": "{\"id\": \"e964c93d-d566-47f1-89c8-a7660d46f554\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_xSgiYKK4uGv306JgZ28ePp\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": []}\"}]}], \"label\": \"Check EFS file systems in eu-west-1\"}",
+    "createdAt": "2026-12-22T03:35:31.655000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "27da16e7-5459-454b-9ab9-280d22473d8a",
+    "content": "{\"id\": \"27da16e7-5459-454b-9ab9-280d22473d8a\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_K8fpqlR58p490CR6NywEI9\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": []}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_wFa7XOc3H6phTW73YYAelD\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": []}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_xSgiYKK4uGv306JgZ28ePp\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": []}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:35.168000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "000a04b6-a522-48bf-afff-7a69594dc610",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.8, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T03:35:35.215000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "c2738ab4-29b3-46ae-970c-f7fb97c294e1",
+    "content": "{\"id\": \"c2738ab4-29b3-46ae-970c-f7fb97c294e1\", \"role\": \"assistant\", \"content\": [{\"text\": \"I couldn't find an EFS file system in account 012345678901_3. I checked us-east-1, us-east-2, us-west-2 and eu-west-1, and none have one. That's the only account connected to this agent space. The file system may be in another region. It may also be in an account that isn't connected here.\\n\\nSend me the file system ID (`fs-\\u2026`) and its region, and I'll check its throughput mode, burst credit balance and read throughput over time.\\n\\nThe usual fixes for burst credit exhaustion are below. Which one fits depends on what I find.\\n\\n- **Switch to Elastic throughput.** This is usually the best choice for spiky or unpredictable workloads. It scales automatically, and you pay per GB transferred.\\n- **Switch to Provisioned throughput.** This fits steady, known throughput needs. You pay for the throughput you set above what the file system size earns.\\n- **Keep Bursting mode.** Bursting throughput scales with stored size, so a small file system earns few credits. You could cut unneeded read traffic with client-side caching. You could also use larger or fewer I/O operations.\\n\\nI can't run the throughput mode change myself until I've confirmed the file system. Even then, it would need your approval first.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T03:35:35.260000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "ae5f6600-075d-4233-87c5-79afe92a010f",
+    "executionId": "2ca7af6a-d987-48b9-bba5-5c21b3f75cee",
+    "recordId": "c6bd0103-24ad-4114-93ba-3d2b9309f2fe",
+    "content": "{\"id\": \"79219923-97bc-498e-bba4-9c8dd51cb22e\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"I couldn't find an EFS file system in account 012345678901_3. I checked us-east-1, us-east-2, us-west-2 and eu-west-1, and none have one. That's the only account connected to this agent space. The file system may be in another region. It may also be in an account that isn't connected here.\\n\\nSend me the file system ID (`fs-\\u2026`) and its region, and I'll check its throughput mode, burst credit balance and read throughput over time.\\n\\nThe usual fixes for burst credit exhaustion are below. Which one fits depends on what I find.\\n\\n- **Switch to Elastic throughput.** This is usually the best choice for spiky or unpredictable workloads. It scales automatically, and you pay per GB transferred.\\n- **Switch to Provisioned throughput.** This fits steady, known throughput needs. You pay for the throughput you set above what the file system size earns.\\n- **Keep Bursting mode.** Bursting throughput scales with stored size, so a small file system earns few credits. You could cut unneeded read traffic with client-side caching. You could also use larger or fewer I/O operations.\\n\\nI can't run the throughput mode change myself until I've confirmed the file system. Even then, it would need your approval first.\"}]}",
+    "createdAt": "2026-12-22T03:35:35.309000+00:00",
+    "recordType": "final_response"
+  }
+]

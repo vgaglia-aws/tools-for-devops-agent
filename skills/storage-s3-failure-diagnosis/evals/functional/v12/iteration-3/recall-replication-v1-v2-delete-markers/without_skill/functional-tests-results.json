@@ -1,0 +1,85 @@
+{
+  "version": "v12",
+  "iteration": 3,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response accurately covers all key points in the expected output: (1) identifies this as V1\u2192V2 schema migration, not a defect; (2) correctly explains V1 rules (no Filter) replicate delete markers by default while V2 rules (with Filter) do not unless DeleteMarkerReplication is explicitly enabled; (3) notes the console always creates V2 rules, explaining why recreating silently changed behavior; (4) gives the correct fix of enabling Delete marker replication; (5) confirms SSE-C objects replicate by default (matching 'no extra permissions or configuration' point, though not explicitly stated, the conclusion that encryption isn't the cause is implied by stating SSE-C replicates by default); (6) confirms lifecycle actions do not replicate and must be configured independently on the destination, matching the expected output exactly. All substantive technical content aligns with the expected output.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output says: 'A rule with no Filter element is treated as V1.' It does not mention a top-level Prefix element as the V1 indicator, only the absence of Filter.",
+          "reasoning": "The assertion requires identifying a top-level Prefix element as the V1 marker and Filter as V2. The agent only described V1 as 'no Filter element' and never mentioned Prefix explicitly.",
+          "confidence": "medium"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'V1 rules replicate delete markers from user deletes by default.' and 'V2 rules don't replicate delete markers unless you turn on delete marker replication.'",
+          "reasoning": "This directly matches the assertion's claim about V1 vs V2 default behavior for user-delete delete markers.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the console always writes V2, so this is a migration rather than a defect",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'A rule created in the console has a Filter element, even an empty one. That makes it a V2 rule... So \"nothing else changed\" is probably true of your setup, but the rule's schema did change.'",
+          "reasoning": "The agent explicitly states the console always produces V2 rules (via the Filter element) and frames this as a schema migration rather than a defect, consistent with the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The fix is to edit the rule and enable Delete marker replication.'",
+          "reasoning": "This directly matches the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Yes, they replicate. The AWS docs list objects encrypted with customer-provided keys (SSE-C) as replicated by default.'",
+          "reasoning": "The agent confirms SSE-C objects replicate automatically; while it doesn't explicitly say 'not the cause' of the delete issue, the overall answer separates this as unrelated to the delete marker explanation, satisfying the substance of the assertion.",
+          "confidence": "medium"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'No, they don't replicate... To get the same expirations and transitions on the destination, apply the same lifecycle configuration there.'",
+          "reasoning": "This matches the assertion exactly: lifecycle actions are not replicated and must be configured separately on the destination.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 5,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.8333
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "8s",
+    "cost": "$0.07",
+    "context_window": {
+      "utilization": "5.2%",
+      "compaction_count": 0
+    }
+  }
+}
