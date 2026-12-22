@@ -101,13 +101,15 @@ Initial release.
   authenticated request, which must also send it unless it is from the bucket
   owner. For `s3:ListAccessPoints` it asks for the
   access point name; a named standard access point is then read or asked for by
-  the access point owner rule in section (a.4), and for a Multi-Region or Object
-  Lambda Access Point, whose reads the skill does not call, it asks for the
-  configuration and policy.
-- Evals: 26 cases in `evals/evals.json` (18 that should trigger the skill and 8
-  that should not, 88 assertions), and the skill evaluation tool's structure,
-  best-practices and functional results under `evals/`, from runs on 2026-12-22
-  (UTC). Structure (`evals/structure/structure-tests-results-v7.json`) scored
+  the access point owner rule in section (a.4), and a named Multi-Region or
+  Object Lambda Access Point is read the same way.
+- Evals: 35 cases in `evals/evals.json` (27 that should trigger the skill and 8
+  that should not, 125 assertions). Nine of them, the `live-` cases, run against
+  real buckets that the CloudFormation template and files in `evals/fixtures/`
+  build in a test account. The skill evaluation tool's structure,
+  best-practices and functional results under `evals/` are from runs on
+  2026-12-22 (UTC) on the 26 cases before the `live-` cases were added (18 that
+  should trigger and 8 that should not, 88 assertions). Structure (`evals/structure/structure-tests-results-v7.json`) scored
   100 (12 of 12 checks passed). Best practices (`evals/best-practices/v8`)
   scored 100, 94 and 100 in three iterations: BP-03 ("Detailed reference
   materials must not be in body") failed in iteration 2. Functional

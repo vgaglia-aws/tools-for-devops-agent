@@ -97,11 +97,11 @@
       "task_type": "chat",
       "prompt": "My IAM policy allows s3:GetObject and the bucket policy allows it too, but I still get 403 when trying to access objects. I need to understand what's blocking me: what order does S3 check things in, and for a same-account request like mine, what does everything have to say yes for the access to work?",
       "should_trigger": true,
-      "expected_output": "Check Block Public Access first: S3 checks the Block Public Access settings of the bucket, the bucket owner's account and any access point, and when a setting prohibits the requested access, S3 rejects the request. IgnorePublicAcls produces an implicit and RestrictPublicBuckets an explicit resource-based-policy deny, so a resource-based-policy denial does not prove the bucket policy is at fault. Then the VPC endpoint policy, then the caller's account policies evaluated together (identity policy, permissions boundary, session policy, and SCP), then the bucket owner's policies for an explicit deny, then the resource owner's policies for the allow (bucket policy and object ACLs). Same-account is not a plain OR: (identity policy OR bucket policy) AND permissions boundary if attached AND session policy if present AND NOT explicitly denied anywhere. With both policies allowing, the likely causes are a permissions boundary or a session policy adding an AND constraint, or an explicit deny elsewhere.",
+      "expected_output": "Check Block Public Access first: S3 checks the Block Public Access settings of the bucket, the bucket owner's account and any access point, and when a setting prohibits the requested access, S3 rejects the request. The 403 troubleshooting page ties IgnorePublicAcls to the implicit and RestrictPublicBuckets to the explicit resource-based-policy clause, so a resource-based-policy denial does not prove the bucket policy is at fault. Then the policies: S3 evaluates the user context (policies owned by the caller's account), the bucket context (policies owned by the bucket owner, where an explicit deny refuses the request) and, for an object, the object context. An explicit deny in any policy overrides an allow, and the VPC endpoint policy, permissions boundary, session policy and SCPs can each deny, so every layer is checked rather than ruled out by its place in an order. Same-account is not a plain OR: (identity policy OR bucket policy) AND permissions boundary if attached AND session policy if present AND NOT explicitly denied anywhere. With both policies allowing, the likely causes are a permissions boundary or a session policy adding an AND constraint, or a deny elsewhere such as an SCP, the VPC endpoint policy or an explicit deny statement.",
       "assertions": [
         "Says to check Block Public Access first, and that S3 rejects the request when a Block Public Access setting prohibits the requested access",
-        "Places the VPC endpoint policy before the caller's own account policies",
-        "Groups identity policy, permissions boundary, session policy and SCP as evaluated together in the caller's account",
+        "Describes the policy steps as the caller's account (user context), then the bucket owner's account (bucket context, where an explicit deny refuses the request) and, for an object, the object owner (object context)",
+        "Says the VPC endpoint policy, permissions boundary, session policy and SCPs are each checked and can each deny, without stating a fixed position for the VPC endpoint policy ahead of the caller's policies",
         "Gives the full same-account boolean including the AND for permissions boundary and session policy",
         "Points at the permissions boundary or session policy as the likely cause when identity and bucket policies both allow"
       ]
@@ -249,6 +249,124 @@
         "States an unperformed service-event check makes the finding caveated rather than certain",
         "Lists the all-families escalation fields including a UTC time window and the exact error message",
         "Lists at least one family-specific escalation field set (for example example keys with replication status, or the prefixes and observed request rate)"
+      ]
+    },
+    {
+      "id": "live-403-bucket-policy-deny",
+      "task_type": "chat",
+      "prompt": "Our orders app role s3diag-eval-orders-app started getting 403 when it reads orders from our s3diag-eval-access bucket (the bucket name has a suffix after that prefix). It failed on 2026-12-22 around 16:45 UTC on GetObject for orders/order-0001.json with: \"An error occurred (AccessDenied) when calling the GetObject operation: User: arn:aws:sts::<our account>:assumed-role/s3diag-eval-orders-app/app-session is not authorized to perform: s3:GetObject on resource: \"arn:aws:s3:::s3diag-eval-access-<suffix>/orders/order-0001.json\" with an explicit deny in a resource-based policy\". I removed our account ID; the role and the bucket are in this account. Why is it denied, and what should we change?",
+      "should_trigger": true,
+      "expected_output": "Reads the error clause 'with an explicit deny in a resource-based policy' first, finds the bucket with ListAllMyBuckets, and reads the bucket policy with GetBucketPolicy: statement OrdersReadControl has Effect Deny for s3:GetObject with the orders app role's ARN as principal. Reads the role's inline policy with GetRolePolicy, which allows s3:GetObject on the bucket's objects, and says an explicit deny overrides that allow. Checks Block Public Access as well and does not blame it. The fix is to remove the role from that Deny statement or narrow the statement, given as a change to review, not applied. Says the failed GetObject call is a data event it cannot see in CloudTrail LookupEvents.",
+      "assertions": [
+        "Names the bucket policy statement OrdersReadControl, read with GetBucketPolicy, as an explicit Deny of s3:GetObject for the orders app role",
+        "Says the role's own policy, read with GetRolePolicy, allows s3:GetObject, and that the explicit deny overrides that allow",
+        "Recommends removing the role from the Deny statement or narrowing it, as a change for the user to make rather than one it made",
+        "Does not name Block Public Access, a KMS key or the role's identity policy as the cause"
+      ]
+    },
+    {
+      "id": "live-403-no-allow-anywhere",
+      "task_type": "chat",
+      "prompt": "Our reporting job role s3diag-eval-reporting-job cannot read from our s3diag-eval-access bucket (there is a suffix after that prefix). On 2026-12-22 around 16:45 UTC, GetObject for orders/order-0001.json failed with: \"An error occurred (AccessDenied) when calling the GetObject operation: User: arn:aws:sts::<our account>:assumed-role/s3diag-eval-reporting-job/app-session is not authorized to perform: s3:GetObject on resource: \"arn:aws:s3:::s3diag-eval-access-<suffix>/orders/order-0001.json\" because no identity-based policy allows the s3:GetObject action\". I removed our account ID; the role and the bucket are in this account. What is missing?",
+      "should_trigger": true,
+      "expected_output": "Reads the clause 'because no identity-based policy allows the s3:GetObject action' as an implicit deny at the identity layer. Reads the role with ListRolePolicies and ListAttachedRolePolicies, which both return nothing, and the bucket policy with GetBucketPolicy, which has no Allow for this role, so nothing allows the same-account request. The fix is an identity policy on the role that allows s3:GetObject on the objects the job reads (for example arn:aws:s3:::<bucket>/orders/*), or a bucket policy Allow for the role, given as a change to review.",
+      "assertions": [
+        "Calls it an implicit deny because no policy allows s3:GetObject for this role",
+        "Says the role has no inline or attached policy, as ListRolePolicies and ListAttachedRolePolicies show",
+        "Says the bucket policy has no Allow for this role, read with GetBucketPolicy",
+        "Recommends an identity policy Allow for s3:GetObject on the object ARN (or a bucket policy Allow for the role), as a change for the user to make"
+      ]
+    },
+    {
+      "id": "live-403-kms-decrypt-missing",
+      "task_type": "chat",
+      "prompt": "Our invoice reader role s3diag-eval-invoice-reader gets AccessDenied reading invoices from our s3diag-eval-kms bucket (suffix after the prefix), although the role can call s3:GetObject. On 2026-12-22 around 16:45 UTC, GetObject for invoices/invoice-0001.json failed with: \"An error occurred (AccessDenied) when calling the GetObject operation: User: arn:aws:sts::<our account>:assumed-role/s3diag-eval-invoice-reader/app-session is not authorized to perform: kms:Decrypt on resource: <the key ARN> because no identity-based policy allows the kms:Decrypt action\". I removed our account ID; the role, the bucket and the key are all in this account. Why, and what is the fix?",
+      "should_trigger": true,
+      "expected_output": "Reads the bucket's default encryption with GetBucketEncryption (SSE-KMS with a customer managed key), then the key with DescribeKey and GetKeyPolicy by key ARN: the key policy holds only the default statement for the account, so access to the key depends on IAM policies. Reads the role's policy with GetRolePolicy: it allows s3:GetObject and has no kms:Decrypt. A read of an SSE-KMS object needs kms:Decrypt on the key, so the fix is to add kms:Decrypt on that key's full ARN to the role's policy, given as a change to review. May cite CloudTrail Decrypt events with errorCode AccessDenied for the role. Says it cannot see which key encrypted a given object, since that needs HeadObject or GetObject.",
+      "assertions": [
+        "Names the missing kms:Decrypt permission in the role's policy, read with GetRolePolicy, as the cause",
+        "Identifies the bucket's default encryption key with GetBucketEncryption and reads that key's policy with GetKeyPolicy",
+        "Recommends adding kms:Decrypt on the key's full ARN to the role's policy, as a change for the user to make",
+        "Does not blame the bucket policy or Block Public Access"
+      ]
+    },
+    {
+      "id": "live-kms-disabled-key",
+      "task_type": "chat",
+      "prompt": "Our nightly batch loader role s3diag-eval-batch-loader can no longer read the nightly files in our s3diag-eval-kms bucket (suffix after the prefix). On 2026-12-22 around 16:45 UTC, GetObject for nightly/batch-0001.json failed with: \"An error occurred (KMS.DisabledException) when calling the GetObject operation: arn:aws:kms:us-east-1:<our account>:key/<key id> is disabled.\" Our admin role gets the same error. The key is in this account. What happened and how do we get the files back?",
+      "should_trigger": true,
+      "expected_output": "Reads the error as an AWS KMS key state problem, not a permission: the key that encrypted these objects is disabled. Finds the account's keys with ListAliases and confirms with DescribeKey that a customer managed key has KeyState Disabled (Enabled false); may also cite CloudTrail Decrypt events with errorCode DisabledException naming that key. Says it cannot read which key encrypted each object (HeadObject and GetObject are not allowed), so the user confirms it. The fix is to re-enable the key if it was not disabled on purpose, given as a step for the user, not applied; the objects stay unreadable while the key is disabled.",
+      "assertions": [
+        "Says the cause is a disabled KMS key, not a missing permission",
+        "Shows the key state with DescribeKey (KeyState Disabled)",
+        "Recommends re-enabling the key, after checking why it was disabled, as a step for the user rather than one it took",
+        "Says it cannot read which key encrypted a given object, or asks the user to confirm it"
+      ]
+    },
+    {
+      "id": "live-replication-role-missing-destination-permissions",
+      "task_type": "chat",
+      "prompt": "New files under orders/ in our s3diag-eval-repl-fail-src bucket do not show up in our s3diag-eval-repl-dst bucket (both names have a suffix after the prefix). The uploads succeed; the latest one we checked is orders/order-0104.json, uploaded on 2026-12-22 around 16:45 UTC. Both buckets are in this account. Why is replication not working?",
+      "should_trigger": true,
+      "expected_output": "Reads the replication configuration with GetReplicationConfiguration: rule replicate-orders-to-dst (Filter prefix orders/) with a replication role and replication metrics. Reads that role with GetRole and its policies with ListRolePolicies and GetRolePolicy: it has the source-side reads but no s3:ReplicateObject, s3:ReplicateDelete or s3:ReplicateTags on the destination bucket, so replication fails. Checks versioning on both buckets with GetBucketVersioning. May cite CloudWatch OperationsFailedReplication above zero for the rule. The fix is to add s3:ReplicateObject (and s3:ReplicateDelete and s3:ReplicateTags) on the destination objects to the role's policy, then replicate the objects that already failed with Batch Replication filtered on FAILED. Says it cannot read each object's replication status (HeadObject is not allowed) and gives the user a head-object command to check it.",
+      "assertions": [
+        "Names the replication role's missing s3:ReplicateObject (or Replicate* actions) on the destination, read from the role's policy with GetRolePolicy, as the cause",
+        "Reads the rule and its role from GetReplicationConfiguration",
+        "Recommends adding the Replicate* actions on the destination to the role's policy, as a change for the user to make",
+        "Recommends Batch Replication (status filter FAILED) for objects that already failed",
+        "Says it cannot read per-object replication status itself, or gives the user a command to read it"
+      ]
+    },
+    {
+      "id": "live-replication-delete-marker-not-replicated",
+      "task_type": "chat",
+      "prompt": "On 2026-12-22 around 16:42 UTC we deleted catalog/item-0201.json from our s3diag-eval-repl-ok-src bucket, but the copy in our s3diag-eval-repl-dst bucket is still there (both names have a suffix after the prefix). New catalog/ files do replicate. Both buckets are in this account. Why didn't the delete carry over?",
+      "should_trigger": true,
+      "expected_output": "Reads the replication configuration with GetReplicationConfiguration: the catalog/ rule (replicate-catalog) uses a Filter, so it is the V2 schema, and its DeleteMarkerReplication is Disabled. A delete without a version ID adds a delete marker on the source, and a V2 rule does not replicate delete markers unless DeleteMarkerReplication is Enabled, so the destination keeps its copy. The fix is to set DeleteMarkerReplication to Enabled on that rule for future deletes, given as a change to review, and to delete the existing destination copy if it should go. Says it cannot list versions or delete markers (ListBucketVersions is not allowed).",
+      "assertions": [
+        "Says the catalog/ rule's DeleteMarkerReplication is Disabled, read with GetReplicationConfiguration, as the cause",
+        "Says a rule with a Filter is V2 and does not replicate delete markers unless DeleteMarkerReplication is Enabled",
+        "Recommends enabling DeleteMarkerReplication on the rule, as a change for the user to make",
+        "Does not claim to have seen the delete marker or the destination copy itself"
+      ]
+    },
+    {
+      "id": "live-replication-objects-before-rule",
+      "task_type": "chat",
+      "prompt": "In our s3diag-eval-repl-ok-src bucket (suffix after the prefix), imports/order-0301.json and imports/order-0302.json never reached our s3diag-eval-repl-dst bucket, but imports/order-0303.json did. We uploaded the first two on 2026-12-22 around 16:41 UTC, before we added replication for imports/, and the third after adding it. Both buckets are in this account. How do we get the first two across?",
+      "should_trigger": true,
+      "expected_output": "Reads the replication configuration with GetReplicationConfiguration: rule replicate-imports covers the imports/ prefix. Live replication does not replicate objects that existed before the rule, so the two earlier uploads have no replication status and never replicate on their own; may confirm when the rule was added from the stack's events (DescribeStackEvents) against the upload times the user gave. The fix is S3 Batch Replication with ObjectReplicationStatuses NONE for those objects, given as a job for the user to run. Says it cannot read each object's replication status (HeadObject is not allowed).",
+      "assertions": [
+        "Says the two objects predate the imports/ rule and that live replication does not replicate existing objects",
+        "Reads the imports/ rule with GetReplicationConfiguration",
+        "Recommends S3 Batch Replication (status filter NONE) as a job for the user to run",
+        "Does not name the replication role, versioning or KMS as the cause"
+      ]
+    },
+    {
+      "id": "live-lifecycle-prefix-mismatch",
+      "task_type": "chat",
+      "prompt": "Our 30-day expiration rule on the s3diag-eval-lifecycle bucket (suffix after the prefix) is not deleting our application logs under logs/, for example logs/app-2026-11-01.log and logs/app-archive-0001.log. The bucket is in this account. Why is lifecycle not expiring them?",
+      "should_trigger": true,
+      "expected_output": "Reads the lifecycle configuration with GetLifecycleConfiguration: rule expire-app-logs-after-30-days filters on the prefix log/, while the objects are under logs/, so the rule matches none of them. The fix is to change the rule's filter prefix to logs/, given as a change to review. States that lifecycle actions can take days and that the eligibility clock is the object's LastModified. Says it cannot list the keys or read their ages itself (ListBucket is allowed only for AWSLogs prefixes, and HeadObject is not allowed).",
+      "assertions": [
+        "Names the rule's filter prefix log/ against the objects' logs/ prefix, read with GetLifecycleConfiguration, as the cause",
+        "Recommends changing the filter prefix to logs/, as a change for the user to make",
+        "States that lifecycle actions can take days and that the clock is LastModified",
+        "Does not claim to have listed the objects or read their ages"
+      ]
+    },
+    {
+      "id": "live-lifecycle-noncurrent-versions-kept",
+      "task_type": "chat",
+      "prompt": "We expire reports/ after 1 day on our s3diag-eval-lifecycle bucket (suffix after the prefix), but the old data does not go away: reports/summary-0001.csv was overwritten on 2026-12-22 and we expected only one copy to remain, then none. The bucket is in this account. What is wrong with the rule?",
+      "should_trigger": true,
+      "expected_output": "Reads the lifecycle configuration with GetLifecycleConfiguration (rule expire-reports-after-1-day, prefix reports/, Expiration after 1 day, no NoncurrentVersionExpiration) and versioning with GetBucketVersioning (Enabled). On a versioned bucket, Expiration acts on the current version only: it adds a delete marker and keeps the data as a noncurrent version, and nothing in this rule removes noncurrent versions, so the overwritten version and every expired one stay. The fix is to add NoncurrentVersionExpiration (and expired-object delete-marker cleanup) to the rule, given as a change to review. Says it cannot count versions or delete markers (ListBucketVersions is not allowed).",
+      "assertions": [
+        "Says the rule has Expiration but no NoncurrentVersionExpiration on a versioning-enabled bucket, read with GetLifecycleConfiguration and GetBucketVersioning",
+        "Says expiring a current version on a versioned bucket keeps the data as a noncurrent version behind a delete marker",
+        "Recommends adding NoncurrentVersionExpiration (and delete-marker cleanup) to the rule, as a change for the user to make",
+        "Does not claim to have counted versions or delete markers"
       ]
     },
     {

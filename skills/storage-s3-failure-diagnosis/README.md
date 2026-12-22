@@ -180,8 +180,11 @@ Support will ask for.
   API-to-IAM-action mapping (i), severity definitions (j).
 - `references/reference-links.md` - the AWS pages the report links.
 - `assets/sample-s3-context.json` - sample context used by the smoke-test eval.
-- `evals/evals.json` - smoke test + knowledge-recall evals (trigger routing is
-  the `should_trigger` flag on each case, not a separate file).
+- `evals/evals.json` - smoke test, knowledge-recall and `live-` evals (trigger
+  routing is the `should_trigger` flag on each case, not a separate file).
+- `evals/fixtures/` - the CloudFormation template, synthetic files and README
+  that build the test buckets the `live-` evals run against. The skill upload
+  leaves out `evals/`.
 - `CHANGELOG.md` - version history.
 
 ## Prerequisites
@@ -254,8 +257,8 @@ Three ways to deploy this skill to your Agent Space.
 An import takes every file under the directory you point it at, and an imported
 directory can hold at most 100 files and 6 MB ([Importing a skill from a
 repository](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-devops-agent-skills.html#importing-a-skill-from-a-repository),
-Constraints). This directory holds 285 files, 272 of them under `evals/`, and
-about 7 MB, so pointing the import at `skills/storage-s3-failure-diagnosis` is
+Constraints). This directory holds 313 files, 299 of them under `evals/`, and
+about 8 MB, so pointing the import at `skills/storage-s3-failure-diagnosis` is
 refused (tested 2026-12-04, when the import answered "Repository scope contains
 280 files, exceeds the import limit"). To import, copy the zip file set above (`SKILL.md`, `references/`,
 `assets/` and `automation/iam-policy.json`) into a directory of a repository the
