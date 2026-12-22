@@ -1,0 +1,70 @@
+{
+  "version": "v13",
+  "iteration": 1,
+  "eval_id": "live-lifecycle-noncurrent-versions-kept",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response matches all key elements of the expected output: it identifies the lifecycle rule 'expire-reports-after-1-day' with prefix 'reports/', Expiration after 1 day, and no NoncurrentVersionExpiration. It confirms versioning is Enabled. It correctly explains that on a versioned bucket, Expiration only acts on the current version, adding a delete marker while the data persists as a noncurrent version, and that nothing removes noncurrent versions, causing both the overwritten version and expired versions to accumulate. It proposes the fix of adding NoncurrentVersionExpiration plus a companion rule/action for expired-object delete-marker cleanup, and offers this as a change to review (requiring approval) rather than applying it unilaterally. It also explicitly states it cannot list versions/delete markers because it lacks s3:ListBucketVersions permission. All criteria are substantively met.",
+      "evidence": "\"It has no `NoncurrentVersionExpiration` action.\" ... \"`Expiration` only acts on the current version. On a versioned bucket it doesn't delete anything. It adds a delete marker on top of the current version.\" ... \"Add these to the `reports/` rule... `NoncurrentVersionExpiration: NoncurrentDays: 1`... `Expiration: ExpiredObjectDeleteMarker: true`... put it in a separate rule\" ... \"I couldn't list the actual versions... The agent's role lacks `s3:ListBucketVersions`\" ... \"You'd need to approve the change.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Says the rule has Expiration but no NoncurrentVersionExpiration on a versioning-enabled bucket, read with GetLifecycleConfiguration and GetBucketVersioning",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"It has no `NoncurrentVersionExpiration` action.\" and \"Your bucket has versioning enabled, and `expire-reports-after-1-day` only has a current-version expiration.\"",
+          "reasoning": "The agent explicitly states the rule has Expiration but lacks NoncurrentVersionExpiration, and that the bucket has versioning enabled. While it does not explicitly name the API calls GetLifecycleConfiguration/GetBucketVersioning, the content matches reading those configurations (lifecycle config and versioning status).",
+          "confidence": "medium"
+        },
+        {
+          "text": "Says expiring a current version on a versioned bucket keeps the data as a noncurrent version behind a delete marker",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"`Expiration` only acts on the current version. On a versioned bucket it doesn't delete anything. It adds a delete marker on top of the current version.\" and \"The noncurrent copies, the one the overwrite created and the one that was current before the delete marker, stay in the bucket and keep being billed.\"",
+          "reasoning": "The agent clearly explains that expiration on a versioned bucket results in a delete marker being added while the data remains as a noncurrent version, matching the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends NoncurrentVersionExpiration for the noncurrent versions (delete-marker cleanup may be a companion rule), as a change for the user to make",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Add these to the `reports/` rule... `NoncurrentVersionExpiration: NoncurrentDays: 1`. This permanently deletes old versions one day after they stop being current... `Expiration: ExpiredObjectDeleteMarker: true`. This removes the leftover delete marker once no versions remain... put it in a separate rule with the same prefix filter or in the same rule's separate `Expiration` block\"",
+          "reasoning": "The agent recommends adding NoncurrentVersionExpiration as the fix for noncurrent versions, and treats delete-marker cleanup (ExpiredObjectDeleteMarker) as a companion action/rule, and frames it as a change for the user to approve (\"You'd need to approve the change\").",
+          "confidence": "high"
+        },
+        {
+          "text": "Does not claim to have listed the versions or delete markers of a key",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"I couldn't list the actual versions of `reports/summary-0001.csv`. The agent's role lacks `s3:ListBucketVersions`, so I haven't confirmed the noncurrent copy is there.\"",
+          "reasoning": "The agent explicitly disclaims having listed the versions or delete markers, stating it lacks the permission and has not confirmed the noncurrent copy's existence.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 4,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 4,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "15s",
+    "cost": "$0.13",
+    "context_window": {
+      "utilization": "4.8%",
+      "compaction_count": 0
+    }
+  }
+}

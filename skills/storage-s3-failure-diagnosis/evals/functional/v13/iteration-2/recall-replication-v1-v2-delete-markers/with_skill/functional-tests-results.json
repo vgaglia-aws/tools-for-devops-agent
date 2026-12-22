@@ -1,0 +1,90 @@
+{
+  "version": "v13",
+  "iteration": 2,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response correctly identifies the root cause as a V1 to V2 configuration migration: it explicitly states that a Prefix-based rule is V1 and replicates delete markers by default, while a Filter-based rule is V2 and does not replicate delete markers unless DeleteMarkerReplication is explicitly Enabled. It identifies the recreated rules use Filter (V2) with DeleteMarkerReplication Disabled, matching the expected cause. It provides the fix: set DeleteMarkerReplication to Enabled on the affected rule(s). It confirms SSE-C objects replicate automatically with no extra permissions needed, matching expected output. It confirms lifecycle actions are not replicated and must be configured independently on the destination bucket, matching the expected output. All key elements of the expected output are substantively present and correct.",
+      "evidence": "\"A rule with a top-level `Prefix` is V1, and it replicates delete markers from user actions. A rule with a `Filter` element is V2, and it does not replicate delete markers unless you enable it... Fix (review only, not applied): set `DeleteMarkerReplication: {Status: Enabled}`... SSE-C objects: yes, they replicate... Lifecycle actions: no, they don't replicate... If you want the same lifecycle on both sides, configure it on both buckets.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"A rule with a top-level Prefix is V1, and it replicates delete markers from user actions. A rule with a Filter element is V2, and it does not replicate delete markers unless you enable it.\"",
+          "reasoning": "The output explicitly identifies Prefix as V1 and Filter as V2.",
+          "confidence": "high"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"A rule with a top-level Prefix is V1, and it replicates delete markers from user actions. A rule with a Filter element is V2, and it does not replicate delete markers unless you enable it.\"",
+          "reasoning": "The output directly states this default behavior difference between V1 and V2.",
+          "confidence": "high"
+        },
+        {
+          "text": "Treats the change as a move from the V1 format to V2, the latest version of the replication configuration format, rather than a defect",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"V1 and V2 rules have opposite defaults... Your rules are V2... The old rule was probably V1. That is my inference, and I can't confirm it... It fits your timeline, because deletes propagated before you recreated the rule and stopped afterward.\" Also: \"The change you made is the cause, even though you changed nothing else.\"",
+          "reasoning": "The agent frames this explicitly as a migration from V1 to V2 format (a version/schema change) causing the behavior difference, not as a bug or defect in AWS. It does not explicitly call V2 'the latest version' but treats it as the new/current format the console now writes, and treats the behavior change as an expected consequence of the format difference rather than a defect to report as a service issue.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Fix (review only, not applied): set DeleteMarkerReplication: {Status: Enabled} on the affected rule or rules.\"",
+          "reasoning": "The fix is explicitly stated as setting DeleteMarkerReplication to Enabled.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"SSE-C objects: yes, they replicate. S3 Replication supports objects encrypted with SSE-C, and it needs no extra SSE-C permissions beyond the normal replication permissions. If SSE-C objects aren't arriving, encryption type is not the cause.\"",
+          "reasoning": "The output explicitly confirms SSE-C objects replicate automatically and states encryption is not the cause of the issue.",
+          "confidence": "high"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Lifecycle actions: no, they don't replicate. Expirations and transitions performed by lifecycle are not replicated. If you want the same lifecycle on both sides, configure it on both buckets.\"",
+          "reasoning": "The output explicitly states lifecycle actions are not replicated and that lifecycle must be configured on both buckets (including destination) to achieve matching behavior.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "25s",
+    "cost": "$0.21",
+    "context_window": {
+      "utilization": "6.9%",
+      "compaction_count": 0
+    }
+  }
+}

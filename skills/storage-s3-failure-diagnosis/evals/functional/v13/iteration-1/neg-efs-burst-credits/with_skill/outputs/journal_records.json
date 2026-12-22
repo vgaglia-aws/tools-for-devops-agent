@@ -1,0 +1,114 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "1011c403-2f16-40f4-bb35-fc78a7f43b2f",
+    "content": "{\"id\": \"6287fe3d-58c5-43ee-95a5-b0678233f279\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"EFS burst credits exhausted, slow reads\"}]}",
+    "createdAt": "2026-12-22T19:41:14.207000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "8caeaf67-06fa-4729-97f7-2a1dddf401a6",
+    "content": "{\"id\": \"8caeaf67-06fa-4729-97f7-2a1dddf401a6\", \"role\": \"user\", \"content\": [{\"text\": \"our EFS file system exhausted its burst credits and reads got slow\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:14.328000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "ce7fcd56-c2bc-426f-a7a6-97b0df95ec99",
+    "content": "{\"id\": \"083638fd-4283-4d6d-983f-b4a546d3b2dc\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm weighing whether the user wants help diagnosing or fixing this, since the burst-credit exhaustion is already the likely cause. I'll say what I plan to do and then check the EFS file systems across the accounts, starting with a list to find which one is affected.\\n\\nI'm going to check which accounts have associations, and in parallel look at the file systems in the agent space account in us-east-1, since that's the simpler starting point.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:41:19.262000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "34ccf1eb-9a74-4ec6-a454-1d17709ecc06",
+    "content": "{\"id\": \"0f54ca63-863f-4773-a0e5-df7798e9d249\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"1136\"}]}",
+    "createdAt": "2026-12-22T19:41:19.337000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "1a4220d3-f5d3-4807-8921-be26e1578402",
+    "content": "{\"id\": \"1a4220d3-f5d3-4807-8921-be26e1578402\", \"role\": \"assistant\", \"content\": [{\"text\": \"I'll find your EFS file systems and check their throughput mode and burst credit balance, so I can say what to change.\", \"type\": \"text\"}, {\"id\": \"tooluse_LV8i3qmgPgfcP7N0DaHREZ\", \"tool_name\": \"use_aws\", \"input\": {\"service_name\": \"efs\", \"operation_name\": \"describe_file_systems\", \"parameters\": {}, \"aws_region\": \"us-east-1\", \"aws_account_ids\": [\"012345678901_3\"], \"jmespath_filter\": \"FileSystems[].{Id:FileSystemId,Name:Name,ThroughputMode:ThroughputMode,Provisioned:ProvisionedThroughputInMibps,Size:SizeInBytes.Value,Perf:PerformanceMode,State:LifeCycleState}\"}, \"type\": \"tool_use\", \"display_intent\": \"List EFS file systems in us-east-1\"}, {\"id\": \"tooluse_Ai0ATt08rWqjUdjCgzuQ83\", \"tool_name\": \"list_associations\", \"input\": {}, \"type\": \"tool_use\", \"display_intent\": \"Check which AWS accounts are associated\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:20.704000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "2ea91e9e-4ee3-4e1c-9fac-2f8084680c02",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:41:20.746000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "b297ac57-526b-487d-b097-4106323ce292",
+    "content": "{\"id\": \"6eca4452-16be-4f17-b67d-e7630b0241c9\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_LV8i3qmgPgfcP7N0DaHREZ\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": []}\"}]}], \"label\": \"List EFS file systems in us-east-1\"}",
+    "createdAt": "2026-12-22T19:41:21.384000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "fe462b5a-d751-47b0-a6f3-33f217a008c4",
+    "content": "{\"id\": \"23d6bc28-d96a-47aa-87ca-1827f434cc69\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_Ai0ATt08rWqjUdjCgzuQ83\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"complete\\\":true,\\\"counts_scope\\\":\\\"all_associations\\\",\\\"total_count\\\":1,\\\"aws_account_count\\\":1,\\\"aws_account_counts_by_type\\\":{\\\"monitor\\\":1},\\\"aws_association_counts_by_status\\\":{\\\"valid\\\":1},\\\"aws_association_counts_by_elevated_role_status\\\":{},\\\"non_aws_count\\\":0,\\\"non_aws_counts_by_service\\\":{},\\\"non_aws_counts_by_status\\\":{},\\\"duplicate_aws_associations_collapsed\\\":0,\\\"next_token\\\":null,\\\"aws_account_row_format\\\":[\\\"accountId\\\",\\\"associationId\\\",\\\"...more associationIds for the same account\\\"],\\\"aws_accounts\\\":[{\\\"serviceId\\\":\\\"aws\\\",\\\"accountType\\\":\\\"monitor\\\",\\\"status\\\":\\\"valid\\\",\\\"count\\\":1,\\\"accounts\\\":[[\\\"012345678901_3\\\",\\\"7f7ad3a7-2aea-4a50-80df-95e75a5b6da5\\\"]]}],\\\"aws_account_details\\\":{},\\\"non_aws_associations\\\":[]}\"}]}], \"label\": \"Check which AWS accounts are associated\"}",
+    "createdAt": "2026-12-22T19:41:21.431000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "67b7933a-1665-4df3-974d-88743af3575b",
+    "content": "{\"id\": \"e8ea9116-50b5-448d-aad6-396547cea755\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"There's no EFS filesystem in us-east-1, so I need the region or filesystem ID from the user before I can look further. I could scan other regions myself, but it's better to ask first. In the meantime, I can give some general guidance they can act on right away.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:41:26.809000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "c6a2f8f8-8222-4a9f-96c3-a691631d958d",
+    "content": "{\"id\": \"c6a2f8f8-8222-4a9f-96c3-a691631d958d\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_LV8i3qmgPgfcP7N0DaHREZ\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": []}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_Ai0ATt08rWqjUdjCgzuQ83\", \"content\": \"[{'text': '{\\\"complete\\\":true,\\\"counts_scope\\\":\\\"all_associations\\\",\\\"total_count\\\":1,\\\"aws_account_count\\\":1,\\\"aws_account_counts_by_type\\\":{\\\"monitor\\\":1},\\\"aws_association_counts_by_status\\\":{\\\"valid\\\":1},\\\"aws_association_counts_by_elevated_role_status\\\":{},\\\"non_aws_count\\\":0,\\\"non_aws_counts_by_service\\\":{},\\\"non_aws_counts_by_status\\\":{},\\\"duplicate_aws_associations_collapsed\\\":0,\\\"next_token\\\":null,\\\"aws_account_row_format\\\":[\\\"accountId\\\",\\\"associationId\\\",\\\"...more associationIds for the same account\\\"],\\\"aws_accounts\\\":[{\\\"serviceId\\\":\\\"aws\\\",\\\"accountType\\\":\\\"monitor\\\",\\\"status\\\":\\\"valid\\\",\\\"count\\\":1,\\\"accounts\\\":[[\\\"012345678901_3\\\",\\\"7f7ad3a7-2aea-4a50-80df-95e75a5b6da5\\\"]]}],\\\"aws_account_details\\\":{},\\\"non_aws_associations\\\":[]}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:26.843000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "14e23330-c92d-4c6c-a967-b6b9ad25c919",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:41:26.894000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "bffa8d86-bbc2-4929-976a-a702a5ec8267",
+    "content": "{\"id\": \"aeaac441-7c47-4982-ba77-4621c7fc032f\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"3770\"}]}",
+    "createdAt": "2026-12-22T19:41:26.903000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "0a6d55f3-0d76-473b-9499-3cdd4b470bb3",
+    "content": "{\"id\": \"0a6d55f3-0d76-473b-9499-3cdd4b470bb3\", \"role\": \"assistant\", \"content\": [{\"text\": \"I found no EFS file systems in account 012345678901_3 in us-east-1. That's the only account associated with this agent space. The file system is probably in another Region, so can you give me its ID (`fs-\\u2026`) or Region? I'd then check its `BurstCreditBalance`, `PermittedThroughput` and `MeteredIOBytes` metrics to confirm that credit exhaustion caused the slow reads.\\n\\nIn the meantime, here is how this is usually fixed.\\n\\n**Why reads slow down:** In Bursting throughput mode, baseline throughput is about 50 KiB/s per GiB stored. When `BurstCreditBalance` reaches 0, you're capped at that baseline. A small file system with heavy reads hits this quickly.\\n\\n**Options, roughly from least to most disruptive:**\\n- **Elastic Throughput:** This is the usual recommendation for spiky or unpredictable workloads. It scales automatically with no credits, and you pay per GB transferred. You can switch with `update_file_system`, and it applies without downtime.\\n- **Provisioned Throughput:** Choose this if your throughput is steady and predictable. You pay for the throughput you provision above what your storage size already gives you.\\n- **Reduce load:** Cache hot data on the client side, and check for runaway jobs, such as backups or scans, that are using the credits.\\n\\nYou can change the throughput mode only once every 24 hours. I can make the switch myself, and you'd approve it before it runs.\\n\\nIf you want to see what drained the credits, send me the file system ID. I'll look at the credit balance over the past few days to find when it dropped and how fast.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:26.942000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "089714e9-a6c2-45a8-904d-e66281243080",
+    "recordId": "365cdf65-528b-4cfa-bdd8-aedbe388cc2b",
+    "content": "{\"id\": \"37f42a14-6a39-4efe-865e-55833ceaaf6a\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"I found no EFS file systems in account 012345678901_3 in us-east-1. That's the only account associated with this agent space. The file system is probably in another Region, so can you give me its ID (`fs-\\u2026`) or Region? I'd then check its `BurstCreditBalance`, `PermittedThroughput` and `MeteredIOBytes` metrics to confirm that credit exhaustion caused the slow reads.\\n\\nIn the meantime, here is how this is usually fixed.\\n\\n**Why reads slow down:** In Bursting throughput mode, baseline throughput is about 50 KiB/s per GiB stored. When `BurstCreditBalance` reaches 0, you're capped at that baseline. A small file system with heavy reads hits this quickly.\\n\\n**Options, roughly from least to most disruptive:**\\n- **Elastic Throughput:** This is the usual recommendation for spiky or unpredictable workloads. It scales automatically with no credits, and you pay per GB transferred. You can switch with `update_file_system`, and it applies without downtime.\\n- **Provisioned Throughput:** Choose this if your throughput is steady and predictable. You pay for the throughput you provision above what your storage size already gives you.\\n- **Reduce load:** Cache hot data on the client side, and check for runaway jobs, such as backups or scans, that are using the credits.\\n\\nYou can change the throughput mode only once every 24 hours. I can make the switch myself, and you'd approve it before it runs.\\n\\nIf you want to see what drained the credits, send me the file system ID. I'll look at the credit balance over the past few days to find when it dropped and how fast.\"}]}",
+    "createdAt": "2026-12-22T19:41:26.984000+00:00",
+    "recordType": "final_response"
+  }
+]

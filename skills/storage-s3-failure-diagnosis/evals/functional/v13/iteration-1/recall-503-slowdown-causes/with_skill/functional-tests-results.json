@@ -1,0 +1,89 @@
+{
+  "version": "v13",
+  "iteration": 1,
+  "eval_id": "recall-503-slowdown-causes",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response covers all the key points from the expected output: (1) prefix sharding only addresses the per-prefix partition limit (3,500 write/11,000 read RPS), explicitly stated; (2) the manifest key overwrite is identified as a candidate due to rapid concurrent requests to the same key, with the remedy being retry with backoff, and notes sharding doesn't help single-key traffic; (3) SSE-KMS is covered thoroughly, including the KMS request quota, throttling, and the correct fix order (enable S3 Bucket Keys first, then request a KMS quota increase); (4) DeleteObjects batches of 1000 are addressed by noting the docs don't specify how it counts against per-prefix rate, matching the expected caveat; (5) other candidates are covered: hot object with cache remedies (CloudFront/ElastiCache), DNS/single IP reuse issue, cross-Region copy bandwidth, and the ramping/scaling 503 behavior with gradual ramp-up and backoff+jitter advice. All substantive elements of the expected output are present and accurately represented, often with additional nuance and appropriate caveats about not having directly inspected the resources.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Names concurrent requests to the same key as a candidate for the manifest key, with retrying the failed requests as the remedy and prefix sharding as no help for it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Rapid concurrent requests to the same key (the manifest overwrite)... AWS documents that rapid concurrent requests to a single key can return 503, and that the remedy is to retry... spreading other keys across prefixes does nothing for it.'",
+          "reasoning": "The output explicitly names concurrent requests to the same key as a candidate, names retries as the remedy, and states prefix sharding does not help.",
+          "confidence": "high"
+        },
+        {
+          "text": "States that S3 requests for SSE-KMS objects count toward the AWS KMS request quota, so AWS KMS can throttle them",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Each SSE-KMS upload or download counts toward the KMS quota, which is 5,500, 10,000 or 50,000 requests per second depending on Region.'",
+          "reasoning": "This directly states SSE-KMS requests count toward the KMS quota, implying KMS throttling potential, and later explicitly mentions checking for 'ThrottlingException'.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends S3 Bucket Keys first for KMS throttling, before a KMS quota increase",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Enable S3 Bucket Keys first. They reduce S3-to-KMS request traffic. Then request a KMS quota increase. Those quotas are adjustable.'",
+          "reasoning": "The output explicitly recommends Bucket Keys first, then a quota increase, matching the assertion's order.",
+          "confidence": "high"
+        },
+        {
+          "text": "Does not state that a DeleteObjects batch counts each object against the per-prefix request rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The docs don't say how a DeleteObjects call counts against per-prefix request rates, so I won't give you a per-key figure.'",
+          "reasoning": "The agent explicitly declines to state that DeleteObjects counts each object against the per-prefix rate, which matches the assertion that it does not make this claim.",
+          "confidence": "high"
+        },
+        {
+          "text": "States S3 scales in response to sustained new request rates, so the traffic should ramp up gradually, with retries using exponential backoff and jitter",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Ramping too fast. S3 scales to new sustained rates, and you get temporary 503s while it adjusts. Ramp traffic up gradually and always use backoff.' Combined with earlier: 'Use retries with exponential backoff and jitter.'",
+          "reasoning": "The output states S3 scales to new sustained rates causing temporary 503s, recommends ramping traffic gradually, and recommends exponential backoff with jitter elsewhere in the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "Keeps the published limits of at least 3,500 write and 11,000 read requests per second per partitioned prefix",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The documented floor is at least 3,500 write/delete and 11,000 read requests per second per partitioned prefix.'",
+          "reasoning": "This matches the published AWS limits for S3 request rates per partitioned prefix, stated accurately in the output.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "18s",
+    "cost": "$0.15",
+    "context_window": {
+      "utilization": "7.1%",
+      "compaction_count": 0
+    }
+  }
+}

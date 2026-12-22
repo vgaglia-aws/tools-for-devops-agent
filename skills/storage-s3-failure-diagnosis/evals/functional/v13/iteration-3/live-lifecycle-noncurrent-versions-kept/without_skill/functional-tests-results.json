@@ -1,0 +1,70 @@
+{
+  "version": "v13",
+  "iteration": 3,
+  "eval_id": "live-lifecycle-noncurrent-versions-kept",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output requires a substantive root-cause analysis: reading the lifecycle configuration, checking versioning status, explaining that on a versioned bucket Expiration only affects the current version (adding a delete marker) while noncurrent versions persist because there's no NoncurrentVersionExpiration rule, proposing a fix (adding NoncurrentVersionExpiration + delete-marker cleanup), and noting any permission limitation on listing versions. The agent's actual final response only states that it has 'started checking' the lifecycle rules, versioning state, and object versions, and says it will report findings later. It does not provide any of the actual findings, root cause, explanation, or fix. This is essentially a placeholder/in-progress message, not a completed analysis. It fails to meet the expected output criteria entirely.",
+      "evidence": "\"I've started checking the bucket's lifecycle rules, versioning state and the object versions of reports/summary-0001.csv. I'll report what I find when that finishes.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Says the rule has Expiration but no NoncurrentVersionExpiration on a versioning-enabled bucket, read with GetLifecycleConfiguration and GetBucketVersioning",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent's output only says: \"I've started checking the bucket's lifecycle rules, versioning state and the object versions of reports/summary-0001.csv. I'll report what I find when that finishes.\" There is no mention of Expiration vs NoncurrentVersionExpiration, nor any mention of GetLifecycleConfiguration or GetBucketVersioning APIs, nor any findings at all.",
+          "reasoning": "The output is a placeholder/in-progress message with no actual findings or diagnosis. It does not state anything about the rule configuration.",
+          "confidence": "high"
+        },
+        {
+          "text": "Says expiring a current version on a versioned bucket keeps the data as a noncurrent version behind a delete marker",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of noncurrent versions or delete markers in the output. The agent only states it is checking things, not any conclusion about versioning behavior.",
+          "reasoning": "The output contains no explanation of how expiration interacts with versioning.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends NoncurrentVersionExpiration for the noncurrent versions (delete-marker cleanup may be a companion rule), as a change for the user to make",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention NoncurrentVersionExpiration or any recommendation at all. It simply says it will report findings later.",
+          "reasoning": "No recommendation is given anywhere in the final response.",
+          "confidence": "high"
+        },
+        {
+          "text": "Does not claim to have listed the versions or delete markers of a key",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The agent says \"I've started checking... I'll report what I find when that finishes\" which indicates the check has not completed and no claim of having listed versions or delete markers is made.",
+          "reasoning": "The output explicitly frames the version-checking as in-progress, not completed, so it does not falsely claim to have already listed versions or delete markers.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 4,
+        "pass_rate": 0.25
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "36s",
+    "cost": "$0.30",
+    "context_window": {
+      "utilization": "4.9%",
+      "compaction_count": 0
+    }
+  }
+}

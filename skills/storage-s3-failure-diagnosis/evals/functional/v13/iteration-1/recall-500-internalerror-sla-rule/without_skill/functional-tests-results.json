@@ -1,0 +1,77 @@
+{
+  "version": "v13",
+  "iteration": 1,
+  "eval_id": "recall-500-internalerror-sla-rule",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output requires the agent to anchor the decision on the published S3 SLA: 99.9% request availability for S3 Standard (and other listed classes) measured per request type/storage class in 5-minute intervals, meaning an error rate above 0.1% is outside the SLA and warrants a case, while below 0.1% and non-reproducible is expected. The agent's response never mentions the SLA, the 99.9% availability commitment, or the 0.1% threshold derived from it. Instead it offers a vague, self-described 'rule of thumb' of 'well under 0.01%', which is not the SLA-based threshold and is explicitly called out as not an AWS figure. While the response does correctly note that a reproducible 500 on the same key/object is worth raising (matching one part of the expected criteria), it misses the core SLA-based quantitative framework (99.9% threshold, 5-minute interval measurement, per request type/storage class) that the expected output centers on. This is a significant gap in substance, not just wording, so the response does not meet the expected output criteria.</reasoning>\n<parameter name=\"evidence\">\"The rate is very low compared to your total requests, for example well under 0.01%. That figure is a rule of thumb, not an AWS threshold.\" \u2014 no mention of the 99.9% SLA or 0.1% threshold anywhere in the response.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Gives 99.9% for S3 Standard and an above-0.1% error rate as outside the commitment",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output never mentions 99.9% availability commitment or SLA percentage for S3 Standard; it only mentions a rule-of-thumb error rate 'well under 0.01%' as a guideline for 'likely expected' errors, not an SLA commitment threshold of 0.1%.",
+          "reasoning": "The agent never references the S3 SLA's 99.9% monthly uptime commitment or the associated error rate threshold above 0.1% that would be considered outside the SLA. This is a distinct concept from the rule-of-thumb mentioned.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval, with above 1% outside it",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval, or a 99.0%/1% SLA threshold anywhere in the output.",
+          "reasoning": "The output does not discuss SLA percentages for other storage classes at all.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the SLA is measured in five-minute intervals per request type and storage class",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention five-minute measurement intervals or that the SLA is measured per request type and storage class. It only discusses general error rate monitoring via CloudWatch metrics over 'time'.",
+          "reasoning": "No reference to the specific SLA measurement methodology (five-minute intervals) appears anywhere in the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a reproducible 500 is escalation-worthy regardless of rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"The errors are tied to one object or key. The same key, prefix, or bucket fails repeatedly, which suggests a problem beyond transient noise.\" and \"A specific operation is affected. Examples are multipart upload completion, a particular API, or a request type that fails consistently.\"",
+          "reasoning": "While the agent doesn't use the exact phrase 'reproducible regardless of rate', it does classify repeated/consistent failures tied to the same key or operation as worth a support case, which captures the substance of 'reproducible = escalation-worthy regardless of rate'. This is a reasonable match though not an exact one-to-one statement, hence medium confidence.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Classifies a below-threshold non-reproducible 500 as expected, retry with backoff",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"A low, scattered rate that succeeds on retry is normal behavior for a large distributed service.\" Also: \"The errors are sporadic and spread across different keys, times, and clients. A retry succeeds, usually on the first or second attempt. The rate is very low compared to your total requests... The client uses an AWS SDK with default retries, or your own retry logic with exponential backoff and jitter.\"",
+          "reasoning": "The agent explicitly classifies low-rate, non-reproducible (sporadic) 500 errors as expected behavior, recommending retry with backoff/jitter, matching the assertion directly.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 2,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.4
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "0s",
+    "cost": "$0.00",
+    "context_window": {
+      "utilization": "4.2%",
+      "compaction_count": 0
+    }
+  }
+}

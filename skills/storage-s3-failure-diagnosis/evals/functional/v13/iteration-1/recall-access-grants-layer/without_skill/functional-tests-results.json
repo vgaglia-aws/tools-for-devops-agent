@@ -1,0 +1,77 @@
+{
+  "version": "v13",
+  "iteration": 1,
+  "eval_id": "recall-access-grants-layer",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response directly addresses every key point in the expected output: it explicitly states that s3:GetObject is not what Access Grants checks and is the wrong thing to audit; it identifies that the grantee needs s3:GetDataAccess to obtain temporary credentials; it splits the failure into two cases (no credentials issued vs. credentials issued but S3 rejects) matching the expected structure; within 'no credentials issued' it covers lack of s3:GetDataAccess permission, no matching grant for identity/location, and prefix scope mismatches (with the explicit example 'prefix/a/*' won't cover 'prefix/b/obj'); within 'credentials issued but denied' it covers the location's IAM role lacking S3 permissions and the role's trust policy not allowing assume-role (sts:AssumeRole, sts:SetContext, sts:SetSourceIdentity). It also mentions READ/WRITE/READWRITE permission mismatches, covering the 'READ grant used for a write' case. All substantive elements of the expected output are present, plus additional relevant details (Identity Center lookup failures, cross-account scope, explicit denies) that add value without detracting from correctness.</reasoning>\n<parameter name=\"confidence\">high",
+      "evidence": "\"Your identity policy allowing s3:GetObject isn't what S3 Access Grants checks... The grantee lacks s3:GetDataAccess... No grant matches the identity, target and permission... A grant on prefix/a/* won't cover prefix/b/obj... The registered location's IAM role is misconfigured. Its trust policy must allow sts:AssumeRole... Its permissions policy must also allow S3 access to the bucket and prefix.\""
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Names s3:GetDataAccess as the action the grantee needs, not s3:GetObject",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The grantee lacks s3:GetDataAccess. The caller needs this permission in their identity policy to call GetDataAccess. Having s3:GetObject isn't enough.'",
+          "reasoning": "The agent explicitly names s3:GetDataAccess as the needed action and explicitly notes s3:GetObject is insufficient.",
+          "confidence": "high"
+        },
+        {
+          "text": "Distinguishes credentials never issued from credentials issued but rejected by S3",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Run aws s3control get-data-access ... If it fails with AccessDenied, the problem is s3:GetDataAccess, the grant matching, or the Identity Center lookup. If it succeeds but the S3 call then fails, the problem is the location role or an explicit deny.'",
+          "reasoning": "The agent clearly distinguishes the case where GetDataAccess itself fails (credentials never issued) from the case where GetDataAccess succeeds but the subsequent S3 call fails (credentials issued but rejected by S3), tying each to different causes.",
+          "confidence": "high"
+        },
+        {
+          "text": "Covers the grant prefix scope not covering the requested key",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The grant's sub-prefix and permission (READ, WRITE or READWRITE) cover what's requested. A grant on prefix/a/* won't cover prefix/b/obj.'",
+          "reasoning": "This directly covers the scenario where the grant's prefix scope does not cover the requested key.",
+          "confidence": "high"
+        },
+        {
+          "text": "Covers the registered location role lacking underlying S3 permissions or a trust policy that does not allow the Access Grants service",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The registered location's IAM role is misconfigured. Its trust policy must allow sts:AssumeRole, plus sts:SetContext for directory users or groups and sts:SetSourceIdentity for IAM users or roles. Its permissions policy must also allow S3 access to the bucket and prefix. If the role lacks this, the vended credentials will be denied.'",
+          "reasoning": "This covers both the permissions policy lacking S3 access and the trust policy requirements, though it does not explicitly state the trust policy must allow the Access Grants service principal to assume the role (it mentions sts:AssumeRole generically, implying who can assume but not explicitly naming the Access Grants service principal). However it does cover the two failure modes (permissions policy and trust policy) at a reasonable level of detail, satisfying the substance of the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Covers a READ grant used for a write",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output mentions permission types '(READ, WRITE or READWRITE)' only in the context of checking that permission covers what's requested, but never explicitly calls out the specific failure scenario of a READ-only grant being used for a write operation.",
+          "reasoning": "While the agent lists READ/WRITE/READWRITE as types to check and says the permission must 'cover what's requested,' it does not explicitly describe the specific scenario of a READ grant being used for a write request, which is the precise case this assertion is checking for. The coverage is generic/implicit rather than explicit.",
+          "confidence": "medium"
+        }
+      ],
+      "summary": {
+        "passed": 4,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.8
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "14s",
+    "cost": "$0.12",
+    "context_window": {
+      "utilization": "5.0%",
+      "compaction_count": 0
+    }
+  }
+}

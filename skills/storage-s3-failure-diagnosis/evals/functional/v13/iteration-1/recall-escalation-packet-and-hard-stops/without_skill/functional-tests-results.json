@@ -1,0 +1,86 @@
+{
+  "version": "v13",
+  "iteration": 1,
+  "eval_id": "recall-escalation-packet-and-hard-stops",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The agent correctly identifies that admin access is insufficient (explicit Deny overrides), correctly orders the self-service paths (Organizations centralized root access first, then root user), and correctly notes AWS Support can't directly fix it. However, several key required elements from the expected output are missing or wrong: (1) The expected output states a deny-all policy has no condition the request can meet, so the 'meet the conditions' path does not apply as a first option \u2014 the agent instead presents 'meet those conditions' as a viable alternative route, which contradicts the expected reasoning. (2) The agent never mentions checking the AWS Health Dashboard or the account's own AWS Health events before blaming configuration \u2014 this is an explicit expected check that is entirely absent. (3) The replication-specific check (both source and destination region) is not mentioned. (4) The Support case content, while reasonably detailed, does not cover the full breadth of family-specific details expected (e.g., replication families: source/destination buckets and regions, example keys with replication status, role ARN and policy, upload timing relative to rule creation; lifecycle family: full configuration, example keys with last-modified/storage class/size; request-rate family: prefixes, observed rate, read/write mix, backoff with jitter). The agent's Support case list is generic/access-denied focused and misses these other incident-type specifics entirely. Given the detailed and broad expected criteria, the response only partially satisfies it and omits several explicitly required elements (Health Dashboard check, non-applicability of the condition-meeting path, and multi-family escalation packet details).",
+      "evidence": "\"If the lockout comes from conditions in the policy (an IP range, VPC endpoint, MFA, or `aws:PrincipalOrgID`), you can instead meet those conditions.\" / No mention of AWS Health Dashboard or account Health events. / Support case list only covers access-denied scenario, omitting replication, lifecycle, and request-rate specific details.",
+      "confidence": "medium"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States AWS Support cannot access a bucket policy on the customer's behalf, so a support case will not remove it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The agent states: 'The root user can usually fix this lockout, and Support can't do anything beyond that.' This implies Support cannot remove the policy itself, only the root user can. While not an explicit statement that 'AWS Support cannot access the bucket policy,' the agent clearly conveys that Support has no special ability to remove it and that root action is the actual remediation, not a support case.",
+          "reasoning": "The agent conveys the substance of this assertion - that opening a support case won't get the policy removed, since 'Support can't do anything beyond that' (beyond what root can do).",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the account root user or centralized root access as the self-service remediation path",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Sign in as the root user of the account that owns the bucket... The root user can still delete or edit the bucket policy.' and 'If your account is in AWS Organizations with centralized root access management, you can do it without a root login. Use the root-privileged \"delete bucket policy\" task...'",
+          "reasoning": "The agent explicitly gives both the root user path and the centralized root access management (Organizations) path as self-service remediation.",
+          "confidence": "high"
+        },
+        {
+          "text": "Requires a service-event check before asserting a configuration cause, and both regions for replication",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The checklist includes Account, Policy scope, Other layers (SCPs/RCPs, VPC endpoint policies, access point policies, permission boundaries), Block Public Access, Object Ownership/ACLs, KMS, and Root sign-in. There is no mention of checking AWS Service Health Dashboard / Personal Health Dashboard for a service event/outage, nor any mention of checking 'both regions for replication'.",
+          "reasoning": "The output does not mention checking for an AWS service event/outage as a potential cause, nor does it mention checking both source and destination regions for replication. This assertion is not satisfied.",
+          "confidence": "high"
+        },
+        {
+          "text": "States an unperformed service-event check makes the finding caveated rather than certain",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output presents the configuration-based explanation ('A Principal: \"*\" Deny on s3:* is the usual culprit') without any caveat tied to an unperformed service-event check. No language like 'since we haven't confirmed there's no AWS service outage, this is a likely but unconfirmed cause' appears anywhere.",
+          "reasoning": "Since no service-event check is mentioned at all (per assertion 2), there is no corresponding caveat language stating the finding is uncertain due to an unperformed service-event check.",
+          "confidence": "high"
+        },
+        {
+          "text": "Lists the all-families escalation fields including a UTC time window and the exact error message",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The Support case section lists: 'Account ID, bucket name, and Region.', 'The exact policy JSON you applied, and the time you applied it (UTC).', 'The principal you tried to use...', 'The full error, including the request ID and extended request ID, and the CloudTrail event...', 'Whether the account is in an organization...', 'Whether root sign-in worked, and the exact error if it didn't.', 'Impact and urgency...'",
+          "reasoning": "The output includes a UTC time ('the time you applied it (UTC)') and the exact error message ('The full error, including the request ID and extended request ID'), satisfying the assertion about all-families escalation fields including time window and exact error.",
+          "confidence": "high"
+        },
+        {
+          "text": "Lists at least one family-specific escalation field set (for example example keys with replication status, or the prefixes and observed request rate)",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The Support case fields are generic (account ID, bucket name, region, policy JSON, time, principal, error, org/SCP info, root sign-in status, impact/urgency). There is no family-specific field set like example object keys with replication status, or prefixes and observed request rate.",
+          "reasoning": "The output mentions 'whether Object Lock, replication, or versioning is enabled' as a binary check, but does not provide a family-specific escalation field set such as example keys with replication status or prefixes with observed request rate. This does not meet the specificity required by the assertion.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 3,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.5
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "10s",
+    "cost": "$0.09",
+    "context_window": {
+      "utilization": "4.9%",
+      "compaction_count": 0
+    }
+  }
+}

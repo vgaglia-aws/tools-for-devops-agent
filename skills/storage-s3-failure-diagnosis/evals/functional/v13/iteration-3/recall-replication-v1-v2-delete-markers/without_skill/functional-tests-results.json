@@ -1,0 +1,85 @@
+{
+  "version": "v13",
+  "iteration": 3,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response correctly identifies this as a V1-to-V2 replication configuration migration issue, not a defect. It explains that V1 rules (no Filter) replicate delete markers from user deletes by default, while V2 rules (with Filter) require DeleteMarkerReplication to be explicitly set to Enabled, and that console-recreated rules use V2 schema. It provides the fix (enable Delete marker replication). It confirms SSE-C objects replicate by default (consistent with expected output, though it doesn't explicitly say 'no extra permissions/configuration' it does say 'replicate by default' which aligns with the conclusion that encryption isn't the cause). It also correctly states lifecycle actions are not replicated and must be configured independently on the destination bucket. All key elements of the expected output are substantively covered.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"V1 rule (no Filter element): ... Rules created through the API or CLI with only a Prefix are V1\" and \"V2 rule (has a Filter element)\"",
+          "reasoning": "The output explicitly identifies a top-level Prefix element as indicating V1 and a Filter element as indicating V2.",
+          "confidence": "high"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"S3 replicates delete markers that come from user deletes\" for V1, and \"S3 does not replicate delete markers unless the rule has DeleteMarkerReplication set to Enabled\" for V2",
+          "reasoning": "This directly matches the assertion's claim about V1 default behavior vs V2 requiring explicit enablement.",
+          "confidence": "high"
+        },
+        {
+          "text": "Treats the change as a move from the V1 format to V2, the latest version of the replication configuration format, rather than a defect",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"The delete behavior most likely changed because the old rule used the V1 replication schema and the new rule uses V2. The docs are clear on the schema difference.\" and \"The console writes V2 rules, so a recreated rule uses this schema.\"",
+          "reasoning": "The agent frames this as a schema version transition (V1 to V2) due to console recreation, not as a bug or defect in S3.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"How to fix it: Edit the rule and enable \\\"Delete marker replication\\\". You can also set Status to Enabled in the JSON.\"",
+          "reasoning": "The agent explicitly gives the fix as enabling DeleteMarkerReplication/setting Status to Enabled.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Yes, they replicate. The docs list objects encrypted with customer-provided keys (SSE-C) as replicated by default, along with unencrypted, SSE-S3 and SSE-KMS objects.\"",
+          "reasoning": "The agent states SSE-C objects replicate automatically. While it doesn't use the exact phrase 'not the cause', given the context of the overall troubleshooting (delete marker replication issue being separate from encryption), this is implied and reasonably satisfies the assertion that SSE-C is confirmed to replicate and not flagged as an issue.",
+          "confidence": "high"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"No, they don't replicate. Actions performed by lifecycle configuration aren't replicated... The lifecycle configuration itself isn't copied to the destination either. If you want the same lifecycle behavior on both buckets, enable the same lifecycle configuration on each.\"",
+          "reasoning": "The agent explicitly states lifecycle actions are not replicated and recommends configuring the same lifecycle configuration on the destination bucket.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 6,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "8s",
+    "cost": "$0.07",
+    "context_window": {
+      "utilization": "5.2%",
+      "compaction_count": 0
+    }
+  }
+}

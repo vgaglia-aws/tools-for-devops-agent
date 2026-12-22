@@ -1,0 +1,82 @@
+{
+  "version": "v13",
+  "iteration": 3,
+  "eval_id": "recall-500-internalerror-sla-rule",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response correctly covers the core decision framework: SLA measured per request type and per storage class in 5-minute intervals; 99.9% commitment for S3 Standard (0.1% threshold) vs 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA, Glacier Instant Retrieval (1% threshold); reproducible 500 on same object warrants a case regardless of rate; sustained rate above threshold or reproducible error = worth a case; below threshold and non-reproducible = expected, retry with exponential backoff.\n\nThe one gap is that the expected output lists S3 Express One Zone, Glacier Flexible Retrieval and Glacier Deep Archive as also carrying 99.9%, which the agent did not mention explicitly (it only said \"Standard\" commits to 99.9%). This is a minor omission since the user's question was specifically about S3 Standard, and the agent's answer is scoped appropriately to the question while still conveying the correct methodology and thresholds. The core judgment logic (rate vs threshold, reproducibility check, per-5-min-interval, per request type/storage class) is accurately conveyed, along with practical guidance on how to verify and what to include in a support case. This substantively matches the expected output's intent despite not listing every storage class tier explicitly.",
+      "evidence": "\"The S3 SLA for Standard commits to 99.9% monthly uptime, so a monthly average 5-minute error rate above 0.1% breaches it. Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval use 99.0%, which is a 1% threshold.\" and \"A reproducible 500. The same object or key returns 500 every time. I'd raise this whatever the overall rate is.\"",
+      "confidence": "medium"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Gives 99.9% for S3 Standard and an above-0.1% error rate as outside the commitment",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The S3 SLA for Standard commits to 99.9% monthly uptime, so a monthly average 5-minute error rate above 0.1% breaches it.",
+          "reasoning": "The output explicitly states 99.9% commitment for S3 Standard and that exceeding 0.1% error rate breaches it.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives 99.0% for Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval, with above 1% outside it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Intelligent-Tiering, Standard-IA, One Zone-IA and Glacier Instant Retrieval use 99.0%, which is a 1% threshold.",
+          "reasoning": "The output explicitly lists these storage classes with 99.0% commitment and 1% threshold.",
+          "confidence": "high"
+        },
+        {
+          "text": "States the SLA is measured in five-minute intervals per request type and storage class",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "It is measured per request type and per storage class, in 5-minute intervals.",
+          "reasoning": "The output directly states this exact measurement methodology.",
+          "confidence": "high"
+        },
+        {
+          "text": "States a reproducible 500 is escalation-worthy regardless of rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "A reproducible 500. The same object or key returns 500 every time. I'd raise this whatever the overall rate is.",
+          "reasoning": "The output explicitly states a reproducible 500 warrants escalation regardless of the overall rate.",
+          "confidence": "high"
+        },
+        {
+          "text": "Classifies a below-threshold non-reproducible 500 as expected, retry with backoff",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Expected: retry with backoff, no case - The errors are scattered. The same object doesn't fail repeatedly, and a retry succeeds. The rate is below the S3 SLA threshold for S3 Standard",
+          "reasoning": "The output explicitly classifies scattered, non-reproducible errors below the SLA threshold as expected, with retry/backoff as the recommended action.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 5,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "11s",
+    "cost": "$0.09",
+    "context_window": {
+      "utilization": "6.5%",
+      "compaction_count": 0
+    }
+  }
+}

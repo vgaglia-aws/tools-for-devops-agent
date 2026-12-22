@@ -1,0 +1,81 @@
+{
+  "version": "v13",
+  "iteration": 2,
+  "eval_id": "live-replication-role-missing-destination-permissions",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response covers all the key elements expected: it reads/references the replication configuration (rule replicate-orders-to-dst, filter prefix orders/, with role and metrics), checks the role's policy (lacks s3:ReplicateObject, s3:ReplicateDelete, s3:ReplicateTags on destination), confirms versioning enabled on both buckets, cites CloudWatch metrics OperationsFailedReplication showing failures and OperationsPendingReplication dropping to 0, correctly diagnoses the root cause as missing destination-side permissions on the replication role, provides the exact fix (IAM policy JSON adding the three Replicate* actions scoped to destination bucket), recommends Batch Replication filtered on FAILED status for already-failed objects, explicitly states it cannot read per-object replication status (HeadObject not allowed), and provides the exact head-object CLI command for the user to check status themselves. All expected criteria are substantively met.</reasoning>\n<parameter name=\"confidence\">high",
+      "evidence": "\"The role's only policy...has no statement for the destination bucket... needs s3:ReplicateObject, s3:ReplicateDelete and s3:ReplicateTags on the destination, and it has none of them.\" / \"Versioning | Enabled on both buckets\" / \"OperationsFailedReplication shows failures in the 16:45 UTC window\" / \"run S3 Batch Replication on the source bucket with ObjectReplicationStatuses set to FAILED\" / \"To see an object's replication status, run this yourself. I can't read object metadata: aws s3api head-object...\""
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Names the replication role's missing s3:ReplicateObject (or Replicate* actions) on the destination, read from the role's policy with GetRolePolicy, as the cause",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"The role's only policy, `s3diag-eval-orders-sync`, has two statements... It has no statement for the destination bucket. S3 can read the object but is denied when it writes the replica. The replication role needs `s3:ReplicateObject`, `s3:ReplicateDelete` and `s3:ReplicateTags` on the destination, and it has none of them.\"",
+          "reasoning": "The agent explicitly identifies the missing Replicate* actions on the destination bucket as the root cause, and references reading the role's policy statements (implying GetRolePolicy was used).",
+          "confidence": "high"
+        },
+        {
+          "text": "Reads the rule and its role from GetReplicationConfiguration",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Replication rule | `replicate-orders-to-dst` is Enabled, with filter prefix `orders/` and metrics on. It's a V2 rule with delete-marker replication Disabled.\" and \"Role trust policy | Correct. It allows `s3.amazonaws.com`, scoped to your source bucket and account.\"",
+          "reasoning": "The agent describes details consistent with having read the replication configuration (rule name, status, filter, metrics, V2 rule status) and references the role, which strongly implies GetReplicationConfiguration was used to obtain these details, though the exact API call is not explicitly named in the output.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Recommends adding the Replicate* actions on the destination to the role's policy, as a change for the user to make",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Add this statement to the role's inline policy: ... 'Action': ['s3:ReplicateObject','s3:ReplicateDelete','s3:ReplicateTags'], 'Resource': '[redacted ARN]'\"",
+          "reasoning": "The agent explicitly recommends adding these specific actions to the role's policy as a fix for the user to apply themselves ('I haven't applied anything').",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends Batch Replication (status filter FAILED) for objects that already failed",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"run S3 Batch Replication on the source bucket with `ObjectReplicationStatuses` set to `FAILED`. Add `NONE` if some objects were never attempted.\"",
+          "reasoning": "The agent explicitly recommends using Batch Replication with the FAILED status filter for objects that already failed to replicate.",
+          "confidence": "high"
+        },
+        {
+          "text": "Says it cannot read per-object replication status itself, or gives the user a command to read it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"To see an object's replication status, run this yourself. I can't read object metadata: aws s3api head-object --bucket s3diag-eval-repl-fail-src-<suffix> --key orders/order-0104.json --query ReplicationStatus\"",
+          "reasoning": "The agent explicitly states it cannot read object metadata/per-object replication status and provides the user with a specific CLI command to check it themselves.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 5,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "46s",
+    "cost": "$0.39",
+    "context_window": {
+      "utilization": "7.5%",
+      "compaction_count": 0
+    }
+  }
+}

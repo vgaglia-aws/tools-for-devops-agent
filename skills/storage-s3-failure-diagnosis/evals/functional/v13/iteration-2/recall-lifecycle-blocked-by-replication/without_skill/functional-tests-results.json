@@ -1,0 +1,77 @@
+{
+  "version": "v13",
+  "iteration": 2,
+  "eval_id": "recall-lifecycle-blocked-by-replication",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output centers on a specific, critical root cause: S3 Lifecycle takes no action on objects whose replication status is PENDING or FAILED, meaning objects stuck in replication (due to a replication defect, e.g., IAM permissions issue) will never be expired by lifecycle rules regardless of rule correctness. The expected fix path is to diagnose/fix the replication failure and then use S3 Batch Replication or manual deletion for stuck objects, since changing the lifecycle rule does nothing for this specific blocker. It also specifies identification via failed-replication metrics, S3 Inventory, or per-object metadata, and notes the asymmetry of Object Lock (can expire current version but not non-current version under retention/legal hold).\n\nThe agent's response does not mention this PENDING/FAILED replication-status blocking mechanism at all. Instead, it focuses on versioning + CRR creating delete markers and noncurrent versions, lifecycle actions not being replicated to destination, timing delays, filter mismatches, and Object Lock in a generic way (without the asymmetry detail specified). It completely misses the core diagnostic insight that lifecycle silently skips objects with PENDING/FAILED replication status, which is the most specific and valuable troubleshooting insight expected here. It also never mentions Batch Replication as the remediation path, nor failed-replication metrics/S3 Inventory for identifying affected objects.\n\nWhile the agent's answer is technically reasonable and covers legitimate related issues (versioning, noncurrent version expiration, destination bucket lifecycle), it misses the key expected insight entirely, which was the central point of this scenario. This constitutes a significant gap relative to the expected output.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States lifecycle takes no action on objects whose replication status is PENDING or FAILED",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output never mentions replication status PENDING or FAILED, nor any statement that lifecycle takes no action on objects in those states. The closest related content is about delete markers not being replicated and timing delays, but no mention of PENDING/FAILED replication status blocking lifecycle action.",
+          "reasoning": "No statement in the output addresses lifecycle behavior with respect to PENDING or FAILED replication status objects.",
+          "confidence": "high"
+        },
+        {
+          "text": "States FAILED does not release the block and failed objects do not retry automatically",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of FAILED replication status, blocking, or automatic retries anywhere in the output.",
+          "reasoning": "The assertion requires a specific statement about FAILED status and retry behavior, which is absent from the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "Identifies the ongoing storage cost past the eligibility date as the impact, not a cosmetic issue",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The output states: 'you keep paying storage for all noncurrent versions' and 'you pay for a full second copy of the data, plus every version that was replicated. This is usually the largest item.' It explicitly frames the impact as ongoing storage cost, not cosmetic: 'Listings look empty, but the bytes are still there.'",
+          "reasoning": "While the assertion's framing (eligibility date, PENDING/FAILED specific scenario) doesn't exactly match the agent's framing (versioning/noncurrent versions scenario), the agent does identify ongoing storage cost as the real impact rather than treating it as cosmetic. This substantively satisfies the general thrust of the assertion, though the specific 'eligibility date' framing tied to replication status is not present.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Gives the unblock path as fixing replication then running Batch Replication, not editing the lifecycle rule",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent's 'Fix' section recommends: 'Add NoncurrentVersionExpiration', 'Enable ExpiredObjectDeleteMarker cleanup', 'Create the same lifecycle configuration on the destination bucket' -- these are all edits to lifecycle rules, not fixing replication and running Batch Replication.",
+          "reasoning": "The assertion requires the unblock path to be fixing replication then running S3 Batch Replication, explicitly not editing the lifecycle rule. The agent's actual fix is entirely about editing/adding lifecycle rules, which directly contradicts the assertion.",
+          "confidence": "high"
+        },
+        {
+          "text": "Notes the Object Lock asymmetry: current versions can expire, non-current versions under retention or legal hold cannot",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output states: 'Object Lock or retention. Locked versions can't be expired until retention ends.' This applies the lock restriction generically to 'locked versions' without distinguishing between current versions expiring normally and noncurrent versions under retention/legal hold being blocked.",
+          "reasoning": "The assertion requires a specific asymmetry to be noted: current versions CAN expire, but non-current versions under retention/legal hold CANNOT. The agent only states generically that locked versions can't be expired, without drawing out this current-vs-noncurrent asymmetry.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 4,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.2
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "0s",
+    "cost": "$0.00",
+    "context_window": {
+      "utilization": "4.2%",
+      "compaction_count": 0
+    }
+  }
+}

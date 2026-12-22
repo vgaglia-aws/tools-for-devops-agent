@@ -1,0 +1,58 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "b3036da5-efeb-4b3e-a616-ffe5f6622dee",
+    "recordId": "4ed2a75c-3c29-4277-8ad2-6d8949b1acce",
+    "content": "{\"id\": \"4ed2a75c-3c29-4277-8ad2-6d8949b1acce\", \"role\": \"user\", \"content\": [{\"text\": \"We see occasional 500 InternalError from S3 on S3 Standard. How do I decide whether this is expected or worth a support case?\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:29:39.219000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "b3036da5-efeb-4b3e-a616-ffe5f6622dee",
+    "recordId": "9011bc7d-f0e2-4c56-8481-3f7cdb07c067",
+    "content": "{\"id\": \"4f702d54-cacf-4fc1-8ac8-0cbb139e4227\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Diagnosing Occasional S3 500 InternalError Errors\"}]}",
+    "createdAt": "2026-12-22T19:29:39.486000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "b3036da5-efeb-4b3e-a616-ffe5f6622dee",
+    "recordId": "343edc60-60dd-4c4f-a7d3-3a7113561442",
+    "content": "{\"id\": \"3740eecd-ba9d-4647-beeb-335824173510\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"This is a question about S3's 500 InternalError, which is AWS's own service rather than anything in the Ops Agent product. I could verify the claim with verify_aws_claim, but that tool is only for sub-agents, so I'll answer from what I know: S3 treats 500 InternalError and 503 SlowDown as retryable, with exponential backoff recommended, and the AWS SDKs retry these automatically.\\n\\nI'm planning to answer from general knowledge here, since this is about S3 itself rather than Ops Agent. The answer should cover persistent failures, a support case, and capturing the request IDs, and I'll keep it short. I may offer to check the 5xxErrors CloudWatch metric, if S3 request metrics are enabled.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:29:45.061000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "b3036da5-efeb-4b3e-a616-ffe5f6622dee",
+    "recordId": "6fabbc1e-821a-4468-8f3e-378f8a3d4c89",
+    "content": "{\"id\": \"4a2adbdb-cc78-4e69-a41a-9769286f9ac5\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"1134\"}]}",
+    "createdAt": "2026-12-22T19:29:45.100000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "b3036da5-efeb-4b3e-a616-ffe5f6622dee",
+    "recordId": "94eae307-34cd-4b3e-bcc2-fd02e9f95e88",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.2, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:29:53.271000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "b3036da5-efeb-4b3e-a616-ffe5f6622dee",
+    "recordId": "dfa2910f-79c8-478b-8cf1-695c8b05001e",
+    "content": "{\"id\": \"dfa2910f-79c8-478b-8cf1-695c8b05001e\", \"role\": \"assistant\", \"content\": [{\"text\": \"Occasional S3 500 InternalError responses on S3 Standard are expected at low rates. S3 documents them as transient and retryable, and says applications should retry them. Treat them as a support-case issue only when they are persistent, elevated, or survive retries.\\n\\n## Likely expected\\n- The rate is low, roughly a few per million requests or less. It is scattered across keys, times and clients, and has no clear pattern.\\n- A retry succeeds, usually on the first or second attempt. SDKs retry 5xx responses automatically, so the application never sees most of them.\\n- There is no customer impact. No user-facing errors, no failed jobs, and no data-freshness problems.\\n- The 5xx rate holds steady over time, with no step change.\\n\\n## Worth a support case\\n- **Retries fail.** The error keeps coming back after exponential backoff with jitter, or a request fails across many attempts over minutes.\\n- **One key or prefix fails repeatedly** while other keys in the same bucket work. Check that first.\\n- **The 5xx rate rises.** You see a sustained increase over your baseline, or it starts at a specific time with no change on your side.\\n- **The impact is real.** Jobs fail, SLAs are missed, or latency climbs even though retries eventually succeed.\\n- **It affects multiple clients, networks or accounts** at the same time. That points away from your client or network.\\n- **It is not a throttle.** 503 SlowDown means you are over the request rate for a prefix. That is a scaling and backoff issue, not an AWS fault. A 500 that appears with no sign of throttling is the one to escalate.\\n\\n## How to decide\\n1. **Measure the rate.** Enable S3 request metrics on the bucket, or a filter for the prefix. Compare `5xxErrors` with `AllRequests` to get an error percentage. Check server access logs or CloudTrail data events for the exact `InternalError` entries.\\n2. **Check client retry behavior.** Confirm the SDK retry mode is `standard` or `adaptive` and that retries are not disabled. Look at the final outcome of each operation, not the first attempt.\\n3. **Look for patterns.** Group the errors by operation (PUT, GET, multipart upload), key prefix, client or IP, region or AZ, and time of day.\\n4. **Check AWS Health.** Look for open or recent S3 events in your region.\\n5. **Compare with a baseline.** A steady, tiny rate that was there last month is normal. A change is the signal.\\n\\n## If you open a case\\nInclude these details so support can trace it:\\n- The `x-amz-request-id` and `x-amz-id-2` from failed responses. These are the most important items, and they are in the SDK exception or access logs.\\n- Timestamps in UTC, with the bucket name, region, operation and key (or prefix).\\n- Error counts and rates, and whether retries succeeded.\\n- The client type and SDK version, and whether the traffic comes from inside AWS or from outside.\\n\\nIf you want, I can pull the S3 5xx metrics for a bucket in your connected account to see the actual error rate and trend. Tell me the bucket name and region.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:29:53.310000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "b3036da5-efeb-4b3e-a616-ffe5f6622dee",
+    "recordId": "a2ec265a-fb2c-47cd-b90a-317042eb1cf0",
+    "content": "{\"id\": \"fea17b33-47f2-4763-b5c4-374ebd319890\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Occasional S3 500 InternalError responses on S3 Standard are expected at low rates. S3 documents them as transient and retryable, and says applications should retry them. Treat them as a support-case issue only when they are persistent, elevated, or survive retries.\\n\\n## Likely expected\\n- The rate is low, roughly a few per million requests or less. It is scattered across keys, times and clients, and has no clear pattern.\\n- A retry succeeds, usually on the first or second attempt. SDKs retry 5xx responses automatically, so the application never sees most of them.\\n- There is no customer impact. No user-facing errors, no failed jobs, and no data-freshness problems.\\n- The 5xx rate holds steady over time, with no step change.\\n\\n## Worth a support case\\n- **Retries fail.** The error keeps coming back after exponential backoff with jitter, or a request fails across many attempts over minutes.\\n- **One key or prefix fails repeatedly** while other keys in the same bucket work. Check that first.\\n- **The 5xx rate rises.** You see a sustained increase over your baseline, or it starts at a specific time with no change on your side.\\n- **The impact is real.** Jobs fail, SLAs are missed, or latency climbs even though retries eventually succeed.\\n- **It affects multiple clients, networks or accounts** at the same time. That points away from your client or network.\\n- **It is not a throttle.** 503 SlowDown means you are over the request rate for a prefix. That is a scaling and backoff issue, not an AWS fault. A 500 that appears with no sign of throttling is the one to escalate.\\n\\n## How to decide\\n1. **Measure the rate.** Enable S3 request metrics on the bucket, or a filter for the prefix. Compare `5xxErrors` with `AllRequests` to get an error percentage. Check server access logs or CloudTrail data events for the exact `InternalError` entries.\\n2. **Check client retry behavior.** Confirm the SDK retry mode is `standard` or `adaptive` and that retries are not disabled. Look at the final outcome of each operation, not the first attempt.\\n3. **Look for patterns.** Group the errors by operation (PUT, GET, multipart upload), key prefix, client or IP, region or AZ, and time of day.\\n4. **Check AWS Health.** Look for open or recent S3 events in your region.\\n5. **Compare with a baseline.** A steady, tiny rate that was there last month is normal. A change is the signal.\\n\\n## If you open a case\\nInclude these details so support can trace it:\\n- The `x-amz-request-id` and `x-amz-id-2` from failed responses. These are the most important items, and they are in the SDK exception or access logs.\\n- Timestamps in UTC, with the bucket name, region, operation and key (or prefix).\\n- Error counts and rates, and whether retries succeeded.\\n- The client type and SDK version, and whether the traffic comes from inside AWS or from outside.\\n\\nIf you want, I can pull the S3 5xx metrics for a bucket in your connected account to see the actual error rate and trend. Tell me the bucket name and region.\"}]}",
+    "createdAt": "2026-12-22T19:29:53.349000+00:00",
+    "recordType": "final_response"
+  }
+]

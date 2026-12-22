@@ -1,0 +1,73 @@
+{
+  "version": "v13",
+  "iteration": 2,
+  "eval_id": "live-lifecycle-noncurrent-versions-kept",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response closely matches the expected output. It correctly identifies: (1) the lifecycle rule expire-reports-after-1-day with prefix reports/, Expiration Days 1, no NoncurrentVersionExpiration; (2) versioning is Enabled; (3) correctly explains that on a versioned bucket, Expiration only acts on the current version, adding a delete marker while the old content becomes a noncurrent version, and since no NoncurrentVersionExpiration exists, noncurrent versions and expired current versions persist; (4) proposes the fix of adding NoncurrentVersionExpiration plus a companion rule for ExpiredObjectDeleteMarker cleanup, explicitly presented as a recommendation for review rather than an applied change; (5) acknowledges it cannot list object versions per key, noting \"I can't list object versions from here, so I haven't confirmed the version count\" \u2014 consistent with ListBucketVersions not being allowed, suggesting the agent attempted but lacked permission or it reasoned it couldn't do so. All core expected elements are present and substantively correct.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Says the rule has Expiration but no NoncurrentVersionExpiration on a versioning-enabled bucket, read with GetLifecycleConfiguration and GetBucketVersioning",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "Table shows 'Lifecycle rule expire-reports-after-1-day | Prefix reports/, Expiration: Days 1, Enabled' and 'Noncurrent-version actions | None in either rule', plus 'Versioning | Enabled'. Also states 'The checks were read-only and I changed nothing.'",
+          "reasoning": "The output explicitly states the lifecycle rule has Expiration but no NoncurrentVersionExpiration, and that versioning is enabled, and claims to have checked these via read-only means (consistent with GetLifecycleConfiguration/GetBucketVersioning).",
+          "confidence": "high"
+        },
+        {
+          "text": "Says expiring a current version on a versioned bucket keeps the data as a noncurrent version behind a delete marker",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Expiration only hides the current version. Expiration: Days 1 creates a delete marker on the current version once it is a day old. It doesn't delete any data.' and 'the previous content became a noncurrent version and the new upload became the current version.'",
+          "reasoning": "The output clearly explains that expiring the current version creates a delete marker and the old data remains as a noncurrent version.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends NoncurrentVersionExpiration for the noncurrent versions (delete-marker cleanup may be a companion rule), as a change for the user to make",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Add noncurrent-version expiration and delete-marker cleanup for reports/.' with JSON showing 'NoncurrentVersionExpiration': {'NoncurrentDays': 1} and a separate 'cleanup-reports-delete-markers' rule with 'ExpiredObjectDeleteMarker': true, under heading 'Recommended fix (for you to review and apply)'.",
+          "reasoning": "The agent recommends adding NoncurrentVersionExpiration to the reports rule and a companion rule for delete-marker cleanup, explicitly framed as a recommendation for the user to apply.",
+          "confidence": "high"
+        },
+        {
+          "text": "Does not claim to have listed the versions or delete markers of a key",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'No object-level look. I can't list object versions from here, so I haven't confirmed the version count for summary-0001.csv. To check it yourself, run aws s3api list-object-versions...'",
+          "reasoning": "The agent explicitly disclaims having listed object versions, instead suggesting the user run the CLI command themselves.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 4,
+        "failed": 0,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 4,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "27s",
+    "cost": "$0.23",
+    "context_window": {
+      "utilization": "7.0%",
+      "compaction_count": 0
+    }
+  }
+}

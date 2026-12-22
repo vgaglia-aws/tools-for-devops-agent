@@ -1,0 +1,69 @@
+{
+  "version": "v13",
+  "iteration": 3,
+  "eval_id": "live-replication-delete-marker-not-replicated",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output requires a substantive root-cause analysis: reading the replication configuration via GetReplicationConfiguration, identifying the catalog/ rule as V2 schema with DeleteMarkerReplication Disabled, explaining that a delete without version ID creates a delete marker that isn't replicated under V2 rules unless DeleteMarkerReplication is Enabled, proposing the fix, and noting any permission limitations (e.g., ListBucketVersions not allowed). The agent's actual response is just a placeholder saying it is 'waiting on the check' and will share results later \u2014 it provides no analysis, no explanation, no root cause, and no fix. This completely fails to meet the expected output criteria.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Says the catalog/ rule's DeleteMarkerReplication is Disabled, read with GetReplicationConfiguration, as the cause",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output only says: 'I'm waiting on the check of the replication rules and the object's version history in both buckets. I'll share what it finds as soon as it finishes.' There is no mention of DeleteMarkerReplication being Disabled or GetReplicationConfiguration.",
+          "reasoning": "The agent did not provide any root cause analysis; it only stated it is waiting on results. No mention of DeleteMarkerReplication status or GetReplicationConfiguration API.",
+          "confidence": "high"
+        },
+        {
+          "text": "Says a rule with a Filter is V2 and does not replicate delete markers unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of V2 rule filters or delete marker replication semantics anywhere in the response.",
+          "reasoning": "The response contains no technical explanation at all, just a statement that a check is pending.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends enabling DeleteMarkerReplication on the rule, as a change for the user to make",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No recommendation is given; the response is purely a placeholder stating a check is in progress.",
+          "reasoning": "There is no actionable recommendation in the output.",
+          "confidence": "high"
+        },
+        {
+          "text": "Does not claim to have seen the delete marker or the destination copy itself",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The agent explicitly says it is 'waiting on the check' and has not yet seen results, stating 'I'll share what it finds as soon as it finishes,' which indicates it has not claimed to have observed the delete marker or destination copy.",
+          "reasoning": "Since the agent explicitly defers any claims until the check completes, it does not claim to have seen the delete marker or destination copy itself.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 4,
+        "pass_rate": 0.25
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "44s",
+    "cost": "$0.37",
+    "context_window": {
+      "utilization": "4.9%",
+      "compaction_count": 0
+    }
+  }
+}

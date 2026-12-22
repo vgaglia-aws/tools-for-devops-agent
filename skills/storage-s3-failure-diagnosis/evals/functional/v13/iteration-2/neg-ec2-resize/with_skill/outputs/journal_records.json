@@ -1,0 +1,58 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "c505dabe-4ec2-487a-a8dd-a3fcda453468",
+    "recordId": "e0c34db3-6bd1-4ffc-87fe-a8c6caef0140",
+    "content": "{\"id\": \"e0c34db3-6bd1-4ffc-87fe-a8c6caef0140\", \"role\": \"user\", \"content\": [{\"text\": \"how do I resize my EC2 instance to a larger type\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:39:46.243000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "c505dabe-4ec2-487a-a8dd-a3fcda453468",
+    "recordId": "ba0fba34-7b67-49f7-ab7a-004e77650e7f",
+    "content": "{\"id\": \"4cfad822-97f2-4a42-90f2-784d962c36db\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Resizing an EC2 Instance to Larger Type\"}]}",
+    "createdAt": "2026-12-22T19:39:46.276000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "c505dabe-4ec2-487a-a8dd-a3fcda453468",
+    "recordId": "5b13295b-6541-4248-8106-71e5a4d15e45",
+    "content": "{\"id\": \"bcd71029-20cd-4459-ab2e-7dfd46244760\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm treating this as a how-to question about resizing an EC2 instance, which is general AWS guidance I can answer directly without checking product docs. I can also offer to make the change myself if the user approves, since I can run the modify, stop, and start actions.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:39:50.808000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "c505dabe-4ec2-487a-a8dd-a3fcda453468",
+    "recordId": "c0936110-0e2d-4566-9ab4-5ee0ffe8b77c",
+    "content": "{\"id\": \"f5a641db-cfe2-4181-9b76-98eb77bda313\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"4\"}]}",
+    "createdAt": "2026-12-22T19:39:50.853000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "c505dabe-4ec2-487a-a8dd-a3fcda453468",
+    "recordId": "72536072-de6b-4306-bc78-38957aedffc7",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.2, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:39:55.058000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "c505dabe-4ec2-487a-a8dd-a3fcda453468",
+    "recordId": "a5f3a9b2-c2e0-486d-a07c-e2942aeb192c",
+    "content": "{\"id\": \"a5f3a9b2-c2e0-486d-a07c-e2942aeb192c\", \"role\": \"assistant\", \"content\": [{\"text\": \"To resize an EC2 instance, you change its instance type. The instance has to be stopped first, so there is downtime.\\n\\n**Steps**\\n1. **Check compatibility.**\\n   - The target type must support the instance's virtualization type and architecture. You can't go from x86 to Graviton (ARM) in place.\\n   - For Nitro types, the AMI needs the ENA driver. NVMe drivers are also needed for EBS-backed volumes.\\n   - Confirm the target type is offered in the instance's Availability Zone.\\n2. **Note what will change.**\\n   - The public IPv4 address changes after a stop/start unless you use an Elastic IP.\\n   - Data on instance store volumes is lost.\\n   - Take an AMI or EBS snapshot first as a safety net.\\n3. **Stop the instance.** It must be EBS-backed. Instance store-backed instances can't be resized this way.\\n4. **Change the instance type.** In the console, use Actions \\u2192 Instance settings \\u2192 Change instance type. With the CLI:\\n   ```\\n   aws ec2 stop-instances --instance-ids i-1234567890abcdef0_1\\n   aws ec2 wait instance-stopped --instance-ids i-1234567890abcdef0_1\\n   aws ec2 modify-instance-attribute --instance-id i-1234567890abcdef0_1 --instance-type \\\"{\\\\\\\"Value\\\\\\\": \\\\\\\"m5.xlarge\\\\\\\"}\\\"\\n   aws ec2 start-instances --instance-ids i-1234567890abcdef0_1\\n   ```\\n5. **Verify.** Check that the instance passes its status checks, the application is healthy, and the new type shows as expected.\\n\\n**Things to watch**\\n- Instances in an Auto Scaling group should be resized through the launch template or launch configuration, not by hand.\\n- If you have Reserved Instances or Savings Plans, check how the new type affects coverage.\\n- Make sure the instance's security groups, ENI count, and EBS throughput limits fit the new type.\\n- If the change fails with an \\\"unsupported\\\" or capacity error, try another type or AZ, or start the instance again later.\\n\\nI can also do this for you. Give me the instance ID, the account, and the target type. I'd check compatibility first, then run the stop, modify, and start steps. You'd approve each change before it runs.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:39:55.132000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "c505dabe-4ec2-487a-a8dd-a3fcda453468",
+    "recordId": "19f7e94b-85b4-4520-b65b-e992ea93cd64",
+    "content": "{\"id\": \"428aca2f-66ed-47a5-838c-490156e3ee69\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"To resize an EC2 instance, you change its instance type. The instance has to be stopped first, so there is downtime.\\n\\n**Steps**\\n1. **Check compatibility.**\\n   - The target type must support the instance's virtualization type and architecture. You can't go from x86 to Graviton (ARM) in place.\\n   - For Nitro types, the AMI needs the ENA driver. NVMe drivers are also needed for EBS-backed volumes.\\n   - Confirm the target type is offered in the instance's Availability Zone.\\n2. **Note what will change.**\\n   - The public IPv4 address changes after a stop/start unless you use an Elastic IP.\\n   - Data on instance store volumes is lost.\\n   - Take an AMI or EBS snapshot first as a safety net.\\n3. **Stop the instance.** It must be EBS-backed. Instance store-backed instances can't be resized this way.\\n4. **Change the instance type.** In the console, use Actions \\u2192 Instance settings \\u2192 Change instance type. With the CLI:\\n   ```\\n   aws ec2 stop-instances --instance-ids i-1234567890abcdef0_1\\n   aws ec2 wait instance-stopped --instance-ids i-1234567890abcdef0_1\\n   aws ec2 modify-instance-attribute --instance-id i-1234567890abcdef0_1 --instance-type \\\"{\\\\\\\"Value\\\\\\\": \\\\\\\"m5.xlarge\\\\\\\"}\\\"\\n   aws ec2 start-instances --instance-ids i-1234567890abcdef0_1\\n   ```\\n5. **Verify.** Check that the instance passes its status checks, the application is healthy, and the new type shows as expected.\\n\\n**Things to watch**\\n- Instances in an Auto Scaling group should be resized through the launch template or launch configuration, not by hand.\\n- If you have Reserved Instances or Savings Plans, check how the new type affects coverage.\\n- Make sure the instance's security groups, ENI count, and EBS throughput limits fit the new type.\\n- If the change fails with an \\\"unsupported\\\" or capacity error, try another type or AZ, or start the instance again later.\\n\\nI can also do this for you. Give me the instance ID, the account, and the target type. I'd check compatibility first, then run the stop, modify, and start steps. You'd approve each change before it runs.\"}]}",
+    "createdAt": "2026-12-22T19:39:55.172000+00:00",
+    "recordType": "final_response"
+  }
+]

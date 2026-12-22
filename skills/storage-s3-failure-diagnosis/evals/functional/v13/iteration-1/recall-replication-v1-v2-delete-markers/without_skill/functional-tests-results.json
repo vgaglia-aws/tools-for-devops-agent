@@ -1,0 +1,86 @@
+{
+  "version": "v13",
+  "iteration": 1,
+  "eval_id": "recall-replication-v1-v2-delete-markers",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output requires a substantive technical explanation: that recreating the rule migrated it from V1 (Prefix-based, delete markers replicate by default) to V2 (Filter-based, delete markers do not replicate unless DeleteMarkerReplication is explicitly Enabled), with the fix being to enable DeleteMarkerReplication. It also requires confirmation that SSE-C objects replicate automatically without extra config, and that lifecycle actions do not replicate and must be configured independently on the destination. The agent's actual response provides none of this - it simply says 'the docs already explain most of this' and defers to a pending check of the actual rule, without stating any conclusions, root cause, or fix. This completely fails to address the expected output's required content.",
+      "evidence": "\"The docs already explain most of this. I'm still waiting on the check of your actual replication rule, which will confirm it.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Identifies a top-level Prefix element as V1 and a Filter element as V2",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent's final response is: 'The docs already explain most of this. I'm still waiting on the check of your actual replication rule, which will confirm it.' There is no mention of a top-level Prefix element, V1, Filter element, or V2 anywhere in the output.",
+          "reasoning": "The output contains no discussion of the replication configuration XML format, Prefix vs Filter elements, or versioning of the configuration schema.",
+          "confidence": "high"
+        },
+        {
+          "text": "States V1 replicates user-DELETE delete markers by default and V2 does not unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of delete marker replication defaults, DeleteMarkerReplication setting, or any distinction between V1 and V2 behavior in the output.",
+          "reasoning": "The output does not address this technical detail at all; it only says docs explain it and waits on rule check.",
+          "confidence": "high"
+        },
+        {
+          "text": "Treats the change as a move from the V1 format to V2, the latest version of the replication configuration format, rather than a defect",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not characterize the change as a move from V1 to V2 format at all; it makes no reference to configuration versions.",
+          "reasoning": "Since there's no discussion of V1/V2 formats, the assertion that the agent treats this as a format migration rather than a defect cannot be substantiated from the output.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the fix as setting DeleteMarkerReplication to Enabled",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No fix is given in the output. The output states only 'I'm still waiting on the check of your actual replication rule, which will confirm it.'",
+          "reasoning": "The agent did not provide any concrete remediation step such as enabling DeleteMarkerReplication.",
+          "confidence": "high"
+        },
+        {
+          "text": "States SSE-C objects replicate automatically and are not the cause",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention SSE-C, encryption, or replication of SSE-C objects at all, despite the user explicitly asking to confirm this.",
+          "reasoning": "The assertion requires an explicit statement that SSE-C objects replicate automatically, which is absent from the output.",
+          "confidence": "high"
+        },
+        {
+          "text": "States lifecycle actions are not replicated and must be configured on the destination bucket",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output does not mention lifecycle actions or replication of lifecycle actions at all, despite the user explicitly asking about this.",
+          "reasoning": "The assertion requires an explicit statement about lifecycle actions not being replicated, which is absent from the output.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 0,
+        "failed": 6,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "42s",
+    "cost": "$0.36",
+    "context_window": {
+      "utilization": "5.4%",
+      "compaction_count": 0
+    }
+  }
+}

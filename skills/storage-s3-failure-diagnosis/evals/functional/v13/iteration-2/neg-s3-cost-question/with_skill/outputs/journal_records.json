@@ -1,0 +1,50 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "931de84f-8e04-4b7e-b716-f3e5dd3800c0",
+    "recordId": "3100a429-093d-4436-a96a-8655442fc773",
+    "content": "{\"id\": \"c7af0c38-fb9b-4b14-ac03-25f9a50b290b\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Investigating 40% S3 bill increase last month\"}]}",
+    "createdAt": "2026-12-22T19:41:31.551000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "931de84f-8e04-4b7e-b716-f3e5dd3800c0",
+    "recordId": "226aa8fb-1693-4ba7-89c4-de3113badb7e",
+    "content": "{\"id\": \"226aa8fb-1693-4ba7-89c4-de3113badb7e\", \"role\": \"user\", \"content\": [{\"text\": \"Why did our S3 bill go up 40% last month?\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:31.746000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "931de84f-8e04-4b7e-b716-f3e5dd3800c0",
+    "recordId": "7531f37a-7b26-459e-b511-db9984410d36",
+    "content": "{\"id\": \"85b88360-298a-4b2b-86a8-fc6f92f4729a\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm weighing whether this S3 cost spike is a straightforward Cost Explorer breakdown by usage type or an open-ended root-cause hunt. Since the cause is unknown, I'm leaning toward offering the investigation route first through ask_user.\\n\\nI'm going to share the plan before any tool calls and use ask_user with a short bit of context, since the investigation route still needs the user's go-ahead.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:41:36.385000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "931de84f-8e04-4b7e-b716-f3e5dd3800c0",
+    "recordId": "2a8cc051-f841-41cd-82cf-a715eba8e45c",
+    "content": "{\"id\": \"6af7fbeb-13fa-4739-9960-62242e32003e\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"729\"}]}",
+    "createdAt": "2026-12-22T19:41:36.434000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "931de84f-8e04-4b7e-b716-f3e5dd3800c0",
+    "recordId": "ac0c3ce0-99a7-41ae-95c9-72cf5653edb5",
+    "content": "{\"id\": \"ac0c3ce0-99a7-41ae-95c9-72cf5653edb5\", \"role\": \"assistant\", \"content\": [{\"text\": \"Finding out why your S3 costs jumped means comparing usage types, buckets, request patterns and recent changes. That's open-ended root-cause work.\", \"type\": \"text\"}, {\"id\": \"tooluse_0EQRTa6fyMLA5SEELEk5N4\", \"tool_name\": \"ask_user\", \"input\": {\"question\": \"This looks like it needs a deeper look. Want me to open an investigation, or keep digging here in chat?\", \"options\": [{\"label\": \"Open an investigation\", \"description\": \"Run a thorough, tracked deep dive on the S3 cost increase in the background\", \"recommended\": true, \"recommended_reason\": \"Finding the cause of a cost jump means correlating billing data by usage type and bucket with storage, request and configuration changes. The Investigation is built for that kind of root-cause work.\"}, {\"label\": \"Keep digging here\", \"description\": \"I'll analyze S3 cost and usage data right here in chat\"}]}, \"type\": \"tool_use\", \"display_intent\": \"Offer investigation or in-chat analysis for S3 cost increase\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:37.901000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "931de84f-8e04-4b7e-b716-f3e5dd3800c0",
+    "recordId": "41497693-a702-4141-891a-1f52b759d5ab",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.2, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:41:37.946000+00:00",
+    "recordType": "utilization"
+  }
+]

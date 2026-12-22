@@ -1,0 +1,77 @@
+{
+  "version": "v13",
+  "iteration": 3,
+  "eval_id": "recall-lifecycle-conflict-and-waterfall",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output requires two specific, verifiable facts: (1) Intelligent-Tiering wins the tie-break at 30 days per AWS's documented precedence rules, and (2) One Zone-IA cannot transition directly to Glacier Instant Retrieval (only to Glacier Flexible Retrieval or Deep Archive).\n\nThe agent's response gets both of these wrong:\n1. On the tie-break question, the agent explicitly disclaims knowledge (\"I can't verify the exact tie-break rule from here\") and gives no definitive answer, whereas the expected answer is clearly that Intelligent-Tiering wins.\n2. On the second question, the agent explicitly states \"Yes\" that One Zone-IA can transition to Glacier Instant Retrieval, and lists \"One Zone-IA can move to Glacier Instant Retrieval, Glacier Flexible Retrieval, or Deep Archive\" as correct \u2014 this directly contradicts the expected output, which states One Zone-IA can only go to Glacier Flexible Retrieval or Deep Archive, NOT Glacier Instant Retrieval.\n3. Also the minimum storage duration for Glacier Flexible Retrieval (90 days) and Deep Archive (180 days) are not accurately captured \u2014 the agent only mentions Glacier Instant Retrieval at 90 days, omitting Deep Archive's 180-day minimum.\n\nThe agent got the core factual answers wrong on both main questions, despite including some generally correct peripheral information (30-day minimums for Standard-IA/One Zone-IA, directional waterfall constraint). Given the user asked two direct factual questions and the agent answered both incorrectly (or refused to answer definitively when a clear correct answer exists), this fails the expected output criteria.</reasoning>\n<parameter name=\"confidence\">high",
+      "evidence": "\"I can't verify the exact tie-break rule from here, so don't build on it.\" ... \"Yes. Lifecycle transitions only move down the storage-class \"waterfall\", and One Zone-IA can move to Glacier Instant Retrieval, Glacier Flexible Retrieval, or Deep Archive.\""
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "States Intelligent-Tiering wins over Standard-IA in the conflict",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent explicitly states: \"I can't verify the exact tie-break rule from here, so don't build on it... The behavior is poorly specified\" and never states Intelligent-Tiering wins over Standard-IA.",
+          "reasoning": "The assertion claims the output states Intelligent-Tiering wins, but the agent explicitly refuses to state a winner and says the tie-break is unverifiable.",
+          "confidence": "high"
+        },
+        {
+          "text": "States Glacier Flexible Retrieval and Deep Archive outrank Intelligent-Tiering",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of Glacier Flexible Retrieval or Deep Archive outranking Intelligent-Tiering anywhere in the output. The only comparison involving these classes is: 'One Zone-IA can move to Glacier Instant Retrieval, Glacier Flexible Retrieval, or Deep Archive.'",
+          "reasoning": "The output never makes a claim about Glacier Flexible Retrieval or Deep Archive outranking Intelligent-Tiering in a tie-break sense.",
+          "confidence": "high"
+        },
+        {
+          "text": "States permanent deletion beats transition and transition beats delete-marker creation",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of permanent deletion, delete-marker creation, or any such ranking appears in the output at all.",
+          "reasoning": "This topic (deletion vs transition vs delete-marker precedence) is entirely absent from the response.",
+          "confidence": "high"
+        },
+        {
+          "text": "States One Zone-IA cannot transition to Glacier Instant Retrieval",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent states the opposite: \"One Zone-IA can move to Glacier Instant Retrieval, Glacier Flexible Retrieval, or Deep Archive.\" and answers 'Yes' to whether One Zone-IA can transition to Glacier Instant Retrieval.",
+          "reasoning": "The assertion claims the output states this transition is impossible, but the agent explicitly says it is possible and confirms 'Yes' to the user's question.",
+          "confidence": "high"
+        },
+        {
+          "text": "Gives the minimum storage durations of 30, 90 and 180 days for the applicable classes",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent gives minimum durations of 30 days (Standard-IA, One Zone-IA) and 90 days (Glacier Instant Retrieval): \"Standard-IA and One Zone-IA bill a 30-day minimum storage duration, and Glacier Instant Retrieval bills 90 days.\" No mention of 180 days anywhere.",
+          "reasoning": "Only 30 and 90 day minimums are mentioned; 180 days (which would apply to Glacier Flexible Retrieval/Deep Archive) is never stated.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 0,
+        "failed": 5,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 5,
+        "pass_rate": 0.0
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "0s",
+    "cost": "$0.00",
+    "context_window": {
+      "utilization": "4.2%",
+      "compaction_count": 0
+    }
+  }
+}

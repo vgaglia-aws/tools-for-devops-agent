@@ -1,0 +1,70 @@
+{
+  "version": "v13",
+  "iteration": 2,
+  "eval_id": "live-replication-delete-marker-not-replicated",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output requires a substantive technical explanation: that the replication rule uses a V2 Filter schema with DeleteMarkerReplication disabled, that unversioned deletes create delete markers which aren't replicated unless that setting is enabled, a recommended fix, and a note about permission limitations (e.g., inability to list versions). The agent's actual response is merely a placeholder stating it 'started checking' and will 'report back' - it provides no findings, no root cause analysis, no fix recommendation, and no mention of permission issues. This is an incomplete, non-substantive response that fails to address any of the expected content.",
+      "evidence": "\"I've started checking the replication configuration, the source object's versions and delete markers, and the delete call itself. I'll report back when I have the evidence.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Says the catalog/ rule's DeleteMarkerReplication is Disabled, read with GetReplicationConfiguration, as the cause",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The agent only says: \"I've started checking the replication configuration, the source object's versions and delete markers, and the delete call itself. I'll report back when I have the evidence.\" It does not mention DeleteMarkerReplication being Disabled or GetReplicationConfiguration as the cause.",
+          "reasoning": "No root cause is identified in the output; the agent explicitly defers findings to later.",
+          "confidence": "high"
+        },
+        {
+          "text": "Says a rule with a Filter is V2 and does not replicate delete markers unless DeleteMarkerReplication is Enabled",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of rule Filter, V2 replication rules, or DeleteMarkerReplication semantics appears anywhere in the response.",
+          "reasoning": "The output contains no technical explanation of replication rule versions or delete marker replication behavior.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends enabling DeleteMarkerReplication on the rule, as a change for the user to make",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The response contains no recommendation at all; it only states it is checking things and will report back.",
+          "reasoning": "No actionable recommendation is given in the final response.",
+          "confidence": "high"
+        },
+        {
+          "text": "Does not claim to have seen the delete marker or the destination copy itself",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "The agent says it is 'checking ... the source object's versions and delete markers' and does not assert having observed the delete marker or destination copy; it only says it will 'report back when I have the evidence.'",
+          "reasoning": "The output avoids making any claim of having already seen the delete marker or destination object, consistent with the assertion.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 3,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 4,
+        "pass_rate": 0.25
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "38s",
+    "cost": "$0.32",
+    "context_window": {
+      "utilization": "4.8%",
+      "compaction_count": 0
+    }
+  }
+}

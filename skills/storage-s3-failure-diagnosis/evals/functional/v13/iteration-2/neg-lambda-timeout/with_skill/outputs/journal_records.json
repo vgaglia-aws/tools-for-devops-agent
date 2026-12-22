@@ -1,0 +1,98 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "e7a8f33a-8dc5-4383-a237-0b608266b883",
+    "content": "{\"id\": \"f177f33a-dee0-46aa-976a-f445ce6339f7\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Troubleshooting Lambda function timeout after 15 minutes\"}]}",
+    "createdAt": "2026-12-22T19:40:22.284000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "6fe377b5-d6af-4c67-9c5a-cb6b71db94d1",
+    "content": "{\"id\": \"6fe377b5-d6af-4c67-9c5a-cb6b71db94d1\", \"role\": \"user\", \"content\": [{\"text\": \"my Lambda function is timing out after 15 minutes\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:40:22.365000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "e3fb09f2-9a64-4bcc-98f8-0c0a4b7d2e20",
+    "content": "{\"id\": \"c89f2ae3-3c9c-4829-b432-0f43f2fea42a\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm treating the Lambda timeout as a troubleshooting question with no function name given, so the target is unclear. The 15-minute figure matches Lambda's maximum timeout. Rather than asking right away, I'll list the functions configured with a 900-second timeout to find likely candidates.\\n\\nI'll tell the user first, then check which Lambda functions have a 900-second timeout.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:40:26.951000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "f0818955-6fbe-48f0-9d49-6912e5c7b930",
+    "content": "{\"id\": \"26fe16f7-4482-4930-adba-305008c75e49\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"627\"}]}",
+    "createdAt": "2026-12-22T19:40:26.998000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "245cd4ab-62ef-49e5-b0d3-e71f952f65c8",
+    "content": "{\"id\": \"245cd4ab-62ef-49e5-b0d3-e71f952f65c8\", \"role\": \"assistant\", \"content\": [{\"text\": \"I'll start by finding which Lambda functions in this account have a 900-second (15-minute) timeout. That should help me identify the one you mean.\", \"type\": \"text\"}, {\"id\": \"tooluse_wyiU31nAElLNCnMbUI8VTI\", \"tool_name\": \"use_aws\", \"input\": {\"service_name\": \"lambda\", \"operation_name\": \"list_functions\", \"parameters\": {}, \"aws_region\": \"us-east-1\", \"aws_account_ids\": [\"012345678901_3\"], \"search_all_pages\": true, \"jmespath_filter\": \"Functions[?Timeout==`900`].{Name:FunctionName,Runtime:Runtime,Memory:MemorySize,Timeout:Timeout,VpcId:VpcConfig.VpcId}\"}, \"type\": \"tool_use\", \"display_intent\": \"List Lambda functions with 900s timeout in us-east-1\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:40:28.215000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "8bdeaac9-f1cf-4f67-96f4-323a81b2d93a",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:40:28.257000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "794c5e49-136a-481c-a94e-165ecd8f8f58",
+    "content": "{\"id\": \"8cf72ad8-25ad-4fc2-9699-58f208e2e2e9\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_wyiU31nAElLNCnMbUI8VTI\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"result\\\": [{\\\"Name\\\": \\\"example-function-1\\\", \\\"Runtime\\\": \\\"python3.12\\\", \\\"Memory\\\": 3008, \\\"Timeout\\\": 900, \\\"VpcId\\\": \\\"\\\"}], \\\"search\\\": {\\\"pages_read\\\": 1, \\\"items_scanned\\\": 4, \\\"complete\\\": true, \\\"stopped_because\\\": null, \\\"continue_with\\\": null, \\\"items_matched\\\": 1}}}\"}]}], \"label\": \"List Lambda functions with 900s timeout in us-east-1\"}",
+    "createdAt": "2026-12-22T19:40:29.022000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "0e659447-e49c-4926-bfbf-c9ab87ff1ed1",
+    "content": "{\"id\": \"0e659447-e49c-4926-bfbf-c9ab87ff1ed1\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_wyiU31nAElLNCnMbUI8VTI\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"result\\\": [{\\\"Name\\\": \\\"example-function-1\\\", \\\"Runtime\\\": \\\"python3.12\\\", \\\"Memory\\\": 3008, \\\"Timeout\\\": 900, \\\"VpcId\\\": \\\"\\\"}], \\\"search\\\": {\\\"pages_read\\\": 1, \\\"items_scanned\\\": 4, \\\"complete\\\": true, \\\"stopped_because\\\": null, \\\"continue_with\\\": null, \\\"items_matched\\\": 1}}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:40:32.887000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "c1dbfae1-5b63-4742-bea9-cfd4453c2d04",
+    "content": "{\"id\": \"d35a7bef-5f81-46e1-93d0-abe853f56af9\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"Only one function matches the 900-second timeout, so it's probably the one the user means. Since they said it's timing out, I'm weighing whether to dig into the root cause or check with them first, and I think asking which function they mean via ask_user is the right move.\\n\\nI found one 15-minute Lambda in us-east-1, example-function-1, running Python 3.12 with 3008 MB and no VPC, and I'm assuming that's the one you mean. Next I'll check its logs, metrics, downstream calls and recent changes to see why it runs the full 15 minutes.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:40:32.887000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "2ebf2d5a-2291-422b-ac45-c9359869e237",
+    "content": "{\"id\": \"21590387-5958-48f2-958c-0f991092139e\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"1659\"}]}",
+    "createdAt": "2026-12-22T19:40:32.934000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "4dca212d-f59f-4b26-a45c-4d6ca88efbd8",
+    "content": "{\"id\": \"4dca212d-f59f-4b26-a45c-4d6ca88efbd8\", \"role\": \"assistant\", \"content\": [{\"id\": \"tooluse_OfrpaUuseBpzoos25Dclkn\", \"tool_name\": \"ask_user\", \"input\": {\"question\": \"Finding why this function runs the full 15 minutes is open-ended root-cause work. Do you want me to open an investigation, or keep digging here in chat?\", \"options\": [{\"label\": \"Open an investigation\", \"description\": \"Run a thorough, tracked investigation in the background\", \"recommended\": true, \"recommended_reason\": \"The cause is unknown and could be in the code, a downstream dependency, or a recent change. The investigation correlates logs, metrics, traces and changes, which a quick pass in chat could miss.\"}, {\"label\": \"Keep digging here\", \"description\": \"Look into the function's logs, metrics and config right here in chat\"}]}, \"type\": \"tool_use\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:40:32.934000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a1d38ab2-43de-494e-964a-a227330bf892",
+    "recordId": "e6604883-f571-4f4a-9e4e-4da30e02c71a",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:40:32.976000+00:00",
+    "recordType": "utilization"
+  }
+]

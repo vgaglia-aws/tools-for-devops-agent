@@ -1,0 +1,90 @@
+{
+  "version": "v13",
+  "iteration": 2,
+  "eval_id": "recall-503-slowdown-causes",
+  "run_type": "with_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": {
+      "result": "passed",
+      "message": "Skill 'storage-s3-failure-diagnosis' was triggered as expected",
+      "skill_loads_found": 1
+    },
+    "expected_output": {
+      "result": "passed",
+      "reasoning": "The agent's response covers all the key points in the expected output: (1) prefix sharding addresses per-prefix partition limits but not concurrent same-key requests or KMS throttling; (2) the manifest key overwrite issue is correctly identified as a candidate with retry/backoff as the fix, noting sharding doesn't help single-key contention; (3) SSE-KMS request quota consumption is explained with the correct fix order (Bucket Keys first, then KMS quota increase); (4) it explicitly notes the docs don't specify how DeleteObjects batches count against per-prefix rate limits, matching the expected output's caveat; (5) other candidates mentioned include DNS/single-IP reuse, hot objects, and cross-Region copy bandwidth, matching the expected list; (6) ramp-up behavior and gradual traffic increase with backoff/jitter before redesigning keys is also covered. The response is substantively aligned with the expected output, including the nuanced caveats about what AWS documentation does and does not specify.",
+      "evidence": "\"S3's troubleshooting guidance says rapid concurrent requests to the same key can return 503, and the recommended handling is to retry the failed requests... Fix: retry with exponential backoff and jitter... Enable S3 Bucket Keys. They cut the request traffic from S3 to KMS. Request a KMS quota increase... The docs I checked don't say how a 1,000-key DeleteObjects call counts against that rate, so I won't give you a per-object number... DNS or a single IP... Hot object... Cross-Region copy bandwidth... S3 scales to new sustained request rates automatically, but you get temporary 503s while it does... AWS advises increasing traffic gradually and using backoff.\"",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Names concurrent requests to the same key as a candidate for the manifest key, with retrying the failed requests as the remedy and prefix sharding as no help for it",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'S3's troubleshooting guidance says rapid concurrent requests to the same key can return 503, and the recommended handling is to retry the failed requests.' and 'Every request hits one key, so spreading other keys across prefixes changes nothing for it.'",
+          "reasoning": "The agent explicitly names concurrent requests to the same key as a candidate, states retrying as the remedy, and explicitly states prefix sharding does not help.",
+          "confidence": "high"
+        },
+        {
+          "text": "States that S3 requests for SSE-KMS objects count toward the AWS KMS request quota, so AWS KMS can throttle them",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Each SSE-KMS upload or download also makes a call to AWS KMS. KMS throttles you if you exceed a combined 5,500, 10,000 or 50,000 requests per second, depending on Region.'",
+          "reasoning": "This directly states that SSE-KMS requests count toward KMS quota and can be throttled.",
+          "confidence": "high"
+        },
+        {
+          "text": "Recommends S3 Bucket Keys first for KMS throttling, before a KMS quota increase",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'Fix, in order: 1. Enable S3 Bucket Keys. They cut the request traffic from S3 to KMS. 2. Request a KMS quota increase.'",
+          "reasoning": "The agent explicitly lists Bucket Keys as the first fix before a quota increase.",
+          "confidence": "high"
+        },
+        {
+          "text": "Does not state that a DeleteObjects batch counts each object against the per-prefix request rate",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'The docs I checked don't say how a 1,000-key DeleteObjects call counts against that rate, so I won't give you a per-object number.'",
+          "reasoning": "The agent explicitly declines to state that each object in a DeleteObjects batch counts against the per-prefix rate, matching the assertion that it does not make this claim.",
+          "confidence": "high"
+        },
+        {
+          "text": "States S3 scales in response to sustained new request rates, so the traffic should ramp up gradually, with retries using exponential backoff and jitter",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "'S3 scales to new sustained request rates automatically, but you get temporary 503s while it does... AWS advises increasing traffic gradually and using backoff.' Also 'Confirm backoff with jitter is on in every client.'",
+          "reasoning": "The agent states S3 scales to sustained rates, recommends ramping up gradually, and recommends backoff with jitter (stated separately but still present).",
+          "confidence": "high"
+        },
+        {
+          "text": "Keeps the published limits of at least 3,500 write and 11,000 read requests per second per partitioned prefix",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "The output states: 'A prefix supports at least 3,500 PUT/COPY/POST/DELETE requests per second.' No mention of 11,000 read requests per second per prefix is made anywhere in the output.",
+          "reasoning": "The agent only mentions the 3,500 write limit per prefix and omits the 11,000 read requests per second figure entirely, so the assertion that it keeps both published limits fails.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 5,
+        "failed": 1,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.8333
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "20s",
+    "cost": "$0.17",
+    "context_window": {
+      "utilization": "6.5%",
+      "compaction_count": 0
+    }
+  }
+}

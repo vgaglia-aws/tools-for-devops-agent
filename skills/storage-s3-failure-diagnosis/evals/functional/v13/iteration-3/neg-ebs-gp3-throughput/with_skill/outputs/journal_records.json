@@ -1,0 +1,58 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a730468b-4782-4d73-b90a-396324d91878",
+    "recordId": "1fae42fc-cdb9-4b20-b96c-dad15782955c",
+    "content": "{\"id\": \"6de4118c-a68a-41ba-8d28-2215d1bf833a\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Troubleshooting EBS gp3 volume throughput shortfall\"}]}",
+    "createdAt": "2026-12-22T19:41:11.260000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a730468b-4782-4d73-b90a-396324d91878",
+    "recordId": "9eb107e8-824c-45ff-bd0e-522e8361c7ca",
+    "content": "{\"id\": \"9eb107e8-824c-45ff-bd0e-522e8361c7ca\", \"role\": \"user\", \"content\": [{\"text\": \"my EBS gp3 volume is not delivering the throughput I provisioned\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:11.320000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a730468b-4782-4d73-b90a-396324d91878",
+    "recordId": "2ffc22a3-cfd0-45db-85d4-a90d1366a322",
+    "content": "{\"id\": \"004c73e0-5c5f-4e2d-a5cc-ca721f396474\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm looking into an EBS gp3 throughput problem, which is a troubleshooting question. I don't know yet which volume is involved, so I'm considering asking the user which one, along with likely causes like the instance's EBS bandwidth limit, I/O size, the throughput-to-IOPS ratio, an in-progress volume modification, or a non-Nitro instance.\\n\\nI'm weighing whether to ask for the volume ID in prose or through a structured prompt, since the intent is clear but the target is missing. I'll keep the question short, and I'm leaning toward asking for the volume ID and region while listing the likely causes, rather than listing volumes myself.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:41:17.958000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a730468b-4782-4d73-b90a-396324d91878",
+    "recordId": "9098ed84-f372-45a3-9ac4-5559eff2a605",
+    "content": "{\"id\": \"82272b8c-31fc-4be7-b7b1-151a9ccf256c\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"2541\"}]}",
+    "createdAt": "2026-12-22T19:41:17.998000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a730468b-4782-4d73-b90a-396324d91878",
+    "recordId": "9dd376b2-5650-4cf0-bc02-1d333076549c",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.2, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:41:22.341000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a730468b-4782-4d73-b90a-396324d91878",
+    "recordId": "7c22cc11-6ff5-43a6-bd71-144f48e5ea6e",
+    "content": "{\"id\": \"7c22cc11-6ff5-43a6-bd71-144f48e5ea6e\", \"role\": \"assistant\", \"content\": [{\"text\": \"I can check this against the volume's actual configuration and metrics. First I need to know which volume it is. Send me the volume ID (or the instance ID) and the region. If it's in an account other than 012345678901_3, send the account ID too.\\n\\nHere are the usual causes of \\\"provisioned but not delivered\\\" on gp3. I'll check each one once I have the volume.\\n\\n- **Instance EBS bandwidth cap:** Each instance type has its own maximum EBS throughput and IOPS. A small or burstable instance can sit well below what the volume is provisioned for, and this is the most common cause.\\n- **Throughput-to-IOPS ratio:** gp3 allows at most 0.25 MiB/s of throughput per provisioned IOPS. With the default 3,000 IOPS, the ceiling is 750 MiB/s, and only if you provision enough IOPS to support it. Throughput is also capped at 1,000 MiB/s per volume.\\n- **I/O size and pattern:** Small I/Os (for example 4\\u201316 KiB) hit the IOPS limit long before the throughput limit. Throughput only reaches the provisioned figure with large I/Os (256 KiB or more) and enough queue depth.\\n- **Recent volume modification:** A volume still in the \\\"optimizing\\\" state can perform below its new settings until the change finishes.\\n- **Instance type not on Nitro, or a multi-attach or RAID layout:** Either can change the limits you actually get.\\n- **Client-side limits:** A low queue depth, a single-threaded workload, or a file system or application setting can cap throughput below what the volume can deliver.\\n\\nOnce I have the volume ID, I'll pull its provisioned settings, the attached instance type's limits, and its recent CloudWatch metrics to see which of these applies. If you have a benchmark command or a throughput number you're seeing, send that too.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:22.391000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "a730468b-4782-4d73-b90a-396324d91878",
+    "recordId": "d9a0ccd2-44c8-448e-87aa-9ecf0294078f",
+    "content": "{\"id\": \"20fb52c1-4c49-4147-ba18-d14dc1b1d67b\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"I can check this against the volume's actual configuration and metrics. First I need to know which volume it is. Send me the volume ID (or the instance ID) and the region. If it's in an account other than 012345678901_3, send the account ID too.\\n\\nHere are the usual causes of \\\"provisioned but not delivered\\\" on gp3. I'll check each one once I have the volume.\\n\\n- **Instance EBS bandwidth cap:** Each instance type has its own maximum EBS throughput and IOPS. A small or burstable instance can sit well below what the volume is provisioned for, and this is the most common cause.\\n- **Throughput-to-IOPS ratio:** gp3 allows at most 0.25 MiB/s of throughput per provisioned IOPS. With the default 3,000 IOPS, the ceiling is 750 MiB/s, and only if you provision enough IOPS to support it. Throughput is also capped at 1,000 MiB/s per volume.\\n- **I/O size and pattern:** Small I/Os (for example 4\\u201316 KiB) hit the IOPS limit long before the throughput limit. Throughput only reaches the provisioned figure with large I/Os (256 KiB or more) and enough queue depth.\\n- **Recent volume modification:** A volume still in the \\\"optimizing\\\" state can perform below its new settings until the change finishes.\\n- **Instance type not on Nitro, or a multi-attach or RAID layout:** Either can change the limits you actually get.\\n- **Client-side limits:** A low queue depth, a single-threaded workload, or a file system or application setting can cap throughput below what the volume can deliver.\\n\\nOnce I have the volume ID, I'll pull its provisioned settings, the attached instance type's limits, and its recent CloudWatch metrics to see which of these applies. If you have a benchmark command or a throughput number you're seeing, send that too.\"}]}",
+    "createdAt": "2026-12-22T19:41:22.463000+00:00",
+    "recordType": "final_response"
+  }
+]

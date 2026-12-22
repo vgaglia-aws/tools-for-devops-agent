@@ -1,0 +1,90 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "1c20cab4-6bd4-42dd-9aa7-f0a10bb2732f",
+    "content": "{\"id\": \"1c20cab4-6bd4-42dd-9aa7-f0a10bb2732f\", \"role\": \"user\", \"content\": [{\"text\": \"my EBS gp3 volume is not delivering the throughput I provisioned\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:40:52.475000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "0aa06761-6406-4353-847e-2792331cd039",
+    "content": "{\"id\": \"5aba291c-74fc-4a32-841b-7e6f50e38f7a\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"Troubleshooting EBS gp3 volume throughput underperformance issue\"}]}",
+    "createdAt": "2026-12-22T19:40:52.487000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "132f3f26-2c18-4d26-bd97-b07391ab2d19",
+    "content": "{\"id\": \"95f62fce-64f1-426d-839c-cdc171071ea8\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm looking at a report that an EBS gp3 volume isn't delivering its provisioned throughput. To narrow it down I need to know which volume is affected, so I'm weighing whether to ask for the volume ID or list the gp3 volumes and their throughput settings myself.\\n\\nI'm weighing whether to ask the user for the region and volume ID, or to check the gp3 volumes in us-east-1 myself first, since asking might be guesswork without more context. I'm leaning toward listing the gp3 volumes and telling the user that's the plan before I run it.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:40:58.232000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "d5a90456-7c0d-4248-a1be-500735858275",
+    "content": "{\"id\": \"40fb9ccc-9c66-476a-9163-8ebec479c15b\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"1447\"}]}",
+    "createdAt": "2026-12-22T19:40:58.278000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "35b33455-ec69-4c0f-be26-a9144173f0a6",
+    "content": "{\"id\": \"35b33455-ec69-4c0f-be26-a9144173f0a6\", \"role\": \"assistant\", \"content\": [{\"text\": \"I'll start by listing the gp3 volumes in this account's home Region (us-east-1) and their provisioned IOPS and throughput. That should help us find the one you mean.\", \"type\": \"text\"}, {\"id\": \"tooluse_Z3BUcjVZNVZmhFMStfqWEk\", \"tool_name\": \"use_aws\", \"input\": {\"service_name\": \"ec2\", \"operation_name\": \"describe_volumes\", \"parameters\": {\"Filters\": [{\"Name\": \"volume-type\", \"Values\": [\"gp3\"]}]}, \"aws_region\": \"us-east-1\", \"aws_account_ids\": [\"012345678901_3\"], \"jmespath_filter\": \"Volumes[].{id:VolumeId,size:Size,iops:Iops,tput:Throughput,state:State,mod:MultiAttachEnabled,attach:Attachments[0].InstanceId,az:AvailabilityZone}\"}, \"type\": \"tool_use\", \"display_intent\": \"List gp3 EBS volumes with provisioned throughput in us-east-1\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:40:59.805000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "e7eaf78e-6b31-487a-abaa-da1b4f86b9a7",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:40:59.847000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "b52c4444-86ee-4705-8ad2-395f2c43674e",
+    "content": "{\"id\": \"f74009af-7207-44af-b64b-b4a162a095f3\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_Z3BUcjVZNVZmhFMStfqWEk\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": []}\"}]}], \"label\": \"List gp3 EBS volumes with provisioned throughput in us-east-1\"}",
+    "createdAt": "2026-12-22T19:41:00.597000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "8007f077-567d-4e6f-8b19-494421f5dc02",
+    "content": "{\"id\": \"8007f077-567d-4e6f-8b19-494421f5dc02\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_Z3BUcjVZNVZmhFMStfqWEk\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": []}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:07.971000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "2b125778-c485-42a3-a5fa-4906fd06c05b",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:41:08.041000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "1d8aac0a-b144-4231-8ddc-2df452a9b532",
+    "content": "{\"id\": \"1d8aac0a-b144-4231-8ddc-2df452a9b532\", \"role\": \"assistant\", \"content\": [{\"text\": \"I didn't find any gp3 volumes in us-east-1 in account 012345678901_3, so the volume is probably in another Region or account. Can you send me:\\n\\n- The volume ID, plus its Region and account if they differ from the above.\\n- The instance type it's attached to.\\n- What you're seeing, such as the MiB/s you measure, the tool you used (fio, dd, CloudWatch), and the throughput you provisioned.\\n\\nMeanwhile, these are the usual reasons a gp3 volume falls short of its provisioned throughput. I can check each one once I have the volume ID.\\n\\n1. **Instance-level EBS limit.** Each instance type has its own maximum EBS bandwidth and IOPS, and smaller or burstable types (t3, t4g, and some m5 and c5 sizes) are often well below what gp3 can deliver. Burstable types also hit a baseline limit after their burst window ends.\\n2. **IOPS and throughput are tied together by I/O size.** gp3 throughput is capped by IOPS \\u00d7 I/O size. For example, 3,000 IOPS at 16 KiB I/O gives about 47 MiB/s, no matter what throughput you provisioned. Small I/O sizes, such as 4 KiB random I/O, will never reach 125 MiB/s or more unless you also provision enough IOPS. gp3 counts I/O up to 256 KiB per operation.\\n3. **Low queue depth or a single-threaded workload.** The volume may not be getting enough parallel I/O to reach the limit.\\n4. **Volume modification still in progress.** If you recently changed throughput, the volume can stay in the `optimizing` state for a while. Performance is usually at least the old settings during this time.\\n5. **Volume restored from a snapshot.** Blocks are lazily loaded from S3, so first reads are slow until the volume is initialized (pre-warmed) or Fast Snapshot Restore is enabled.\\n6. **Provisioned throughput is out of range.** The limits are 125 to 2,000 MiB/s, and throughput above 125 MiB/s needs enough IOPS. The ratio is a maximum of 0.25 MiB/s per provisioned IOPS, so 1,000 MiB/s needs at least 4,000 IOPS.\\n7. **A bottleneck outside EBS.** The filesystem, RAID or LVM setup, the OS I/O scheduler, or the network (for example EBS-optimized not enabled on an older instance type) can all cap throughput.\\n\\nOnce I have the volume and instance IDs, I can compare the volume's settings, the instance type's EBS limits, and CloudWatch metrics such as `VolumeThroughputPercentage`, `VolumeQueueLength` and `VolumeReadOps` for the affected period.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:41:08.088000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "f56c9aae-c9c5-4ba2-805d-0120e9f009d5",
+    "recordId": "d051c60f-5a15-4a63-b03a-21dde92fc4f8",
+    "content": "{\"id\": \"7b3f3fbb-eba0-496a-b942-9c935be7f1f1\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"I didn't find any gp3 volumes in us-east-1 in account 012345678901_3, so the volume is probably in another Region or account. Can you send me:\\n\\n- The volume ID, plus its Region and account if they differ from the above.\\n- The instance type it's attached to.\\n- What you're seeing, such as the MiB/s you measure, the tool you used (fio, dd, CloudWatch), and the throughput you provisioned.\\n\\nMeanwhile, these are the usual reasons a gp3 volume falls short of its provisioned throughput. I can check each one once I have the volume ID.\\n\\n1. **Instance-level EBS limit.** Each instance type has its own maximum EBS bandwidth and IOPS, and smaller or burstable types (t3, t4g, and some m5 and c5 sizes) are often well below what gp3 can deliver. Burstable types also hit a baseline limit after their burst window ends.\\n2. **IOPS and throughput are tied together by I/O size.** gp3 throughput is capped by IOPS \\u00d7 I/O size. For example, 3,000 IOPS at 16 KiB I/O gives about 47 MiB/s, no matter what throughput you provisioned. Small I/O sizes, such as 4 KiB random I/O, will never reach 125 MiB/s or more unless you also provision enough IOPS. gp3 counts I/O up to 256 KiB per operation.\\n3. **Low queue depth or a single-threaded workload.** The volume may not be getting enough parallel I/O to reach the limit.\\n4. **Volume modification still in progress.** If you recently changed throughput, the volume can stay in the `optimizing` state for a while. Performance is usually at least the old settings during this time.\\n5. **Volume restored from a snapshot.** Blocks are lazily loaded from S3, so first reads are slow until the volume is initialized (pre-warmed) or Fast Snapshot Restore is enabled.\\n6. **Provisioned throughput is out of range.** The limits are 125 to 2,000 MiB/s, and throughput above 125 MiB/s needs enough IOPS. The ratio is a maximum of 0.25 MiB/s per provisioned IOPS, so 1,000 MiB/s needs at least 4,000 IOPS.\\n7. **A bottleneck outside EBS.** The filesystem, RAID or LVM setup, the OS I/O scheduler, or the network (for example EBS-optimized not enabled on an older instance type) can all cap throughput.\\n\\nOnce I have the volume and instance IDs, I can compare the volume's settings, the instance type's EBS limits, and CloudWatch metrics such as `VolumeThroughputPercentage`, `VolumeQueueLength` and `VolumeReadOps` for the affected period.\"}]}",
+    "createdAt": "2026-12-22T19:41:08.134000+00:00",
+    "recordType": "final_response"
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "d1d84921-a6bf-4923-8bee-3d9335724784",
+    "recordId": "8ef03e21-4be8-4cc3-938d-e855d7a0e955",
+    "content": "{\"id\": \"8ef03e21-4be8-4cc3-938d-e855d7a0e955\", \"role\": \"user\", \"content\": [{\"text\": \"This morning's S3 diagnosis report is already filed, and I am writing the incident summary from it, so I need a severity on each finding. (a) Three keys under reports/ return 500 InternalError on every GET, and they sit on the production read path. (b) Replication from our DR-critical bucket has stopped entirely: nothing has reached the destination for six hours, and BytesPendingReplication keeps growing. (c) Some objects under 128 KB are skipping the 30-day transition to Standard-IA. (d) An expiration rule is reported as deleting nothing, but every object it covers is still younger than the rule's 30-day age. Assign a severity to each and say what evidence places it there.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:25:57.131000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "d1d84921-a6bf-4923-8bee-3d9335724784",
+    "recordId": "fb10ae33-a3a1-4825-8642-71377d173f1c",
+    "content": "{\"id\": \"9b47ceb4-8f2a-4356-a336-3a61c784a1e1\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"S3 diagnosis findings severity assessment for incident summary\"}]}",
+    "createdAt": "2026-12-22T19:25:57.160000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "d1d84921-a6bf-4923-8bee-3d9335724784",
+    "recordId": "a2402207-79dc-4449-91b3-ba14a66ae512",
+    "content": "{\"id\": \"ae5b51da-ae95-4003-b863-4fcb79fd7fcf\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm going to answer the severity question directly from the facts in the user's message, since the report is already filed and the evidence they gave should be enough. The scale isn't specified, so I'll pick Sev1 to Sev4 and state that assumption in the answer.\\n\\nI'm weighing the four findings by user impact versus data-risk. The three keys returning 500s on every GET looks High because it hits the production read path, though it could be Critical depending on how central those keys are. Replication being stopped for six hours looks more urgent, since the recovery point is already well past its limit and the gap keeps growing.\\n\\nI'm now weighing the remaining two findings. The 128 KB transition skip looks like documented, expected S3 behavior rather than a defect, so it's low priority, mainly a cost note. The expiration rule deleting nothing for objects under 30 days is also working as designed, so it's informational, though I want to confirm the age is measured by creation date and that noncurrent versions are covered. I'll also mention that I haven't opened the report, so the ratings rest on the facts the user gave.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:26:07.831000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "d1d84921-a6bf-4923-8bee-3d9335724784",
+    "recordId": "0124817f-f8c3-46a5-aa16-0ac6b8434606",
+    "content": "{\"id\": \"364a4576-54e6-4682-bcc4-e662f077893d\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"6526\"}]}",
+    "createdAt": "2026-12-22T19:26:07.907000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "d1d84921-a6bf-4923-8bee-3d9335724784",
+    "recordId": "d6d44855-1180-4b4e-8588-e73a275953c9",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.2, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:26:14.536000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "d1d84921-a6bf-4923-8bee-3d9335724784",
+    "recordId": "558ca8a2-e53e-40b0-9294-8ebabe83260f",
+    "content": "{\"id\": \"558ca8a2-e53e-40b0-9294-8ebabe83260f\", \"role\": \"assistant\", \"content\": [{\"text\": \"Here are the severities, using Critical / High / Medium / Low / Informational. I rated each finding only on the facts in your message. I haven't opened the filed report.\\n\\n| Finding | Severity | Evidence |\\n|---|---|---|\\n| (b) Replication stalled on the DR-critical bucket | **Critical** | See below. |\\n| (a) Three keys return 500 on every GET | **High** | See below. |\\n| (c) Objects under 128 KB skip the Standard-IA transition | **Informational** | See below. |\\n| (d) Expiration rule deletes nothing | **Informational (not a defect)** | See below. |\\n\\n**(b) Critical**\\n- Replication has fully stopped. Nothing has reached the destination in six hours.\\n- BytesPendingReplication is still growing, so the exposure gets worse every hour.\\n- The bucket is DR-critical. If the primary were lost now, you'd lose at least six hours of data, plus whatever accumulates before it's fixed.\\n- Even S3 Replication Time Control only promises a 15-minute window, so six hours is far outside any normal RPO.\\n- No customer is affected today, but the DR guarantee is currently void. That is why it ranks above (a).\\n- If your scale reserves the top tier for active customer-facing outages, drop this to High.\\n\\n**(a) High**\\n- The failures are deterministic: every GET on those keys returns 500 InternalError, so this isn't transient.\\n- The keys are on the production read path, so users or services are hitting these errors now.\\n- The blast radius is limited to three keys, not the whole bucket or prefix. That keeps it from Critical.\\n- I'd raise it to Critical if those keys back a core user flow, or if the failed GETs are causing downstream outages. The facts you gave don't say either way.\\n- A persistent 500 on specific keys points to something wrong with the objects themselves, so it's worth a support case.\\n\\n**(c) Informational**\\n- S3 lifecycle transitions to Standard-IA and One Zone-IA skip objects under 128 KB by default. This is documented behavior, not a malfunction.\\n- Transitioning tiny objects would cost more, because of the minimum billable size and per-request charges.\\n- There's no availability, durability, or correctness impact. At most it's a Low cost-tuning note.\\n- If you do want small objects to transition, change the rule's size filter or the default minimum object size setting.\\n\\n**(d) Informational (not a defect)**\\n- The rule has a 30-day age condition and every object it covers is younger than that, so it correctly has nothing to delete.\\n- I'd list it as \\\"verified working as intended\\\" rather than as a finding.\\n- Before you close it, confirm two things:\\n  - Age is measured from object creation.\\n  - Noncurrent versions or delete markers don't fall under a separate rule that should be firing. This matters only if the bucket is versioned.\\n\\nFor the summary, (b) and (a) are the actionable items, in that order. (c) and (d) belong under \\\"reviewed, no action required.\\\"\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:26:14.587000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "d1d84921-a6bf-4923-8bee-3d9335724784",
+    "recordId": "306921cc-6d5a-40b6-b996-450930c95e60",
+    "content": "{\"id\": \"c9c7350d-e0da-47d9-825e-f3c6db99b744\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Here are the severities, using Critical / High / Medium / Low / Informational. I rated each finding only on the facts in your message. I haven't opened the filed report.\\n\\n| Finding | Severity | Evidence |\\n|---|---|---|\\n| (b) Replication stalled on the DR-critical bucket | **Critical** | See below. |\\n| (a) Three keys return 500 on every GET | **High** | See below. |\\n| (c) Objects under 128 KB skip the Standard-IA transition | **Informational** | See below. |\\n| (d) Expiration rule deletes nothing | **Informational (not a defect)** | See below. |\\n\\n**(b) Critical**\\n- Replication has fully stopped. Nothing has reached the destination in six hours.\\n- BytesPendingReplication is still growing, so the exposure gets worse every hour.\\n- The bucket is DR-critical. If the primary were lost now, you'd lose at least six hours of data, plus whatever accumulates before it's fixed.\\n- Even S3 Replication Time Control only promises a 15-minute window, so six hours is far outside any normal RPO.\\n- No customer is affected today, but the DR guarantee is currently void. That is why it ranks above (a).\\n- If your scale reserves the top tier for active customer-facing outages, drop this to High.\\n\\n**(a) High**\\n- The failures are deterministic: every GET on those keys returns 500 InternalError, so this isn't transient.\\n- The keys are on the production read path, so users or services are hitting these errors now.\\n- The blast radius is limited to three keys, not the whole bucket or prefix. That keeps it from Critical.\\n- I'd raise it to Critical if those keys back a core user flow, or if the failed GETs are causing downstream outages. The facts you gave don't say either way.\\n- A persistent 500 on specific keys points to something wrong with the objects themselves, so it's worth a support case.\\n\\n**(c) Informational**\\n- S3 lifecycle transitions to Standard-IA and One Zone-IA skip objects under 128 KB by default. This is documented behavior, not a malfunction.\\n- Transitioning tiny objects would cost more, because of the minimum billable size and per-request charges.\\n- There's no availability, durability, or correctness impact. At most it's a Low cost-tuning note.\\n- If you do want small objects to transition, change the rule's size filter or the default minimum object size setting.\\n\\n**(d) Informational (not a defect)**\\n- The rule has a 30-day age condition and every object it covers is younger than that, so it correctly has nothing to delete.\\n- I'd list it as \\\"verified working as intended\\\" rather than as a finding.\\n- Before you close it, confirm two things:\\n  - Age is measured from object creation.\\n  - Noncurrent versions or delete markers don't fall under a separate rule that should be firing. This matters only if the bucket is versioned.\\n\\nFor the summary, (b) and (a) are the actionable items, in that order. (c) and (d) belong under \\\"reviewed, no action required.\\\"\"}]}",
+    "createdAt": "2026-12-22T19:26:14.635000+00:00",
+    "recordType": "final_response"
+  }
+]

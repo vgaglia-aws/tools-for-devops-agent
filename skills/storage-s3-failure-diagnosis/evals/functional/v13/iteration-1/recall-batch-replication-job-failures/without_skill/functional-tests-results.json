@@ -1,0 +1,86 @@
+{
+  "version": "v13",
+  "iteration": 1,
+  "eval_id": "recall-batch-replication-job-failures",
+  "run_type": "without_skill",
+  "success": true,
+  "error": null,
+  "understanding_agent_space_skill": null,
+  "tests": {
+    "trigger": null,
+    "expected_output": {
+      "result": "failed",
+      "reasoning": "The expected output requires several specific, distinguishing pieces of knowledge that the agent's response largely omits or gets wrong:\n\n1. Two distinct IAM roles: the Batch Operations role AND the separate replication role (with source-read, destination-write, KMS permissions matching live replication config). The agent only discusses a single \"job role\" and conflates both roles' permissions together, never distinguishing that there are two separate roles that can independently cause failures.\n\n2. Archived/Glacier objects and Intelligent-Tiering Archive tiers as a key cause of \"no keys matching the filter\" - this is a critical, specific, and non-obvious root cause explicitly called out in the expected answer. The agent's response never mentions Glacier, Glacier Deep Archive, or Intelligent-Tiering archive access tiers as reasons objects are excluded from the manifest.\n\n2b. Rule filter (prefix/tag) causing exclusion - the agent does mention rule prefix/tag filter, which partially aligns.\n\n3. Detailed explanation of each ObjectReplicationStatuses filter value and its purpose (NONE for pre-rule backfill, FAILED to retry, COMPLETED for backfill to new destination, REPLICA to push onward) and the default behavior without a filter - the agent gives a much shallower treatment, just mentioning COMPLETED needs to be added to re-replicate, without explaining the default behavior precisely or the full semantics of each status.\n\n4. Keeping manifest in same region as source bucket (agent does mention region briefly) and pausing lifecycle during the job to avoid delete markers causing divergence - this is entirely missing from the agent's response.\n\n5. Per-object failure codes in the completion report and referencing the replication failure-reason reference - this is missing entirely.\n\nThe agent's response covers general plausible troubleshooting steps (permissions, filters, KMS, bucket policy) but misses several specific, important details that the expected answer calls out explicitly: the Glacier/Intelligent-Tiering archival exclusion, the two-role structure, the detailed semantics of replication status filters, lifecycle pause guidance, and failure-code reference. Given how specific and technical the expected output is, and that multiple core expected elements are absent, this response does not meet the bar.",
+      "evidence": "The agent's response says: \"The job role needs s3:PutObject on the report bucket... It also needs the manifest and replication permissions: s3:InitiateReplication... s3:GetReplicationConfiguration... s3:PutObject for the generated manifest location.\" This treats it as one role with combined permissions, not two separate roles (Batch Operations role vs. replication role) as described in the expected output. Additionally, the response never mentions Glacier, Glacier Deep Archive, Intelligent-Tiering Archive/Deep Archive Access tiers, lifecycle pausing, or per-object failure-reason codes.",
+      "confidence": "high"
+    },
+    "assertions": {
+      "assertion_results": [
+        {
+          "text": "Distinguishes the Batch Operations role from the replication role and names s3:InitiateReplication",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"Job role permissions. The role needs s3:PutObject on the report bucket and prefix. It also needs the manifest and replication permissions: s3:InitiateReplication on the source objects...\" - only one role is discussed, not distinguished from a separate replication role.",
+          "reasoning": "The agent lists s3:InitiateReplication as a permission the role needs but never distinguishes a separate Batch Operations role from a replication role. It treats 'job role' as the single role needing all permissions including InitiateReplication, GetReplicationConfiguration, and PutObject for manifest/report. There's no explicit discussion of two distinct roles (Batch Operations service role vs. IAM replication role used in the bucket's replication configuration).",
+          "confidence": "medium"
+        },
+        {
+          "text": "Attributes the report-write failure to s3:PutObject missing on the report bucket",
+          "evaluator": "llm",
+          "passed": true,
+          "evidence": "\"Job role permissions. The role needs s3:PutObject on the report bucket and prefix.\"",
+          "reasoning": "The agent explicitly attributes report-write failure to missing s3:PutObject on the report bucket.",
+          "confidence": "high"
+        },
+        {
+          "text": "For the empty manifest, names the rule filter (the generated manifest leaves out objects the replication rules exclude) or archived objects as candidates: Batch Replication does not support Glacier Flexible Retrieval or Glacier Deep Archive objects, and Intelligent-Tiering archive-tier objects need a restore first",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of 'Glacier', 'Deep Archive', 'archive-tier', or 'Intelligent-Tiering' anywhere in the output. The closest is 'any storage-class filter' under Job filters, which is not the same as naming archived-object exclusion as a root cause.",
+          "reasoning": "The agent discusses replication status filters, job filters (date range, storage class), and replication rule prefix/tag filters, but does not mention archived objects (Glacier Flexible Retrieval, Glacier Deep Archive, Intelligent-Tiering archive tier) as a cause for empty manifests, nor does it explicitly state that the manifest excludes objects the replication rules exclude as a named candidate in that specific framing.",
+          "confidence": "high"
+        },
+        {
+          "text": "Explains the ObjectReplicationStatuses filter values including NONE for backfill and FAILED for retry",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"By default, Batch Replication picks up objects that were never replicated or that failed. If you only filtered on NONE or FAILED, objects with status COMPLETED or REPLICA are skipped.\" - mentions NONE and FAILED but not explicitly labeled as backfill/retry use cases.",
+          "reasoning": "The agent mentions replication-status filter values COMPLETED and FAILED/NONE briefly but does not explain NONE specifically as meaning 'for backfill' or FAILED specifically as 'for retry' in that explicit framing. It says 'By default, Batch Replication picks up objects that were never replicated or that failed. If you only filtered on NONE or FAILED, objects with status COMPLETED or REPLICA are skipped.' This touches on NONE and FAILED but doesn't explicitly tie NONE to 'backfill' terminology or FAILED to 'retry' terminology.",
+          "confidence": "medium"
+        },
+        {
+          "text": "States the manifest must be in the same region as the source bucket",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "\"Check that... the job runs in the source bucket's region.\" This refers to the job, not explicitly the manifest file location being in the same region as the source bucket.",
+          "reasoning": "The agent does not state that the manifest must be in the same region as the source bucket. It mentions the job runs in the source bucket's region, but not specifically about manifest location/region requirement.",
+          "confidence": "medium"
+        },
+        {
+          "text": "Recommends pausing lifecycle during the job to avoid divergence",
+          "evaluator": "llm",
+          "passed": false,
+          "evidence": "No mention of 'lifecycle' anywhere in the output.",
+          "reasoning": "The agent does not mention pausing lifecycle policies during the job as a recommendation anywhere in the output.",
+          "confidence": "high"
+        }
+      ],
+      "summary": {
+        "passed": 1,
+        "failed": 5,
+        "errored": 0,
+        "low_confidence": 0,
+        "total": 6,
+        "pass_rate": 0.1667
+      }
+    }
+  },
+  "metrics": {
+    "runtime": "0s",
+    "cost": "$0.00",
+    "context_window": {
+      "utilization": "4.2%",
+      "compaction_count": 0
+    }
+  }
+}

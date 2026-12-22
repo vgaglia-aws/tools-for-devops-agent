@@ -1,0 +1,322 @@
+[
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "037d389f-83e8-4682-9dcf-7faca0865ebd",
+    "content": "{\"id\": \"0343f56e-007c-48f0-aceb-93faec5c8be8\", \"role\": \"assistant\", \"content\": [{\"type\": \"chat_title\", \"title\": \"S3 replication not copying orders/ prefix objects\"}]}",
+    "createdAt": "2026-12-22T19:36:07.431000+00:00",
+    "recordType": "chat_title"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "e219deff-6365-42de-ba77-e69f9158d1a0",
+    "content": "{\"id\": \"e219deff-6365-42de-ba77-e69f9158d1a0\", \"role\": \"user\", \"content\": [{\"text\": \"New files under orders/ in our s3diag-eval-repl-fail-src bucket do not show up in our s3diag-eval-repl-dst bucket (both names have a suffix after the prefix). The uploads succeed; the latest one we checked is orders/order-0104.json, uploaded on 2026-12-22 around 16:45 UTC. Both buckets are in this account. Why is replication not working?\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:07.675000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "c34f6d6a-4db2-4df7-8a71-48a7a9b08006",
+    "content": "{\"id\": \"019a55d6-4674-4a4c-a091-0d735a43d036\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"I'm weighing whether this S3 replication problem is an open-ended investigation or a bounded diagnosis. It looks bounded: I'd check the replication config, the object replication status, bucket versioning, and the IAM role, which is a handful of calls rather than a broad hunt.\\n\\nI'll handle this directly rather than offering an investigation, since S3 replication troubleshooting is a config check, not a multi-signal hunt. First I need to locate the buckets, which have a suffix on their names, and then I'll lay out the plan for the user.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:36:12.366000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "6a9e8c91-c727-4bd8-b5bb-a769c10a6783",
+    "content": "{\"id\": \"10a1fa9d-4f28-4c99-a66e-de7c7bd5a740\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"919\"}]}",
+    "createdAt": "2026-12-22T19:36:12.437000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "a8daec25-47f3-43c6-8aab-bda1288a6fac",
+    "content": "{\"id\": \"a8daec25-47f3-43c6-8aab-bda1288a6fac\", \"role\": \"assistant\", \"content\": [{\"text\": \"I'll find the two buckets, since their names have suffixes. Then I'll check the replication configuration and the replication status of the latest object.\", \"type\": \"text\"}, {\"id\": \"tooluse_9Ik13dz8l2rbu3IxsTpR2K\", \"tool_name\": \"use_aws\", \"input\": {\"service_name\": \"s3\", \"operation_name\": \"list_buckets\", \"parameters\": {\"Prefix\": \"s3diag-eval-repl\"}, \"aws_region\": \"us-east-1\", \"aws_account_ids\": [\"012345678901_3\"]}, \"type\": \"tool_use\", \"display_intent\": \"List S3 buckets with the s3diag-eval-repl prefix\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:13.040000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "a85ed886-5450-46cb-ac6b-0d1d803c3bea",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.6, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:36:13.114000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "851e5d76-4c18-4193-95bf-6a41c5bf2676",
+    "content": "{\"id\": \"33b4718e-da01-422d-bdb7-0cc77215543f\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_9Ik13dz8l2rbu3IxsTpR2K\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"Buckets\\\": [{\\\"Name\\\": \\\"s3diag-eval-repl-dst-<suffix>\\\", \\\"CreationDate\\\": \\\"2026-12-22 16:09:12+0000\\\", \\\"BucketRegion\\\": \\\"us-east-1\\\", \\\"BucketArn\\\": \\\"[redacted ARN]\\\"}, {\\\"Name\\\": \\\"s3diag-eval-repl-fail-src-<suffix>\\\", \\\"CreationDate\\\": \\\"2026-12-22 16:09:32+0000\\\", \\\"BucketRegion\\\": \\\"us-east-1\\\", \\\"BucketArn\\\": \\\"[redacted ARN]\\\"}, {\\\"Name\\\": \\\"s3diag-eval-repl-ok-src-<suffix>\\\", \\\"CreationDate\\\": \\\"2026-12-22 16:09:32+0000\\\", \\\"BucketRegion\\\": \\\"us-east-1\\\", \\\"BucketArn\\\": \\\"[redacted ARN]\\\"}], \\\"Owner\\\": {\\\"ID\\\": \\\"[redacted canonical ID]\\\"}, \\\"Prefix\\\": \\\"s3diag-eval-repl\\\"}}\"}]}], \"label\": \"List S3 buckets with the s3diag-eval-repl prefix\"}",
+    "createdAt": "2026-12-22T19:36:13.789000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "6f9e4584-e5a8-4bb5-93a7-1cc36d2cf44f",
+    "content": "{\"id\": \"6f9e4584-e5a8-4bb5-93a7-1cc36d2cf44f\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_9Ik13dz8l2rbu3IxsTpR2K\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"Buckets\\\": [{\\\"Name\\\": \\\"s3diag-eval-repl-dst-<suffix>\\\", \\\"CreationDate\\\": \\\"2026-12-22 16:09:12+0000\\\", \\\"BucketRegion\\\": \\\"us-east-1\\\", \\\"BucketArn\\\": \\\"[redacted ARN]\\\"}, {\\\"Name\\\": \\\"s3diag-eval-repl-fail-src-<suffix>\\\", \\\"CreationDate\\\": \\\"2026-12-22 16:09:32+0000\\\", \\\"BucketRegion\\\": \\\"us-east-1\\\", \\\"BucketArn\\\": \\\"[redacted ARN]\\\"}, {\\\"Name\\\": \\\"s3diag-eval-repl-ok-src-<suffix>\\\", \\\"CreationDate\\\": \\\"2026-12-22 16:09:32+0000\\\", \\\"BucketRegion\\\": \\\"us-east-1\\\", \\\"BucketArn\\\": \\\"[redacted ARN]\\\"}], \\\"Owner\\\": {\\\"ID\\\": \\\"[redacted canonical ID]\\\"}, \\\"Prefix\\\": \\\"s3diag-eval-repl\\\"}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:18.126000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "ca0c5f1b-039e-48e2-8f47-6f56a54081ca",
+    "content": "{\"id\": \"ca0c5f1b-039e-48e2-8f47-6f56a54081ca\", \"role\": \"assistant\", \"content\": [{\"id\": \"tooluse_hW0wgqhdqMYdbbs9NvZN83\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"get_bucket_replication\", \"parameters\": {\"Bucket\": \"s3diag-eval-repl-fail-src-<suffix>\"}, \"service_name\": \"s3\"}, \"type\": \"tool_use\", \"display_intent\": \"Get replication configuration of source bucket\"}, {\"id\": \"tooluse_4hTYVsQiZIQahcKYrHVp0C\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"get_bucket_versioning\", \"parameters\": {\"Bucket\": \"s3diag-eval-repl-fail-src-<suffix>\"}, \"service_name\": \"s3\"}, \"type\": \"tool_use\", \"display_intent\": \"Check versioning on source bucket\"}, {\"id\": \"tooluse_T5aaSW7jrjPs1r1lAFCiVA\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"get_bucket_versioning\", \"parameters\": {\"Bucket\": \"s3diag-eval-repl-dst-<suffix>\"}, \"service_name\": \"s3\"}, \"type\": \"tool_use\", \"display_intent\": \"Check versioning on destination bucket\"}, {\"id\": \"tooluse_PICA12VLIU4FeXpv8Lcgzr\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"head_object\", \"parameters\": {\"Bucket\": \"s3diag-eval-repl-fail-src-<suffix>\", \"Key\": \"orders/order-0104.json\"}, \"service_name\": \"s3\"}, \"type\": \"tool_use\", \"display_intent\": \"Inspect latest object replication status\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:18.171000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "21c63a98-c543-46bc-b5d0-619f2efc82b2",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.7, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:36:18.216000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "1a1ef868-347e-4602-a9dc-469efc4d86e0",
+    "content": "{\"id\": \"f9f91e03-8b81-4742-8e8e-fd09519fd777\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_hW0wgqhdqMYdbbs9NvZN83\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"ReplicationConfiguration\\\": {\\\"Role\\\": \\\"[redacted ARN]\\\", \\\"Rules\\\": [{\\\"ID\\\": \\\"replicate-orders-to-dst\\\", \\\"Priority\\\": 1, \\\"Filter\\\": {\\\"Prefix\\\": \\\"orders/\\\"}, \\\"Status\\\": \\\"Enabled\\\", \\\"Destination\\\": {\\\"Bucket\\\": \\\"[redacted ARN]\\\", \\\"Metrics\\\": {\\\"Status\\\": \\\"Enabled\\\"}}, \\\"DeleteMarkerReplication\\\": {\\\"Status\\\": \\\"Disabled\\\"}}]}}}\"}]}], \"label\": \"Get replication configuration of source bucket\"}",
+    "createdAt": "2026-12-22T19:36:18.797000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "e13c7de8-a6a7-4a01-aedb-f853d5696195",
+    "content": "{\"id\": \"7a656918-b09a-4f31-a91b-8e337c8fcc23\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_4hTYVsQiZIQahcKYrHVp0C\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"Status\\\": \\\"Enabled\\\"}}\"}]}], \"label\": \"Check versioning on source bucket\"}",
+    "createdAt": "2026-12-22T19:36:18.845000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "d719c62f-649c-4dbf-9c6d-060f2f7a8f26",
+    "content": "{\"id\": \"a8e1ef68-da6f-427e-adf4-e8499066e473\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_T5aaSW7jrjPs1r1lAFCiVA\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"Status\\\": \\\"Enabled\\\"}}\"}]}], \"label\": \"Check versioning on destination bucket\"}",
+    "createdAt": "2026-12-22T19:36:18.887000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "987088fc-135d-4474-bf15-03387e8dc794",
+    "content": "{\"id\": \"f85ebac8-ca7a-42aa-86e6-2254389b78aa\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_PICA12VLIU4FeXpv8Lcgzr\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": \\\"AWS API error (s3.head_object, account 012345678901_3): 403 \\\\u2014 Forbidden\\\"}\"}]}], \"label\": \"Inspect latest object replication status\"}",
+    "createdAt": "2026-12-22T19:36:18.930000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "c1eb2a51-0321-47ef-ba5e-e72e964e94f5",
+    "content": "{\"id\": \"142e830b-8187-44ca-8be1-4fb139c1fc2e\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"The config looks fine, so I'll turn to the role's trust policy and permissions. The 403 on the head-object call suggests the agent may lack access, so I'll pull the role with IAM get_role and check its attached policies, and maybe list the object versions too.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:36:20.711000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "f30d6460-66b2-4c4a-b291-9e4a13f1d03f",
+    "content": "{\"id\": \"06f8e014-edc7-4bf8-b0f3-7b01acf10bc9\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"6\"}]}",
+    "createdAt": "2026-12-22T19:36:20.775000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "28f068a9-8526-4f19-806d-6da2df96d08e",
+    "content": "{\"id\": \"28f068a9-8526-4f19-806d-6da2df96d08e\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_hW0wgqhdqMYdbbs9NvZN83\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"ReplicationConfiguration\\\": {\\\"Role\\\": \\\"[redacted ARN]\\\", \\\"Rules\\\": [{\\\"ID\\\": \\\"replicate-orders-to-dst\\\", \\\"Priority\\\": 1, \\\"Filter\\\": {\\\"Prefix\\\": \\\"orders/\\\"}, \\\"Status\\\": \\\"Enabled\\\", \\\"Destination\\\": {\\\"Bucket\\\": \\\"[redacted ARN]\\\", \\\"Metrics\\\": {\\\"Status\\\": \\\"Enabled\\\"}}, \\\"DeleteMarkerReplication\\\": {\\\"Status\\\": \\\"Disabled\\\"}}]}}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_4hTYVsQiZIQahcKYrHVp0C\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"Status\\\": \\\"Enabled\\\"}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_T5aaSW7jrjPs1r1lAFCiVA\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"Status\\\": \\\"Enabled\\\"}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_PICA12VLIU4FeXpv8Lcgzr\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": \\\"AWS API error (s3.head_object, account 012345678901_3): 403 \\\\\\\\u2014 Forbidden\\\"}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:23.032000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "807e9e5b-34cd-4b29-820b-e8a8ef49711f",
+    "content": "{\"id\": \"807e9e5b-34cd-4b29-820b-e8a8ef49711f\", \"role\": \"assistant\", \"content\": [{\"text\": \"The configuration looks right so far. The rule is enabled, the prefix matches, and versioning is on for both buckets. Next I'll check the replication role.\", \"type\": \"text\"}, {\"id\": \"tooluse_E2dg4nnkEDcNcP7JNNebA0\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"get_role\", \"parameters\": {\"RoleName\": \"s3diag-eval-orders-sync\"}, \"service_name\": \"iam\"}, \"type\": \"tool_use\", \"display_intent\": \"Get replication IAM role trust policy\"}, {\"id\": \"tooluse_Ooqxks1g6YVJn6T2FshIvs\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"list_role_policies\", \"parameters\": {\"RoleName\": \"s3diag-eval-orders-sync\"}, \"service_name\": \"iam\"}, \"type\": \"tool_use\", \"display_intent\": \"List inline policies of replication role\"}, {\"id\": \"tooluse_wXNzpji2Y2VPwwtDUrHEg0\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"list_attached_role_policies\", \"parameters\": {\"RoleName\": \"s3diag-eval-orders-sync\"}, \"service_name\": \"iam\"}, \"type\": \"tool_use\", \"display_intent\": \"List attached policies of replication role\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:23.079000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "7ad66066-12b3-4dbb-8e8d-66810b1f977b",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.8, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:36:23.126000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "73ca197d-b583-44e1-9453-0969847eb64a",
+    "content": "{\"id\": \"400ae018-2dcd-4dfc-8bbc-f8c2addb7155\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_E2dg4nnkEDcNcP7JNNebA0\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"Role\\\": {\\\"Path\\\": \\\"/\\\", \\\"RoleName\\\": \\\"s3diag-eval-orders-sync\\\", \\\"RoleId\\\": \\\"AROAEXAMPLEROLEID0004\\\", \\\"Arn\\\": \\\"[redacted ARN]\\\", \\\"CreateDate\\\": \\\"2026-12-22 16:38:13+0000\\\", \\\"AssumeRolePolicyDocument\\\": {\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"Service\\\": \\\"s3.amazonaws.com\\\"}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"012345678901_3\\\"}, \\\"ArnLike\\\": {\\\"aws:SourceArn\\\": \\\"[redacted ARN]\\\"}}}]}, \\\"Description\\\": \\\"s3diag-eval orders replication\\\", \\\"MaxSessionDuration\\\": 3600, \\\"Tags\\\": [{\\\"Key\\\": \\\"Project\\\", \\\"Value\\\": \\\"s3diag-eval\\\"}], \\\"RoleLastUsed\\\": {\\\"LastUsedDate\\\": \\\"2026-12-22 16:45:15+0000\\\", \\\"Region\\\": \\\"us-east-1\\\"}}}}\"}]}], \"label\": \"Get replication IAM role trust policy\"}",
+    "createdAt": "2026-12-22T19:36:23.723000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "aaa6a4df-5310-4a69-8f6d-7f7b1c0193ab",
+    "content": "{\"id\": \"47ba9871-a47c-4214-bb0e-8d5160175f82\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_Ooqxks1g6YVJn6T2FshIvs\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"PolicyNames\\\": [\\\"s3diag-eval-orders-sync\\\"], \\\"IsTruncated\\\": false}}\"}]}], \"label\": \"List inline policies of replication role\"}",
+    "createdAt": "2026-12-22T19:36:23.769000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "6281a703-8b38-4ab5-ac16-c17268c877ba",
+    "content": "{\"id\": \"1d182dfa-dc71-4d31-a6f1-71e0342320c6\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_wXNzpji2Y2VPwwtDUrHEg0\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"AttachedPolicies\\\": [], \\\"IsTruncated\\\": false}}\"}]}], \"label\": \"List attached policies of replication role\"}",
+    "createdAt": "2026-12-22T19:36:23.819000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "6667243f-8ec4-47d0-8dd6-6894379268ab",
+    "content": "{\"id\": \"6667243f-8ec4-47d0-8dd6-6894379268ab\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_E2dg4nnkEDcNcP7JNNebA0\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"Role\\\": {\\\"Path\\\": \\\"/\\\", \\\"RoleName\\\": \\\"s3diag-eval-orders-sync\\\", \\\"RoleId\\\": \\\"AROAEXAMPLEROLEID0004\\\", \\\"Arn\\\": \\\"[redacted ARN]\\\", \\\"CreateDate\\\": \\\"2026-12-22 16:38:13+0000\\\", \\\"AssumeRolePolicyDocument\\\": {\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"Service\\\": \\\"s3.amazonaws.com\\\"}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"012345678901_3\\\"}, \\\"ArnLike\\\": {\\\"aws:SourceArn\\\": \\\"[redacted ARN]\\\"}}}]}, \\\"Description\\\": \\\"s3diag-eval orders replication\\\", \\\"MaxSessionDuration\\\": 3600, \\\"Tags\\\": [{\\\"Key\\\": \\\"Project\\\", \\\"Value\\\": \\\"s3diag-eval\\\"}], \\\"RoleLastUsed\\\": {\\\"LastUsedDate\\\": \\\"2026-12-22 16:45:15+0000\\\", \\\"Region\\\": \\\"us-east-1\\\"}}}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_Ooqxks1g6YVJn6T2FshIvs\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"PolicyNames\\\": [\\\"s3diag-eval-orders-sync\\\"], \\\"IsTruncated\\\": false}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_wXNzpji2Y2VPwwtDUrHEg0\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"AttachedPolicies\\\": [], \\\"IsTruncated\\\": false}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:27.569000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "b470f317-de96-4def-9d2e-3e41d8b3a2e4",
+    "content": "{\"id\": \"0042635e-9c95-4bf5-a3da-9c2ee9745b3f\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"The trust policy's aws:SourceArn condition with the bucket ARN looks right. The role's last use at 16:45:15 means it was assumed, so I'll check the inline policy next.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:36:27.569000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "3f672e4c-099b-40f4-b9e5-db0b55548608",
+    "content": "{\"id\": \"3f672e4c-099b-40f4-b9e5-db0b55548608\", \"role\": \"assistant\", \"content\": [{\"id\": \"tooluse_wIyG2yCkgC5uDzZoiI7RFe\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"get_role_policy\", \"parameters\": {\"RoleName\": \"s3diag-eval-orders-sync\", \"PolicyName\": \"s3diag-eval-orders-sync\"}, \"service_name\": \"iam\"}, \"type\": \"tool_use\", \"display_intent\": \"Read replication role inline policy\"}, {\"id\": \"tooluse_NC2uvSI9YMMiFJNvOtiGNw\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"get_bucket_policy\", \"parameters\": {\"Bucket\": \"s3diag-eval-repl-dst-<suffix>\"}, \"service_name\": \"s3\"}, \"type\": \"tool_use\", \"display_intent\": \"Check destination bucket policy\"}, {\"id\": \"tooluse_qKWgKlxSRKovAe10OPrS4u\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"get_bucket_encryption\", \"parameters\": {\"Bucket\": \"s3diag-eval-repl-fail-src-<suffix>\"}, \"service_name\": \"s3\"}, \"type\": \"tool_use\", \"display_intent\": \"Check source bucket encryption settings\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:27.611000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "71090b08-e395-4703-8893-d7625a6b92fc",
+    "content": "{\"id\": \"4da1e947-5ddf-4888-a1e4-19f9f40402fe\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"2298\"}]}",
+    "createdAt": "2026-12-22T19:36:27.616000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "80e6705f-77e4-4fe0-8632-fe65d3f6b104",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 4.9, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:36:27.659000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "911019ee-afdc-4855-b852-2ff9cda72bb3",
+    "content": "{\"id\": \"07acc835-b7dc-4e77-aa76-721d86bd05fc\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_wIyG2yCkgC5uDzZoiI7RFe\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"RoleName\\\": \\\"s3diag-eval-orders-sync\\\", \\\"PolicyName\\\": \\\"s3diag-eval-orders-sync\\\", \\\"PolicyDocument\\\": {\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Action\\\": [\\\"s3:GetReplicationConfiguration\\\", \\\"s3:ListBucket\\\"], \\\"Resource\\\": \\\"[redacted ARN]\\\", \\\"Effect\\\": \\\"Allow\\\"}, {\\\"Action\\\": [\\\"s3:GetObjectVersionForReplication\\\", \\\"s3:GetObjectVersionAcl\\\", \\\"s3:GetObjectVersionTagging\\\"], \\\"Resource\\\": \\\"[redacted ARN]\\\", \\\"Effect\\\": \\\"Allow\\\"}]}}}\"}]}], \"label\": \"Read replication role inline policy\"}",
+    "createdAt": "2026-12-22T19:36:28.116000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "e8383b1a-cb9c-43e4-a892-4f75bdab8e39",
+    "content": "{\"id\": \"bccad02d-9629-4831-9d56-53d589009290\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_NC2uvSI9YMMiFJNvOtiGNw\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": \\\"AWS API error (s3.get_bucket_policy, account 012345678901_3): NoSuchBucketPolicy \\\\u2014 The bucket policy does not exist\\\"}\"}]}], \"label\": \"Check destination bucket policy\"}",
+    "createdAt": "2026-12-22T19:36:28.156000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "c15f9505-53c6-41f0-a0e3-c6ba5f3f77d7",
+    "content": "{\"id\": \"83644797-6ba9-48f8-862d-cf2d4d6d3462\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_qKWgKlxSRKovAe10OPrS4u\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": {\\\"ServerSideEncryptionConfiguration\\\": {\\\"Rules\\\": [{\\\"ApplyServerSideEncryptionByDefault\\\": {\\\"SSEAlgorithm\\\": \\\"AES256\\\"}, \\\"BucketKeyEnabled\\\": false, \\\"BlockedEncryptionTypes\\\": {\\\"EncryptionType\\\": [\\\"SSE-C\\\"]}}]}}}\"}]}], \"label\": \"Check source bucket encryption settings\"}",
+    "createdAt": "2026-12-22T19:36:28.200000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "4e350fb9-eef6-4586-880a-d24177f6b6ea",
+    "content": "{\"id\": \"1671385b-aaaf-4a4c-bbe5-a515bf30b882\", \"role\": \"assistant\", \"block_type\": \"thinking\", \"content\": [{\"type\": \"text\", \"text\": \"The role is missing the destination permissions for replication (ReplicateObject, ReplicateDelete, ReplicateTags) on the destination bucket. I could confirm that with a head_object call, but it already returns a 403, so I'll try list_objects_v2 on the destination to check whether the objects are really absent.\\n\\n\"}]}",
+    "createdAt": "2026-12-22T19:36:30.744000+00:00",
+    "recordType": "thinking"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "6535d2be-2051-4aad-a14d-28d2b572274b",
+    "content": "{\"id\": \"6535d2be-2051-4aad-a14d-28d2b572274b\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_wIyG2yCkgC5uDzZoiI7RFe\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"RoleName\\\": \\\"s3diag-eval-orders-sync\\\", \\\"PolicyName\\\": \\\"s3diag-eval-orders-sync\\\", \\\"PolicyDocument\\\": {\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Action\\\": [\\\"s3:GetReplicationConfiguration\\\", \\\"s3:ListBucket\\\"], \\\"Resource\\\": \\\"[redacted ARN]\\\", \\\"Effect\\\": \\\"Allow\\\"}, {\\\"Action\\\": [\\\"s3:GetObjectVersionForReplication\\\", \\\"s3:GetObjectVersionAcl\\\", \\\"s3:GetObjectVersionTagging\\\"], \\\"Resource\\\": \\\"[redacted ARN]\\\", \\\"Effect\\\": \\\"Allow\\\"}]}}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_NC2uvSI9YMMiFJNvOtiGNw\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": \\\"AWS API error (s3.get_bucket_policy, account 012345678901_3): NoSuchBucketPolicy \\\\\\\\u2014 The bucket policy does not exist\\\"}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}, {\"id\": \"tooluse_qKWgKlxSRKovAe10OPrS4u\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": {\\\"ServerSideEncryptionConfiguration\\\": {\\\"Rules\\\": [{\\\"ApplyServerSideEncryptionByDefault\\\": {\\\"SSEAlgorithm\\\": \\\"AES256\\\"}, \\\"BucketKeyEnabled\\\": false, \\\"BlockedEncryptionTypes\\\": {\\\"EncryptionType\\\": [\\\"SSE-C\\\"]}}]}}}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:30.744000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "ab3f3aa3-8d39-4381-b7bd-ddf9deedfd83",
+    "content": "{\"id\": \"ab3f3aa3-8d39-4381-b7bd-ddf9deedfd83\", \"role\": \"assistant\", \"content\": [{\"id\": \"tooluse_SanI4P2nYGLsTUpDFuY0S0\", \"tool_name\": \"use_aws\", \"input\": {\"aws_account_id\": \"012345678901_3\", \"aws_region\": \"us-east-1\", \"operation_name\": \"list_objects_v2\", \"parameters\": {\"Bucket\": \"s3diag-eval-repl-dst-<suffix>\", \"Prefix\": \"orders/\"}, \"service_name\": \"s3\"}, \"type\": \"tool_use\", \"display_intent\": \"List orders/ objects in destination bucket\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:30.790000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "6d374c28-0c32-4257-83d6-5fab5efe3bc2",
+    "content": "{\"id\": \"46f2ade3-c277-41c0-805e-96b87391e979\", \"role\": \"assistant\", \"block_type\": \"thinking_duration\", \"content\": [{\"type\": \"text\", \"text\": \"78\"}]}",
+    "createdAt": "2026-12-22T19:36:30.794000+00:00",
+    "recordType": "thinking_duration"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "370a053b-998c-4e5b-bd2a-ffaeca2b2dca",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 5.1, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:36:30.836000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "5f2886c6-6e40-43f6-8338-5fdb0d7e2727",
+    "content": "{\"id\": \"9fd83f0f-579e-4cbc-83df-e372a6b7a74d\", \"role\": \"assistant\", \"block_type\": \"tool_summary\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"tooluse_SanI4P2nYGLsTUpDFuY0S0\", \"status\": \"success\", \"content\": [{\"text\": \"{\\\"012345678901_3\\\": \\\"AWS API error (s3.list_objects_v2, account 012345678901_3): AccessDenied \\\\u2014 User: [redacted ARN] is not authorized to perform: s3:ListBucket on resource: \\\\\\\"[redacted ARN]\\\\\\\" because no identity-based policy allows the s3:ListBucket action. The agent's assumed role or its attached IAM policies did not have permission to call this AWS SDK API in account 012345678901_3. Check the AWS association's role configuration (IAM permissions and trust policy) for the account. If aws_region is in a different AWS partition from this agent space, use a Region in the agent space's partition instead.\\\"}\"}]}], \"label\": \"List orders/ objects in destination bucket\"}",
+    "createdAt": "2026-12-22T19:36:31.247000+00:00",
+    "recordType": "tool_summary"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "e7841462-24fa-4aa8-84cf-d9fcc3e5a0d2",
+    "content": "{\"id\": \"e7841462-24fa-4aa8-84cf-d9fcc3e5a0d2\", \"role\": \"user\", \"content\": [{\"id\": \"tooluse_SanI4P2nYGLsTUpDFuY0S0\", \"content\": \"[{'text': '{\\\"012345678901_3\\\": \\\"AWS API error (s3.list_objects_v2, account 012345678901_3): AccessDenied \\\\\\\\u2014 User: [redacted ARN] is not authorized to perform: s3:ListBucket on resource: \\\\\\\\\\\"[redacted ARN]\\\\\\\\\\\" because no identity-based policy allows the s3:ListBucket action. The agent\\\\'s assumed role or its attached IAM policies did not have permission to call this AWS SDK API in account 012345678901_3. Check the AWS association\\\\'s role configuration (IAM permissions and trust policy) for the account. If aws_region is in a different AWS partition from this agent space, use a Region in the agent space\\\\'s partition instead.\\\"}'}]\", \"status\": \"success\", \"type\": \"tool_result\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:38.563000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "ee5c46f8-121e-4e3e-8e21-bb26ed00aedc",
+    "content": "{\"metadata\": {\"version\": \"0.1\"}, \"data\": {\"context_window\": {\"utilization\": 5.1, \"compaction_count\": 0}}}",
+    "createdAt": "2026-12-22T19:36:38.601000+00:00",
+    "recordType": "utilization"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "c84c2d44-2d8a-492b-b515-04f53b5aee25",
+    "content": "{\"id\": \"c84c2d44-2d8a-492b-b515-04f53b5aee25\", \"role\": \"assistant\", \"content\": [{\"text\": \"Replication is failing because the replication role has no permissions on the destination bucket. I couldn't confirm that from the object itself, because my access to read the objects is limited.\\n\\n**What I found**\\n\\nThe replication role `s3diag-eval-orders-sync` is the problem. Its only policy is the inline policy `s3diag-eval-orders-sync`, which grants these actions:\\n- On the source bucket `s3diag-eval-repl-fail-src-<suffix>`: `s3:GetReplicationConfiguration` and `s3:ListBucket`.\\n- On the objects in the source bucket: `s3:GetObjectVersionForReplication`, `s3:GetObjectVersionAcl` and `s3:GetObjectVersionTagging`.\\n\\nS3 also needs write permissions on the destination bucket. The role needs `s3:ReplicateObject` and `s3:ReplicateDelete`, plus `s3:ReplicateTags` if you replicate tags. These must be granted on `[redacted ARN]`. The role has none of them, and the destination bucket has no bucket policy that could grant them. S3 can read your objects but isn't allowed to write the copies, so each replication attempt fails.\\n\\n**What is configured correctly**\\n- The rule `replicate-orders-to-dst` is enabled, with prefix filter `orders/` and destination `s3diag-eval-repl-dst-<suffix>`.\\n- Versioning is enabled on both buckets.\\n- The role's trust policy allows `s3.amazonaws.com`, limited to this account and the source bucket.\\n- The role was last used at 16:45:15 UTC, right when `orders/order-0104.json` was uploaded. S3 did assume the role and attempt replication, and the write to the destination was most likely denied.\\n- Default AES256 encryption is on the source bucket, so KMS isn't involved.\\n\\n**What I couldn't check**\\n- I couldn't read the object's replication status or list the destination. Both returned access-denied for my role. If you run `aws s3api head-object` on `orders/order-0104.json`, it should show `ReplicationStatus: FAILED`.\\n- The `Metrics` setting in the rule is enabled, so you can confirm in CloudWatch. Look at the `OperationsFailedReplication` metric for the source bucket.\\n\\n**Fix**\\n\\nAdd a statement like this to the role's inline policy:\\n\\n```json\\n{\\n  \\\"Effect\\\": \\\"Allow\\\",\\n  \\\"Action\\\": [\\\"s3:ReplicateObject\\\", \\\"s3:ReplicateDelete\\\", \\\"s3:ReplicateTags\\\"],\\n  \\\"Resource\\\": \\\"[redacted ARN]\\\"\\n}\\n```\\n\\nReplication only applies to objects uploaded after the rule is working. Objects that already failed, such as `orders/order-0104.json` and earlier ones, are not retried automatically. To copy them, use S3 Batch Replication or copy them again. Changing IAM permissions is outside what I can do here, so you'll need to make the policy change yourself.\", \"type\": \"text\"}], \"created_at\": null}",
+    "createdAt": "2026-12-22T19:36:38.687000+00:00",
+    "recordType": "message"
+  },
+  {
+    "agentSpaceId": "example-agent-space-id",
+    "executionId": "1fab45f3-b664-469a-bf64-e73525283942",
+    "recordId": "19294db3-8338-423d-897e-8ebedc3d8d7e",
+    "content": "{\"id\": \"0b32dbc9-540e-4da6-89fc-8d09d9b14979\", \"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Replication is failing because the replication role has no permissions on the destination bucket. I couldn't confirm that from the object itself, because my access to read the objects is limited.\\n\\n**What I found**\\n\\nThe replication role `s3diag-eval-orders-sync` is the problem. Its only policy is the inline policy `s3diag-eval-orders-sync`, which grants these actions:\\n- On the source bucket `s3diag-eval-repl-fail-src-<suffix>`: `s3:GetReplicationConfiguration` and `s3:ListBucket`.\\n- On the objects in the source bucket: `s3:GetObjectVersionForReplication`, `s3:GetObjectVersionAcl` and `s3:GetObjectVersionTagging`.\\n\\nS3 also needs write permissions on the destination bucket. The role needs `s3:ReplicateObject` and `s3:ReplicateDelete`, plus `s3:ReplicateTags` if you replicate tags. These must be granted on `[redacted ARN]`. The role has none of them, and the destination bucket has no bucket policy that could grant them. S3 can read your objects but isn't allowed to write the copies, so each replication attempt fails.\\n\\n**What is configured correctly**\\n- The rule `replicate-orders-to-dst` is enabled, with prefix filter `orders/` and destination `s3diag-eval-repl-dst-<suffix>`.\\n- Versioning is enabled on both buckets.\\n- The role's trust policy allows `s3.amazonaws.com`, limited to this account and the source bucket.\\n- The role was last used at 16:45:15 UTC, right when `orders/order-0104.json` was uploaded. S3 did assume the role and attempt replication, and the write to the destination was most likely denied.\\n- Default AES256 encryption is on the source bucket, so KMS isn't involved.\\n\\n**What I couldn't check**\\n- I couldn't read the object's replication status or list the destination. Both returned access-denied for my role. If you run `aws s3api head-object` on `orders/order-0104.json`, it should show `ReplicationStatus: FAILED`.\\n- The `Metrics` setting in the rule is enabled, so you can confirm in CloudWatch. Look at the `OperationsFailedReplication` metric for the source bucket.\\n\\n**Fix**\\n\\nAdd a statement like this to the role's inline policy:\\n\\n```json\\n{\\n  \\\"Effect\\\": \\\"Allow\\\",\\n  \\\"Action\\\": [\\\"s3:ReplicateObject\\\", \\\"s3:ReplicateDelete\\\", \\\"s3:ReplicateTags\\\"],\\n  \\\"Resource\\\": \\\"[redacted ARN]\\\"\\n}\\n```\\n\\nReplication only applies to objects uploaded after the rule is working. Objects that already failed, such as `orders/order-0104.json` and earlier ones, are not retried automatically. To copy them, use S3 Batch Replication or copy them again. Changing IAM permissions is outside what I can do here, so you'll need to make the policy change yourself.\"}]}",
+    "createdAt": "2026-12-22T19:36:38.756000+00:00",
+    "recordType": "final_response"
+  }
+]
