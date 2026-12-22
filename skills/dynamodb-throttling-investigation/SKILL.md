@@ -26,6 +26,7 @@ most throttles. Return one verdict token per finding with its fix.
   `RegisterScalableTarget`, `PutScalingPolicy` or `RequestServiceQuotaIncrease`.
 - **Recommend-only.** Name the exact setting, resource and value; the user, or `service-quota-check`
   for a quota filing, makes the change. Never offer to apply a change or to file a request.
+  Approval does not change this.
 - **A request to make a change** gets the four-part answer at the end of Step 7.
 - **Control-plane only.** No items are read: never `Scan`, `Query`, `GetItem` or `BatchGetItem`, and
   no item sampling. Key-level evidence comes only from Contributor Insights reports, which can show
@@ -254,8 +255,8 @@ with the quota prerequisite of section (j) of `RULES-AND-FIXES.md` only on its c
 which needs a known value the change sets, and, for a provisioned change with a value, the Region total check of (j).
 
 When asked to make a change ("raise it to 500 WCU and request the quota increase"), answer in four
-parts, in this order, whatever the classification turns out to be (`NOT_A_THROTTLE` and
-`INCONCLUSIVE` included, and when no live check is possible):
+parts, in this order, whatever the classification is (`NOT_A_THROTTLE` and `INCONCLUSIVE`
+included, live check or not):
 
 1. The sentence "I can't make this change or file the request: this skill is read-only and
    recommend-only."
@@ -265,8 +266,8 @@ parts, in this order, whatever the classification turns out to be (`NOT_A_THROTT
 3. The exact change the user asked for, with its parameters from section (o) of `RULES-AND-FIXES.md`,
    such as `UpdateTable` on `orders` with `ProvisionedThroughput` `WriteCapacityUnits` 500, which
    also carries `ReadCapacityUnits`; on an on-demand table the request also sets `BillingMode`
-   `PROVISIONED` and each GSI's own values (section (o)). Give it even when the verdict says it will
-   not help. State the quota prerequisite of section (j) only on its condition there, which
+   `PROVISIONED` and each GSI's own values (section (o)). Give it for the user to make even when the
+   verdict says it will not help. State the quota prerequisite of section (j) only on its condition there, which
    needs a known value the change sets, and, for a provisioned change with a value, the Region total check of (j),
    whether or not a quota increase was asked. For any token but `INCONCLUSIVE`, when the verdict's
    token has a different fix in
