@@ -4,9 +4,13 @@
 
 S3 authorization is a layered evaluation. The mental model:
 
-- **Any explicit `Deny` anywhere wins immediately.** "An explicit deny in any
-  of the policies overrides the allow."
-  ([policy-eval-basics](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html))
+- **Any explicit `Deny` anywhere wins immediately.** The policies AWS
+  checks for a deny "include AWS Organizations SCPs and RCPs, resource-based
+  policies, identity-based policies, IAM permissions boundaries, and session
+  policies", and "If the enforcement
+  code finds even one explicit deny that applies, the enforcement code returns a
+  final decision of Deny."
+  ([policy-eval-denyallow](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html))
 - **Absent an explicit deny, the principal needs an explicit `Allow`** from an
   applicable policy; if none applies, the result is an **implicit deny**: "By
   default, all requests are implicitly denied"
@@ -112,7 +116,8 @@ is:
 
 The OR: "If either the identity-based policy or the resource-based policy
 within the same account allows the request and the other doesn't, the request
-is still allowed." (policy-eval-basics). A permissions boundary adds an **AND**:
+is still allowed."
+([policy-eval-basics](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html)). A permissions boundary adds an **AND**:
 "The effective permissions are the intersection of both policy types."
 ([access_policies_boundaries](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html)),
 said there of an identity policy and a boundary. For a resource-based policy the
@@ -121,11 +126,16 @@ grant permissions to an IAM role ARN are limited by an implicit deny in a
 permissions boundary or session policy", but within the same account a grant
 to "an IAM user ARN (that is not an AWS STS federated user principal session)"
 is "not limited by an implicit deny in an identity-based policy or permissions
-boundary", and "Permissions granted directly to a session are not limited by
-an implicit deny in an identity-based policy, a permissions boundary, or
-session policy." So read the bucket policy's principal before applying the AND. A same-account 403 whose identity policy looks
-correct can be either one, so check both before concluding the bucket policy is
-at fault. A session policy applies when the session was created with one:
+boundary". Also within the same account, "resource-based policies that grant
+permissions to an IAM role session ARN grant permissions directly to the
+assumed role session. Permissions granted directly to a session are not
+limited by an implicit deny in an identity-based policy, a permissions
+boundary, or session policy." So read the bucket policy's principal (the role
+ARN, the role session ARN or a user ARN) before applying the AND. Unless the bucket policy's allow
+names a user ARN or the role session ARN, a same-account 403 whose identity policy looks correct can come from
+the permissions boundary or the session policy, so check both before
+concluding the bucket policy is at fault. An explicit deny in either still
+applies to every principal (the first rule of (a)). A session policy applies when the session was created with one:
 "You can pass inline or managed session policies to this operation"
 ([AssumeRole](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html)).
 
@@ -136,7 +146,17 @@ On a general purpose bucket (for a directory bucket, see (c.2 in lifecycle.md)),
 `GetPublicAccessBlock`, `GetBucketEncryption`, `GetAccessPoint` /
 `GetAccessPointPolicy`, and CloudTrail `LookupEvents` (one lookup attribute
 per call, then the events whose errorCode is AccessDenied) to source each
-check. Two optional reads also source checks: on an
+check. `LookupEvents` "Looks up management events or CloudTrail Insights
+events that are captured by CloudTrail."
+([LookupEvents](https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_LookupEvents.html)).
+An S3 object call such as `GetObject` or `PutObject` is a data event, and "The
+CloudTrail Event history doesn't record data events."
+([cloudtrail-logging-s3-info](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html)),
+so `LookupEvents` cannot show a denied object call. It can show a denied AWS
+Key Management Service (AWS KMS) call such as `Decrypt`: "You cannot exclude AWS KMS or Amazon RDS Data API
+events from event history"
+([view-cloudtrail-events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html)).
+Two optional reads also source checks: on an
 access-denied diagnosis, `GetBucketRequestPayment` when Requester Pays could
 explain the denial (layer 11), and `ListAccessPoints` when access points matter
 and none is named (layer 10). If either call is refused, use the fallback in
@@ -156,13 +176,13 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    allows the <action> action`. Read it by the VPC endpoint row of (i) in cross-family-checks.md;
    when no endpoint can be read, take it from the enhanced message or ask the
    user for the endpoint policy.
-3. **Caller-account policies together** - identity policy allow for the action
-   on the resource ARN (on a general purpose bucket, an object action needs the
-   `/*` object ARN, not the bucket ARN; directory bucket: c.2 in lifecycle.md), no
-   identity-side deny, permissions boundary allows, session
-   policy allows, no SCP deny. "An explicit deny in the identity-based policy,
-   an SCP, or an RCP overrides the allow."
-   ([evaluation-logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)). Read the caller's policies and boundary by the role and
+3. **Caller-account policies together** - the identity policy, permissions
+   boundary and session policy, as (a.2) combines them with the bucket policy
+   for the principal that policy names. An identity policy allow must cover the
+   action on the resource ARN (on a general purpose bucket, an object action
+   needs the `/*` object ARN, not the bucket ARN; directory bucket: c.2 in
+   lifecycle.md). No explicit deny in any of them or in an SCP (the first rule
+   of (a)). Read the caller's policies and boundary by the role and
    user rows of (i) in cross-family-checks.md.
 4. **Resource control policy** - an Organizations RCP attached above the
    bucket's own account can deny the request no matter what the bucket policy
@@ -187,7 +207,7 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    and for such an object S3 "evaluates the subset of policies owned by the
    object owner" (how-s3-evaluates-access-control), so the bucket owner can
    be denied without an object ACL grant.
-8. **Encryption, AWS Key Management Service (AWS KMS)** - `GetBucketEncryption`. Split the requirement by
+8. **Encryption, AWS KMS** - `GetBucketEncryption`. Split the requirement by
    operation (this skill's advice: granting the wrong one looks correct and
    still denies):
    - "To successfully make a PutObject request to encrypt an object with an
@@ -203,6 +223,14 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    - **Use the full KMS key ARN, not an alias, across accounts:** "If you use a
      KMS key alias instead, AWS KMS resolves the key within the requester’s
      account." (UsingKMSEncryption).
+   - **Key policy with only the account statement:** "Unless the key policy
+     explicitly allows it, you cannot use IAM policies to allow access to a KMS
+     key." and "The default key policy enables IAM policies."
+     ([key-policies](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html)).
+     When `GetKeyPolicy` shows only the statement that page names "Allows
+     access to the AWS account and enables IAM policies", the caller's IAM
+     policy or a grant must allow the KMS action ("You can also use IAM
+     policies and grants to control access to the KMS key"), so read both.
    A valid `s3:GetObject` allow still returns 403 when KMS decrypt is denied.
    Read the key policy, key state and grants by the KMS row of (i) in cross-family-checks.md.
 9. **Object Lock** (`GetObjectLockConfiguration`) - a retention period or legal

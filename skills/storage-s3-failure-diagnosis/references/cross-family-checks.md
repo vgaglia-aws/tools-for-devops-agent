@@ -13,10 +13,17 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
   tighter window, and treat "eligible but not yet processed" as expected. Only
   investigate after several days have passed with a confirmed-correct
   configuration.
-- **The lifecycle clock is `LastModified`, not the original creation date.**
-  Re-uploading, copying an object onto itself, or updating metadata by copy
-  resets eligibility. A customer who "refreshed" objects has reset every timer
-  and nothing about the rule is wrong.
+- **The lifecycle clock is the last modified date.** For a current version,
+  "The value that you specify is the number of days since object creation",
+  and "Amazon S3 maintains only the last modified date for each object. ... If
+  you replace the object, the date changes accordingly. Therefore, the creation
+  date is synonymous with the Last modified date." For a noncurrent version it
+  counts "from when the version of the object becomes noncurrent"
+  ([intro-lifecycle-rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html)).
+  So re-uploading an object, or copying it onto itself (this skill's reading: a
+  copy onto the same key replaces the object, including a copy that only
+  updates metadata), resets eligibility. A customer who "refreshed" objects has
+  reset every timer and nothing about the rule is wrong.
 - **Object count goes UP, not down, after enabling expiration on a versioned
   bucket.** Expiring a current version deletes nothing: it makes the existing
   version non-current and adds a delete marker, so one object becomes two. The

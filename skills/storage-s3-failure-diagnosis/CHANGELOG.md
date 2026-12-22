@@ -49,7 +49,8 @@ Initial release.
   transitions, minimum storage durations, directory buckets
   (`references/lifecycle.md` section (c.2)), and the two timing
   facts every lifecycle finding states (actions can take days or weeks, and the
-  clock is the object's `LastModified` timestamp).
+  clock is the object's last modified date, or for a noncurrent version the
+  time it became noncurrent).
 - Directory buckets: `references/lifecycle.md` section (c.2) quotes what the
   AWS pages say differs for each family. The skill makes no S3 read of a
   directory bucket or its access points; it asks the user for the

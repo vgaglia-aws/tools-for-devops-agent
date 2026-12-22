@@ -151,8 +151,9 @@ doubt, collect the full access-denied set:
 - **Replication schema version.** A rule with a top-level `Prefix` is **V1**; a
   rule with a `Filter` is **V2**. The two have opposite delete-marker defaults
   (b.1 in replication.md).
-- **CloudTrail:** `LookupEvents` with one lookup attribute and a time window;
-  keep `errorCode` `AccessDenied` events to find the denying call and principal. On a general purpose bucket **lifecycle actions do NOT appear in
+- **CloudTrail:** `LookupEvents` (one lookup attribute, a time window) returns
+  management events, not S3 object calls (a.3 in access-denied.md); keep
+  `errorCode` `AccessDenied` events. On a general purpose bucket **lifecycle actions do NOT appear in
   CloudTrail**, so an empty result is never evidence of "no lifecycle activity";
   recommend S3 event notifications or server access logs instead (c.8 in lifecycle.md; for a
   directory bucket, c.2).
@@ -184,10 +185,10 @@ the chain is an implicit deny.
   delete markers; then what replicates and what does not (b.2), the branch walk
   (b.3), the lifecycle consequence of a backlog (b.4) and, for a failed job,
   Batch Replication (b.5).
-- **lifecycle:** the replication gate (c.1 in lifecycle.md) comes first; then bucket type (c.2),
-  rule and filter match (c.3), conflict precedence (c.4), the 128 KB minimum and
-  its override (c.5), the transition waterfall and minimum durations (c.6),
-  versioning interplay (c.7) and where the evidence lives (c.8).
+- **lifecycle:** the replication gate (c.1 in lifecycle.md) first, then (c.2) to
+  (c.8) in order: bucket type, filter match, conflict precedence, the 128 KB
+  minimum and its override, transitions and minimum durations, versioning,
+  evidence.
 - **request-rate:** separate 500 InternalError from 503 SlowDown (d.1 in request-rate-and-500.md) and quote
   that section's two SLA rows in every 500 verdict; for a 503 other than an
   Expedited restore 503, rule each (d.2) cause in or out by name and, on a
@@ -216,8 +217,8 @@ user can act on themselves:
 - Present the change as guidance or a snippet to review, never as an executed
   action.
 - For every **lifecycle** finding, state the two timing facts even when the user
-  did not ask: actions can take days or even weeks, and the eligibility clock is
-  `LastModified`.
+  did not ask: actions can take days or even weeks, and the clock is the last
+  modified date (for a noncurrent version, (e) in cross-family-checks.md).
 - Where the diagnosis needs object-level state the skill cannot read, hand back a
   **customer-run command** rather than omitting the step.
 - If the root cause is ambiguous after the tree, list the top 2 candidates with

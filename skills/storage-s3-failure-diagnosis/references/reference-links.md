@@ -121,6 +121,10 @@
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging.html
 - CloudTrail LookupEvents API reference:
   https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_LookupEvents.html
+- Amazon S3 CloudTrail events:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html
+- Working with CloudTrail event history:
+  https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html
 - AWS Health Dashboard (service events):
   https://health.aws.amazon.com/health/status
 - AWS Ops Agent (formerly AWS DevOps Agent) CLI onboarding guide (the Agent Space role and its managed policy):
@@ -186,6 +190,8 @@ Pages the reference files quote, not listed above:
   https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html
 - GetKeyPolicy:
   https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyPolicy.html
+- Key policies in AWS KMS:
+  https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
 - KeyMetadata:
   https://docs.aws.amazon.com/kms/latest/APIReference/API_KeyMetadata.html
 - DescribePolicy:

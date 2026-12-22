@@ -34,8 +34,9 @@ uses when running this skill.
   `organizations:DescribePolicy`), which AWS Organizations answers only for the
   management account or a delegated administrator.
 - **`BeyondAgentBaselineOptional`** - see the next section.
-- **`CloudTrailAndCloudWatchReadOnly`** - `cloudtrail:LookupEvents` (to find the
-  exact denying call) and CloudWatch reads for S3 request and replication metrics.
+- **`CloudTrailAndCloudWatchReadOnly`** - `cloudtrail:LookupEvents` (to find a
+  denied management call, such as an AWS KMS `Decrypt`; it does not return S3
+  object calls, which are data events) and CloudWatch reads for S3 request and replication metrics.
 - **`ServiceQuotasAndHealthReadOnlyWithinAgentBaseline`** - `servicequotas:GetServiceQuota`
   and `servicequotas:ListServiceQuotas` (Step 2 reads the account's applied S3 quota
   instead of quoting a documentation default) and `health:DescribeEvents` and
