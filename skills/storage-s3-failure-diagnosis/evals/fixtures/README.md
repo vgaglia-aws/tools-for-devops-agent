@@ -5,7 +5,8 @@ It builds real S3 failures in a test account, so the `live-` cases in `../evals.
 real buckets.
 
 The deployed resources use workload names (orders app, invoices, nightly batch, catalog) and one
-tag, `Project=s3diag-eval`. They do not name the failure under test, because the agent under test
+tag, `Project=s3diag-eval`. Most do not name the failure under test (the exceptions are listed at
+the end of the Scenarios section), because the agent under test
 reads role names, policy names, aliases, rule IDs, Sids, descriptions, tags and the stack template
 itself. This README maps scenarios to resources. The eval tool's skill upload leaves out every file
 under `evals/`, so the agent never receives this folder with the skill; the deployed template is
@@ -15,8 +16,9 @@ Everything is private. Every bucket blocks all public access, uses bucket-owner 
 (ACLs off) and has default encryption. The application roles trust one role in the same account.
 The two replication roles trust `s3.amazonaws.com` for their own source bucket only.
 
-Expected monthly cost while it stands: about USD 3.20. That is two customer managed KMS keys at
-USD 1 each and four replication metrics on one rule at USD 0.30 each. Storage is under 1 MB.
+Storage is under 1 MB. The stack also holds two AWS Key Management Service (AWS KMS) customer
+managed keys and replication metrics on one rule; check their charges on the AWS KMS and Amazon
+CloudWatch pricing pages before you deploy it.
 
 ## Scenarios
 
@@ -41,7 +43,8 @@ Not live:
 - A 503 request-rate case. It needs heavy request volume.
 
 Some names still hint at a result. The bucket names `repl-fail-src`, `repl-ok-src` and `reqpay`
-and the logical IDs `BucketReplFailSrc`, `BucketReplOkSrc`, `BucketReqPay` and `KeyDisabled` stay
+and the logical IDs `BucketReplFailSrc`, `BucketReplOkSrc`, `BucketReqPay`, `KeyDisabled` and
+`KeyIamOnly` (the key whose key policy holds only the account statement) stay
 because renaming them would replace a non-empty bucket or a KMS key. The agent sees the logical
 IDs in the template and in each bucket's `aws:cloudformation:logical-id` tag, and the template's
 `Phase` condition shows which key is disabled and when the `imports/` rule was added. A rebuild in
