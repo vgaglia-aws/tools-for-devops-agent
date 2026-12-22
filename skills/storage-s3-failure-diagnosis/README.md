@@ -199,7 +199,12 @@ Support will ask for.
   runtime-permission table in `references/cross-family-checks.md` section (i) documents the two
   reads the default agent role lacks on a general purpose bucket and how the
   skill degrades without them; for a directory bucket, see `references/lifecycle.md` section (c.2).
-- **AWS resources:** One or more Amazon S3 buckets exhibiting the covered failure modes; CloudTrail enabled improves AccessDenied evidence.
+- **AWS resources:** One or more Amazon S3 buckets exhibiting the covered failure modes.
+  For AccessDenied evidence the skill reads CloudTrail event history through
+  LookupEvents (see the CloudTrail bullet above), and "CloudTrail is enabled by
+  default for your AWS account and you automatically have access to the
+  CloudTrail event history"
+  ([Working with CloudTrail event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html)).
 - **Agent:** AWS Ops Agent with the skill uploaded to your Agent Space
   (Chat tasks and Incident RCA agent types).
 
