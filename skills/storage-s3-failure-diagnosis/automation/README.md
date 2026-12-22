@@ -1,6 +1,6 @@
 # IAM policy template
 
-Least-privilege, read-only IAM policy for the `storage-s3-failure-diagnosis` skill.
+Least-privilege, read-only AWS Identity and Access Management (IAM) policy for the `storage-s3-failure-diagnosis` skill.
 Attach it to the identity (role) the AWS Ops Agent (formerly AWS DevOps Agent)
 uses when running this skill.
 
@@ -14,12 +14,25 @@ uses when running this skill.
   `references/lifecycle.md` section (c.2).
 - **`S3AccessPointReadOnlyWithinAgentBaseline`** - `GetAccessPoint` and
   `GetAccessPointPolicy`, which fully inspect a **named** standard access point
-  in an account the agent can read. Multi-Region and Object Lambda Access
-  Points have their own reads. `AIDevOpsAgentAccessPolicy` grants their
-  configuration, policy and policy status reads, not their list calls
-  (`s3:ListMultiRegionAccessPoints`, `s3:ListAccessPointsForObjectLambda`). The
-  skill calls none of these, so this template leaves them out and the skill asks
-  for their configuration and policy.
+  in an account the agent can read; `s3:GetMultiRegionAccessPoint`,
+  `s3:GetMultiRegionAccessPointPolicy`, `s3:GetAccessPointForObjectLambda` and
+  `s3:GetAccessPointPolicyForObjectLambda`, the same reads for a named
+  Multi-Region or Object Lambda Access Point; and `s3:GetAccessGrantsLocation`,
+  which returns an S3 Access Grants location's IAM role when the user gives the
+  location ID. The list calls (`s3:ListMultiRegionAccessPoints`,
+  `s3:ListAccessPointsForObjectLambda`) are not in the template: the skill does
+  not call them.
+- **`PolicyReadsWithinAgentBaseline`** - the policy reads of the skill's
+  `references/cross-family-checks.md` section (i): the AWS Key Management Service (AWS KMS) key policy, key state
+  and grants (`kms:DescribeKey`, `kms:GetKeyPolicy`, `kms:ListGrants`); an IAM
+  role's trust policy, permissions boundary, inline and attached policies
+  (`iam:GetRole`, `iam:ListRolePolicies`, `iam:GetRolePolicy`,
+  `iam:ListAttachedRolePolicies`, `iam:GetPolicy`, `iam:GetPolicyVersion`); an
+  IAM user's boundary and a named user or group inline policy (`iam:GetUser`,
+  `iam:GetUserPolicy`, `iam:GetGroupPolicy`); VPC endpoint policies
+  (`ec2:DescribeVpcEndpoints`); and service control policies (SCPs) and resource control policies (RCPs) (`organizations:ListPoliciesForTarget`,
+  `organizations:DescribePolicy`), which AWS Organizations answers only for the
+  management account or a delegated administrator.
 - **`BeyondAgentBaselineOptional`** - see the next section.
 - **`CloudTrailAndCloudWatchReadOnly`** - `cloudtrail:LookupEvents` (to find the
   exact denying call) and CloudWatch reads for S3 request and replication metrics.
@@ -37,8 +50,9 @@ Every action outside the `BeyondAgentBaselineOptional` statement was checked
 against the AWS-managed `AIDevOpsAgentAccessPolicy` (first against v10, edited
 2026-08-12; re-checked against v16, edited 2026-11-14, v17, edited 2026-11-30, and
 v19, edited 2026-12-17, with the same result; version 19 has been the default
-version since 2026-12-17) and is granted there, so those statements add no
-privilege beyond the default agent role.
+version since 2026-12-17; the actions added on 2026-12-22 were checked against
+v19 only) and is granted there, so those statements add no privilege beyond the
+default agent role.
 
 ## Beyond the agent baseline
 
@@ -47,7 +61,7 @@ are isolated in their own statement rather than mixed in silently:
 
 | Action | Effect of it being absent |
 |---|---|
-| `s3:GetBucketRequestPayment` | Requester Pays cannot be read under the default agent role. The skill reports the check as not performed and names the header rule fix in the skill's `references/access-denied.md` section (a.5) for the failing request as a candidate remedy rather than a confirmed finding. |
+| `s3:GetBucketRequestPayment` | Requester Pays cannot be read under the default agent role. The skill reports the check as not performed and names the header rule fix in the skill's `references/access-points-requester-pays-grants.md` section (a.5) for the failing request as a candidate remedy rather than a confirmed finding. |
 | `s3:ListAccessPoints` | Access points cannot be *enumerated*. Inspecting a named standard access point in an account the agent can read still works, because `GetAccessPoint` and `GetAccessPointPolicy` are granted. The skill asks for the access point name instead of discovering it. |
 
 Attach this template to a role you control and the skill calls both reads when

@@ -18,14 +18,24 @@ Initial release.
 - When no bucket is named, lists buckets and proposes the likely target instead
   of stopping to ask. Asks only for inputs the control plane cannot provide, such
   as the requester ARN, observed request rates or the exact error text.
-- Access-denied: reads the enhanced 403 error context first, then walks the
-  layers in the order S3 evaluates them, with Block Public Access as a pre-check
-  ahead of the policy chain. Covers S3 Access Grants (`s3:GetDataAccess`), access
-  points, Requester Pays and cross-account KMS keys.
+- Access-denied: reads the enhanced 403 error context first, then checks Block
+  Public Access ahead of the policies and walks every layer. Covers S3 Access Grants (`s3:GetDataAccess`), access
+  points, Requester Pays and cross-account AWS Key Management Service (AWS KMS) keys.
 - Access-denied also covers resource control policies and Block Public Access
   at the access point, bucket and account level, and names each layer the skill
   does not read, such as a cross-account caller's identity policy, so the user
   can supply it instead of a guess.
+- The skill reads, with the agent's own role, the policies that
+  `AIDevOpsAgentAccessPolicy` version 19 lets it read: the KMS key policy, key
+  state and grants, AWS Identity and Access Management (IAM) role and user policies and permissions boundaries, VPC
+  endpoint policies, a named Multi-Region or Object Lambda Access Point, and
+  service control policies (SCPs) and RCPs from the management account or a delegated administrator
+  (`references/cross-family-checks.md` section (i)). It asks the user only when a read
+  is refused, the resource is in another account, or the read is not in that
+  version.
+- The reference is split into seven files under `references/`, each at most
+  30,000 characters; the single 74,662-character file had come back to the
+  agent as a 3,500-character preview.
 - Replication: tells V1 from V2 configurations (delete marker replication
   differs between them), lists what does and does not replicate, and covers
   Replication Time Control limits and the Batch Replication roles, manifest and
@@ -78,7 +88,7 @@ Initial release.
   `s3:GetBucketRequestPayment` when Requester Pays could explain the denial,
   and `s3:ListAccessPoints` when access points matter and none is named. It
   reads a `GetBucketRequestPayment` result
-  by the Payer reading in `references/access-denied.md` section (a.5), and a
+  by the Payer reading in `references/access-points-requester-pays-grants.md` section (a.5), and a
   `ListAccessPoints` result, empty or not, by the ListAccessPoints reading in
   section (a.4). When a call is refused, the skill states that the check was not
   performed. For `s3:GetBucketRequestPayment` it treats Requester Pays as

@@ -11,27 +11,41 @@ For a directory bucket, see (c.2 in lifecycle.md).
 
 The configuration returned by `GetBucketReplication` tells you which schema the
 rule uses, and the schema changes the delete-marker default. A rule with a
-top-level `Prefix` is V1; a rule with a `Filter` is V2. This is deterministic,
-not a judgement call:
+top-level `Prefix` is V1; a rule with a `Filter` is V2: "If you don't specify
+the Filter element, Amazon S3 assumes that the replication configuration is
+version V1" ([replication-what-is-isnot-replicated](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html)).
 
-| Signal in the rule | Version | Delete-marker behavior | Other capabilities |
+| Signal in the rule | Version | Delete-marker behavior | Filters |
 |---|---|---|---|
-| Top-level `Prefix` element | **V1** | Replicates delete markers from user DELETE actions **by default**; never replicates lifecycle-generated delete markers | No tag filters, one destination per rule, no priority |
-| `Filter` element | **V2** | Does **NOT** replicate delete markers unless `DeleteMarkerReplication` is explicitly `Enabled` | Prefix and tag filters, multiple destinations, rule priority, RTC, replication metrics |
+| Top-level `Prefix` element | **V1** | "replicates delete markers that resulted from user actions. However, if Amazon S3 deletes an object due to a lifecycle action, the delete marker is not replicated" | "filtering based only on the key prefix" |
+| `Filter` element | **V2** | "does not replicate the delete marker by default. However, you can add delete marker replication to non-tag-based rules" | "the object key prefix, tags, or both"; rules that specify S3 Replication Time Control (S3 RTC) are V2 |
 
-**The console always writes V2.** So "deletes stopped propagating after we
-recreated the rule in the console" is a V1 to V2 migration, not a defect. The
-fix is to set `DeleteMarkerReplication: Enabled` on the V2 rule.
+The delete-marker cells are from [replication-what-is-isnot-replicated](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html); the filter cells and the RTC
+note from [replication-add-config](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-add-config.html)
+("XML V2 replication configurations are those that contain the <Filter>
+element for rules, and rules that specify S3 Replication Time Control (S3
+RTC)."). No saved page says which version the console writes. When "deletes
+stopped propagating after we recreated the rule", read the rule now: a V2 rule
+replicates delete markers only with `DeleteMarkerReplication: Enabled`, which
+is then the fix (not for a tag-based rule).
 
 ### (b.2) What replicates and what does not
 
-**Replicated with the object data:** ACLs (when ownership translation is
-configured), object tags, Object Lock retention, and legal hold.
+**Replicated with the object data** (from the page's list): "Object ACL
+updates, unless you direct Amazon S3 to change the replica ownership when
+source and destination buckets aren't owned by the same accounts", "Object
+tags, if there are any", and "S3 Object Lock retention information, if there
+is any" ([replication-what-is-isnot-replicated](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html)).
 
 **NOT replicated:**
-- Objects that **predate the rule**. These require S3 Batch Replication (b.5).
-- **Lifecycle actions.** Lifecycle is not replicated and must be configured
-  independently on the destination bucket. A destination whose objects never
+- Objects that **predate the rule**: "Live replication doesn't replicate any
+  objects that existed in the bucket before you set up replication"
+  ([replication](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html)).
+  These require S3 Batch Replication (b.5).
+- **Lifecycle actions.** The page lists "Actions performed by lifecycle
+  configuration" as not replicated, and "If you want the same lifecycle
+  configuration applied to both the source and destination buckets, enable the
+  same lifecycle configuration on both." So a destination whose objects never
   transition or expire is a missing destination lifecycle configuration, not a
   replication fault.
 - Objects in **Glacier Flexible Retrieval, Deep Archive or the
@@ -43,52 +57,65 @@ configured), object tags, Object Lock retention, and legal hold.
   Replication](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html):
   "Batch Replication isn't supported for objects that are stored in the S3
   Glacier Flexible Retrieval and S3 Glacier Deep Archive storage classes."
-- An object that **is itself a replica** does not replicate onward by default.
+- An object that **is itself a replica** does not replicate onward by default:
+  the page lists "Objects in the source bucket that are replicas that were
+  created by another replication rule", and says "To replicate objects that are
+  replicas, use Batch Replication."
 
-**Misconception check - SSE-C objects DO replicate.** SSE-C replication is
-automatic, needs no additional permissions and no special configuration. If
+**Misconception check - SSE-C objects DO replicate.** "S3 Replication
+supports objects that are encrypted with SSE-C", and "There aren't additional
+SSE-C permissions beyond what are currently required for replication."
+([replication-config-for-kms-objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-config-for-kms-objects.html)). If
 SSE-C objects are not replicating, the encryption type is **not** the cause;
-apply the standard branches (filter match, versioning, rule status, role, KMS).
+apply the standard branches (filter match, versioning, rule status, role, AWS Key Management Service (AWS KMS)).
 
-**Object Lock replication** requires a token in the replication configuration
-plus `s3:GetObjectRetention` and `s3:GetObjectLegalHold` on the source. The
-console does not support it, so it must be configured through the CLI with
-`--token`.
+**Object Lock replication:** "If the source bucket has S3 Object Lock
+enabled, the destination buckets must also have S3 Object Lock enabled", and
+"To enable replication on a bucket that has Object Lock enabled, you must use
+the AWS Command Line Interface, REST API, or AWS SDKs"
+([replication-requirements](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html)).
 
 ### (b.3) The branch walk
 
-1. **Versioning** - replication requires versioning enabled on source and
-   destination. If off, no replication occurs.
+1. **Versioning** - "Both source and destination buckets must have versioning
+   enabled." (replication-requirements).
 2. **Rule status and filter** - is the matching rule `Enabled` (not
    `Disabled`)? Does its filter (prefix or tag) actually match the objects in
    question?
-3. **Replication IAM role** - the role in the configuration must be assumable by
-   S3 and grant read on source plus replicate on destination. A broken role
-   stalls everything.
+3. **Replication AWS Identity and Access Management (IAM) role** - the role in the configuration must be assumable by
+   S3 and grant read on source plus replicate on destination: "The trust policy
+   identifies which principal identities can assume the IAM role. The
+   permissions policy specifies which actions the IAM role can perform"
+   ([setting-repl-config-perm-overview](https://docs.aws.amazon.com/AmazonS3/latest/userguide/setting-repl-config-perm-overview.html)). Read its trust
+   policy and permissions by the role row of (i) in cross-family-checks.md.
 4. **Destination ownership and KMS** - for a cross-account destination, check the
    destination bucket policy and owner override. If either side uses SSE-KMS,
    the configuration needs `SourceSelectionCriteria` (`SseKmsEncryptedObjects`)
    and a `ReplicaKmsKeyID`, and the replication role needs decrypt on the source
    key and encrypt on the destination key.
-   **The KMS encryption context depends on Bucket Keys:** with S3 Bucket Keys
-   enabled the encryption context is the **bucket** ARN; with Bucket Keys
-   disabled it is the **object** ARN. A `kms:EncryptionContext` condition
-   written for one and evaluated under the other denies.
-5. **Existing objects** - rules act only on objects written AFTER the rule was created;
-   existing objects require S3 Batch Replication. "Existing objects did not
-   replicate" is almost always this; the fix is Batch Replication (b.5).
+   **The KMS encryption context depends on Bucket Keys:** "When an S3 Bucket
+   Key is enabled for the source or destination bucket, the encryption context
+   will be the bucket's Amazon Resource Name (ARN), not the object's ARN"
+   (replication-config-for-kms-objects), so a `kms:EncryptionContext` condition
+   written for the object ARN does not match then.
+5. **Existing objects** - "Live replication doesn't replicate any objects that
+   existed in the bucket before you set up replication" (replication); for
+   "existing objects did not replicate", the fix is Batch Replication (b.5).
 6. **Delete markers** - resolve with the V1/V2 table in (b.1) rather than
    guessing at a default.
-7. **RTC, metrics, and whether "slow" is a defect** - Replication Time Control
-   commits to **99.9% of objects within 15 minutes** (design target 99.99%).
-   That commitment does **not** apply when the source request rate exceeds the
-   S3 performance guidelines, or when the replication transfer rate exceeds the
-   default **1 Gbps** quota (adjustable through Service Quotas). Destinations
-   per source bucket and rules per bucket also have documented ceilings. Use
+7. **RTC, metrics, and whether "slow" is a defect** - "S3 RTC replicates most
+   objects that you upload to Amazon S3 in seconds, and 99.9 percent of those
+   objects within 15 minutes." The SLA "doesn't apply to time periods when
+   Amazon S3 performance guidelines on requests per second are exceeded", nor
+   "during time periods where your replication data transfer rate exceeds the
+   default 1 gigabit per second (Gbps) quota", which can be raised through
+   "Service Quotas"
+   ([replication-time-control](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html)). Use
    `ReplicationLatency` and `BytesPendingReplication` /
    `OperationsPendingReplication` to tell **stalled** (flat-high pending,
    latency climbing, likely role/KMS/permission break) from **behind** (pending
-   draining, latency within norms, likely a burst or a quota ceiling).
+   draining, latency within norms, likely a burst or a quota ceiling). These
+   two readings are this skill's rule of thumb, not an AWS definition.
 
 ### (b.4) Cross-family consequence: a replication backlog blocks lifecycle
 
@@ -108,10 +135,18 @@ the job, so check both:
 
 | Role | Needs |
 |---|---|
-| Batch Operations role | `s3:PutObject` on the report bucket, read on the manifest, and `s3:InitiateReplication` |
+| Batch Operations role | `s3:InitiateReplication`, `s3:GetObject` and `s3:GetObjectVersion` on the manifest, and `s3:PutObject` on the completion report bucket, as the example policies of [s3-batch-replication-policies](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-policies.html) grant |
 | Replication role | The same source-read, destination-write, and KMS permissions as live replication |
 
-**The status filter is the design of the job.** Choose deliberately:
+Read both roles by the role row of (i) in cross-family-checks.md. The job
+status reads (`s3:DescribeJob`, `s3:ListJobs`) are not in the default role:
+ask for the job status and the completion report.
+
+**The status filter is the design of the job.** With it, "the generated
+manifest includes only source bucket objects that have one of the specified
+Replication statuses", from "COMPLETED | FAILED | REPLICA | NONE"
+([JobManifestGeneratorFilter](https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_JobManifestGeneratorFilter.html)).
+The use of each value below is this skill's guidance:
 
 | `ObjectReplicationStatuses` value | Replicates |
 |---|---|
@@ -125,7 +160,8 @@ to replicate all objects (no matter their ObjectReplicationStatus) in your
 manifest that match the rules in your replication configuration, except for
 certain objects that aren't replicated by default."
 
-**The four job errors worth naming, each with a distinct fix:**
+**Four job errors to name, each with a distinct fix** (this skill's table;
+the quoted cells are from the pages named):
 
 | Symptom | Cause and fix |
 |---|---|
@@ -141,10 +177,12 @@ Intelligent-Tiering objects that are stored in the Archive Access or Deep
 Archive Access storage tiers, you must first initiate a restore request and
 wait until the objects are moved to the Frequent Access tier."
 
-**Two operational constraints:** the manifest must live in the **same region as
-the source bucket**, and **pause lifecycle for the duration** of the job, because
-lifecycle acting concurrently can remove a delete marker before all versions
-replicate and leave the two buckets divergent.
+**Two operational constraints** (page quoted in (b.2)): "The generated manifest
+must be stored in the same AWS Region as the source bucket.", and "If you have
+S3 Lifecycle configured for your bucket, we recommend disabling your lifecycle
+rules while the Batch Replication job is active", because "Batch Replication
+might replicate the delete marker to the destination bucket before replicating
+the object versions".
 
 **Fix output:** the specific rule plus the missing permission, key, or
 criterion; or a Batch Replication job specification (status filter, manifest

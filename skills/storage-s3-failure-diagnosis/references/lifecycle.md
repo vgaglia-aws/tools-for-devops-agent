@@ -121,12 +121,12 @@ unless another page is named.
   bucket-level action, the object ARN of layer 3, the bucket policy allow of
   layer 6 for a bucket-level action, the `s3:ListBucket` reading of layer 13,
   and the standard row, the `/object/<key>` suffix and the
-  `s3:DataAccessPointAccount` key of (a.4 in access-denied.md). Recommend no policy change for a
+  `s3:DataAccessPointAccount` key of (a.4 in access-points-requester-pays-grants.md). Recommend no policy change for a
   bucket-level action from another account. For object-level access from
   another account, the pages quoted here do not say whether both sides must
   allow, so name the caller's identity policy and the bucket policy as
   candidates, as (a.3 in access-denied.md) does for an unread caller policy. Layers 9, 11 and 12,
-  and the Multi-Region and Object Lambda rows of (a.4 in access-denied.md), name features the
+  and the Multi-Region and Object Lambda rows of (a.4 in access-points-requester-pays-grants.md), name features the
   **Actions** list says directory buckets do not support, and layers 1 and 7
   take the bucket's settings from the last quote. Name the bucket type and these differences,
   judge the `s3express:` action, any `s3express:SessionMode` condition and any

@@ -6,7 +6,7 @@
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html
 - How Amazon S3 authorizes a request:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/how-s3-evaluates-access-control.html
-- IAM policy evaluation logic:
+- AWS Identity and Access Management (IAM) policy evaluation logic:
   https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
 - Guidelines for using the available access policy options:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-policy-alternatives-guidelines.html
@@ -50,7 +50,7 @@
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-failure-codes.html
 - Troubleshooting S3 Batch Operations:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-batch-operations.html
-- Managing Object Lock (replication token):
+- Managing Object Lock:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-managing.html
 - Managing your storage lifecycle:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html
@@ -107,7 +107,7 @@
   https://docs.aws.amazon.com/AmazonS3/latest/API/API_RestoreObject.html
 - DeleteObjects API reference:
   https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObjects.html
-- AWS KMS request quotas (SSE-KMS uploads and downloads):
+- AWS Key Management Service (AWS KMS) request quotas (SSE-KMS uploads and downloads):
   https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html
 - Retry behavior in the AWS SDKs and Tools Reference Guide:
   https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html
@@ -123,5 +123,76 @@
   https://docs.aws.amazon.com/awscloudtrail/latest/APIReference/API_LookupEvents.html
 - AWS Health Dashboard (service events):
   https://health.aws.amazon.com/health/status
-- AWS Ops Agent CLI onboarding guide (the Agent Space role and its managed policy):
+- AWS Ops Agent (formerly AWS DevOps Agent) CLI onboarding guide (the Agent Space role and its managed policy):
   https://docs.aws.amazon.com/devopsagent/latest/userguide/getting-started-with-aws-devops-agent-cli-onboarding-guide.html
+
+Pages the reference files quote, not listed above:
+
+- DescribeVpcEndpoints:
+  https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeVpcEndpoints.html
+- VpcEndpoint:
+  https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_VpcEndpoint.html
+- GetBucketRequestPayment:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketRequestPayment.html
+- GetMultiRegionAccessPoint:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_GetMultiRegionAccessPoint.html
+- JobManifestGeneratorFilter:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_JobManifestGeneratorFilter.html
+- ListAccessPoints:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_ListAccessPoints.html
+- ListAccessPointsForObjectLambda:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_ListAccessPointsForObjectLambda.html
+- ListMultiRegionAccessPoints:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_ListMultiRegionAccessPoints.html
+- Downloading objects from Requester Pays buckets:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/ObjectsinRequesterPaysBuckets.html
+- Configuring Requester Pays on a bucket:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysExamples.html
+- Using server-side encryption with AWS KMS keys (SSE-KMS):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html
+- Request access to Amazon S3 data through S3 Access Grants:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-credentials.html
+- S3 Access Grants and corporate directory identities:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-directory-ids.html
+- Create grants:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-grant-create.html
+- Register a location:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-location-register.html
+- How Amazon S3 handles conflicts in lifecycle configurations:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-conflicts.html
+- Locking objects with Object Lock:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-overview.html
+- Requirements and considerations for replication:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html
+- Download and upload objects with presigned URLs:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html
+- Role:
+  https://docs.aws.amazon.com/IAM/latest/APIReference/API_Role.html
+- User:
+  https://docs.aws.amazon.com/IAM/latest/APIReference/API_User.html
+- Permissions boundaries for IAM entities:
+  https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- Cross-account policy evaluation logic:
+  https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html
+- Policy evaluation for requests within a single account:
+  https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html
+- How AWS enforcement code logic evaluates requests to allow or deny access:
+  https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html
+- AssumeRole:
+  https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- AIDevOpsAgentAccessPolicy:
+  https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AIDevOpsAgentAccessPolicy.html
+- DescribeKey:
+  https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html
+- GetKeyPolicy:
+  https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyPolicy.html
+- KeyMetadata:
+  https://docs.aws.amazon.com/kms/latest/APIReference/API_KeyMetadata.html
+- DescribePolicy:
+  https://docs.aws.amazon.com/organizations/latest/APIReference/API_DescribePolicy.html
+- Actions, resources, and condition keys for Amazon S3:
+  https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazons3.html
+- Configuring IAM policies for using access points:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-policies.html
+- Setting up permissions for live replication:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/setting-repl-config-perm-overview.html

@@ -30,7 +30,7 @@ This skill covers four families of S3 failures:
   ListObjectsV2, HeadObject). Where a diagnosis needs object-level state, emit a
   **customer-run command** in the recommendation instead.
 - **Read-only.** Only Get/List/Describe/Lookup calls. Never call any
-  Put/Delete/Update S3 or IAM operation.
+  Put/Delete/Update S3 or AWS Identity and Access Management (IAM) operation.
 - **Recommend, do not execute.** The report tells the user exactly what to
   change; the skill does not make the change.
 
@@ -38,7 +38,7 @@ This skill covers four families of S3 failures:
 
 Use this skill when a user reports an active S3 failure in one of the four
 families: a 403 (or the enhanced error clause naming the denying policy type), a
-Block Public Access, KMS, Access Grants, access point or Requester Pays denial;
+Block Public Access, AWS Key Management Service (AWS KMS), Access Grants, access point or Requester Pays denial;
 replication stalled, existing objects not replicated, delete markers not
 propagating, or a failed Batch Replication job; a lifecycle rule not
 transitioning or expiring, or object count rising after expiration; 503
@@ -50,16 +50,17 @@ object), non-S3 services, billing questions, or requests to actually apply a fix
 For a Bedrock or SageMaker call that fails on permissions, including an execution
 role that cannot reach S3, use `aiml-access-diagnostics` for the authorization
 chain: it traces caller identity, `iam:PassRole`, trust policy, role permissions,
-resource policies and SCPs. Use this skill for the S3 side of a denial from any
+resource policies and service control policies (SCPs). Use this skill for the S3 side of a denial from any
 caller, that role included: that skill does not check Block Public Access, Object
 Ownership and ACLs, or access point and VPC endpoint policies.
 
 ## Reference map
 
-The decision trees and lookup tables live in six files under `references/`. Load only the
+The decision trees and lookup tables live in seven files under `references/`. Load only the
 file and section the current step needs:
 
 - Load [references/access-denied.md](references/access-denied.md) section (a) Access-Denied when the family is access-denied; read (a.0) first when the user quotes an error message.
+- Load [references/access-points-requester-pays-grants.md](references/access-points-requester-pays-grants.md) sections (a.4) to (a.7) when the access-denied walk reaches access points, Requester Pays or S3 Access Grants, or the error is a 400 with a public ACL.
 - Load [references/replication.md](references/replication.md) section (b) Replication when the family is replication; read (b.5) when a Batch Replication job failed.
 - Load [references/lifecycle.md](references/lifecycle.md) section (c) Lifecycle when the family is lifecycle; read (c.5) when objects under 128 KB stop transitioning and (c.6) when a transition never fires or minimum storage durations matter. Read its (c.2) for any family when the bucket is a directory bucket.
 - Load [references/request-rate-and-500.md](references/request-rate-and-500.md) section (d) Request-Rate when the family is request-rate; read (d.1) for a 500 or an Expedited restore 503, (d.2) for other 503s.
@@ -89,13 +90,13 @@ family. Load [assets/sample-s3-context.json](assets/sample-s3-context.json) only
 when the user attaches context or the input fields are unclear; it shows the
 context shape.
 
-- **access-denied:** 403, AccessDenied, "denied", policy, ACL, Block Public Access, KMS decrypt, Access Grants, `s3:GetDataAccess`, access point, Requester Pays; also a **400** carrying a public-ACL header or grant (`x-amz-acl: public-read`) while BPA rejects public ACLs.
+- **access-denied:** 403, AccessDenied, "denied", policy, ACL, Block Public Access, KMS decrypt, Access Grants, `s3:GetDataAccess`, access point, Requester Pays; also a **400** carrying a public-ACL header or grant (`x-amz-acl: public-read`) while Block Public Access (BPA) rejects public ACLs.
 - **replication:** replica, "not replicating", stalled, pending, ReplicationLatency, delete marker not propagating, Batch Replication job failed.
 - **lifecycle:** transition, expiration, Standard-IA, Glacier, Intelligent-Tiering, "not moving/expiring", object count went up.
 - **request-rate:** 503, SlowDown, "reduce your request rate", throttle, hot prefix; and **500 InternalError**, judged against the SLA in Step 3 before calling it transient.
 
-**For access-denied, the FIRST action is to read the error message.** Since
-August 2024 S3 emits an enhanced 403 whose `because <context>` clause names the
+**For access-denied, the FIRST action is to read the error message.** S3
+emits an enhanced 403 whose `because <context>` clause names the
 denying policy type: `no <policy type> allows the <action> action` is an
 implicit deny at that layer, and `with an explicit deny in a <policy type>` is
 an explicit deny. Match it against the thirteen-clause table in section (a.0 in access-denied.md)
@@ -136,22 +137,15 @@ doubt, collect the full access-denied set:
   `GetObjectLockConfiguration`, `GetBucketLocation`, `GetAccessPoint`,
   `GetAccessPointPolicy`. Some IAM action names differ from the API names: load
   section (i) in cross-family-checks.md before writing or checking a policy.
-- **Optional reads.** On a general purpose bucket, two reads are not granted under
-  the default agent role; a deployment can grant them (see (i) in cross-family-checks.md). On an access-denied diagnosis,
-  call `GetBucketRequestPayment` when Requester Pays could explain the denial,
-  and `ListAccessPoints` when access points matter and none is named. When
-  `GetBucketRequestPayment` succeeds, apply the Payer reading in
-  (a.5 in access-denied.md). Read a `ListAccessPoints` result, empty or not, by the
-  ListAccessPoints reading in (a.4). If a call
-  is refused: for `s3:GetBucketRequestPayment`, Requester Pays is
-  undetermined, so name the header rule fix in (a.5) for the failing
-  request as a candidate, not a confirmed finding; for
-  `s3:ListAccessPoints`, access points cannot be enumerated, so ask for the
-  access point name; a named standard access point is then read or asked for by
-  the access point owner rule in (a.4), and a Multi-Region or Object
-  Lambda Access Point as (a.4) says. A further set of
-  layers is not read by this skill; the list and the ask-or-mark rule are at
-  the end of (a.3).
+- **Policy reads.** Read the KMS key policy, key state and grants, the
+  caller's, replication role's and Batch Operations role's policies and
+  boundary, the VPC endpoint policy, and SCPs and resource control policies (RCPs) where allowed, by the
+  policy reads of (i) in cross-family-checks.md; the end of (a.3) in
+  access-denied.md says what to ask for instead.
+- **Optional reads.** On a general purpose bucket, `GetBucketRequestPayment` and
+  `ListAccessPoints` are not granted under the default agent role. On an
+  access-denied diagnosis, call each when the "Call it when" column of (i) in cross-family-checks.md says,
+  and when a call is refused apply its "If the call is refused" column.
   State that each unread or refused check was not performed instead of
   implying it passed.
 - **Replication schema version.** A rule with a top-level `Prefix` is **V1**; a
@@ -182,9 +176,10 @@ section, not from memory. On a directory bucket, (c.2 in lifecycle.md) says whic
 tree do not hold. Any single explicit deny wins, and any missing allow across
 the chain is an implicit deny.
 
-- **access-denied:** walk (a.0 in access-denied.md) to (a.7) in order: the enhanced error clause
-  first, then the evaluation order in which Block Public Access runs ahead of the
-  policy chain (and can surface as a resource-based-policy clause), the
+- **access-denied:** walk (a.0 in access-denied.md) to (a.3), then (a.4 in
+  access-points-requester-pays-grants.md) to (a.7), in order: the enhanced error clause
+  first, then Block Public Access ahead of the policies (it can surface as a
+  resource-based-policy clause) and the policy steps (a.1), the
   same-account rule, the layer walk (a.3) and the masked 404.
 - **replication:** record the configuration schema version (b.1 in replication.md) before judging
   delete markers; then what replicates and what does not (b.2), the branch walk

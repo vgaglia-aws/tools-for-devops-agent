@@ -22,8 +22,12 @@ the **average** of those intervals across the billing cycle. A single interval
 above the threshold is not a breach. Judge a sustained rate, or a trend that
 would break the monthly average.
 
-Plus an orthogonal rule: a **reproducible** 500 (the same object returning 500
-consistently) is worth raising **regardless of rate**.
+Plus an orthogonal rule, this skill's own (no saved AWS page states it): a
+**reproducible** 500 (the same object returning 500 consistently) is worth
+raising **regardless of rate**. AWS says: "If you continue to receive a high
+amount of 5xx status error rates, then contact AWS Support. Include multiple
+Amazon S3 request ID pairs for requests that fail with a 5xx status error
+code." ([http-5xx-errors-s3](https://repost.aws/knowledge-center/http-5xx-errors-s3)).
 
 Severity mapping:
 
@@ -84,7 +88,7 @@ and 6.
    general actions for 5xx errors (a retry mechanism, a gradual increase in
    request rates, distributing objects across multiple prefixes, and monitoring
    5xx responses), and none is specific to cross-Region bandwidth.
-5. **AWS KMS request quota.** [Request quotas (AWS KMS Developer
+5. **AWS Key Management Service (AWS KMS) request quota.** [Request quotas (AWS KMS Developer
    Guide)](https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html):
    "These requests count toward your quota, so AWS KMS throttles the requests if
    you exceed a combined total of 5,500 (or 10,000 or 50,000 depending upon your

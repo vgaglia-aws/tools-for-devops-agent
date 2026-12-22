@@ -24,7 +24,34 @@
       "Effect": "Allow",
       "Action": [
         "s3:GetAccessPoint",
-        "s3:GetAccessPointPolicy"
+        "s3:GetAccessPointPolicy",
+        "s3:GetMultiRegionAccessPoint",
+        "s3:GetMultiRegionAccessPointPolicy",
+        "s3:GetAccessPointForObjectLambda",
+        "s3:GetAccessPointPolicyForObjectLambda",
+        "s3:GetAccessGrantsLocation"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PolicyReadsWithinAgentBaseline",
+      "Effect": "Allow",
+      "Action": [
+        "kms:DescribeKey",
+        "kms:GetKeyPolicy",
+        "kms:ListGrants",
+        "iam:GetRole",
+        "iam:ListRolePolicies",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies",
+        "iam:GetPolicy",
+        "iam:GetPolicyVersion",
+        "iam:GetUser",
+        "iam:GetUserPolicy",
+        "iam:GetGroupPolicy",
+        "ec2:DescribeVpcEndpoints",
+        "organizations:ListPoliciesForTarget",
+        "organizations:DescribePolicy"
       ],
       "Resource": "*"
     },

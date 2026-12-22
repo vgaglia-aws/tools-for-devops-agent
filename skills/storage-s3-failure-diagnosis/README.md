@@ -15,21 +15,21 @@ decision tree, assigns a severity, and emits a shareable Markdown diagnosis repo
 The four families:
 
 1. **Access-denied (403, plus the 400 public-ACL case)** - reads the enhanced 403
-   context clause first (it names the denying policy type), then walks the layers
-   in the order S3 actually evaluates them: Block Public Access as a pre-check,
-   VPC endpoint policy, the caller's account policies together (identity policy,
-   permissions boundary, session policy, SCP), the bucket owner's explicit deny,
-   then the resource owner's allow. Covers ACL / Object Ownership, KMS by
+   context clause first (it names the denying policy type), then checks Block
+   Public Access ahead of the policies and walks every layer: the VPC endpoint
+   policy, the caller's identity policy, permissions boundary, session policy and
+   service control policy (SCP), resource control policies, the bucket owner's
+   explicit deny and the resource owner's allow. Covers ACL / Object Ownership, AWS Key Management Service (AWS KMS) by
    operation (full key ARN, not an alias, cross-account), Object Lock, access
    points (all three requirements and the three ARN shapes), Requester Pays,
    **S3 Access Grants** (`s3:GetDataAccess`, not `s3:GetObject`), and the masked
    404. For a directory bucket, see `references/lifecycle.md` section
    (c.2).
 2. **Replication failures and stalls** - the V1 vs V2 configuration schema and its
-   opposite delete-marker defaults, rule status, IAM role, destination ownership +
+   opposite delete-marker defaults, rule status, AWS Identity and Access Management (IAM) role, destination ownership +
    KMS (including the Bucket-Keys-dependent encryption context), what does and
-   does not replicate (lifecycle actions do not; SSE-C does), Object Lock's
-   `--token`, RTC's 15-minute commitment and its carve-outs, and a full **Batch
+   does not replicate (lifecycle actions do not; SSE-C does), Object Lock
+   replication, S3 Replication Time Control (S3 RTC)'s 15-minute commitment and its carve-outs, and a full **Batch
    Replication** module (two IAM roles, the status filter, the four job errors,
    restore-before-replicate). For a directory bucket, see
    `references/lifecycle.md` section (c.2).
@@ -109,25 +109,34 @@ trigger conditions.
   GetBucketReplication, GetBucketLifecycleConfiguration,
   GetObjectLockConfiguration, GetBucketLocation, GetAccessPoint,
   GetAccessPointPolicy. For five of these the IAM action name differs from the API
-  name; `references/cross-family-checks.md` section (i) carries the mapping. The default
-  agent role also grants the Multi-Region and Object Lambda Access Point
-  configuration, policy and policy status reads (not their list calls,
-  `ListMultiRegionAccessPoints` and `ListAccessPointsForObjectLambda`), but the
-  skill does not call them: it asks for their configuration and policy.
+  name; `references/cross-family-checks.md` section (i) carries the mapping. The skill
+  also reads a named Multi-Region or Object Lambda Access Point and its policy,
+  which the default agent role grants (not their list calls,
+  `ListMultiRegionAccessPoints` and `ListAccessPointsForObjectLambda`, which the
+  skill does not call).
+- **IAM, AWS KMS, Amazon EC2 and AWS Organizations:** the policy reads of
+  `references/cross-family-checks.md` section (i), all in the default agent role: the
+  KMS key policy, key state and grants; an IAM role's or user's policies and
+  permissions boundary (a user's policy lists are not in the default role, so
+  the skill reads a user's or group's inline policy only by name); VPC endpoint
+  policies; and SCPs and resource control policies (RCPs), which AWS Organizations answers only for the
+  management account or a delegated administrator. The skill asks the user
+  for what a refused read, another account or a read outside the default role
+  leaves out.
   **Not available under the default agent role:** `GetBucketRequestPayment` and
   `ListAccessPoints`, and, on a directory bucket, the reads that
   `references/lifecycle.md` section (c.2) describes. On an access-denied diagnosis the skill calls
   `GetBucketRequestPayment` when Requester Pays could explain the denial, and
   `ListAccessPoints` when access points matter and none is named. When
   `GetBucketRequestPayment` is refused, Requester Pays is undetermined and the
-  skill names the header rule fix in `references/access-denied.md` section (a.5)
+  skill names the header rule fix in `references/access-points-requester-pays-grants.md` section (a.5)
   for the failing request as a candidate fix. When
   `ListAccessPoints` is refused, access points cannot be *enumerated* and the
   skill asks for the access point name (a named standard access point in an
   account the agent can read is still fully inspectable). A
   `ListAccessPoints` result, empty or not, can miss the access point that
   applies; the skill reads it by the ListAccessPoints reading in
-  `references/access-denied.md` section (a.4). See the runtime-permission table in
+  `references/access-points-requester-pays-grants.md` section (a.4). See the runtime-permission table in
   `references/cross-family-checks.md` section (i).
 - **CloudTrail:** LookupEvents filtered on errorCode=AccessDenied. Note that on
   a general purpose bucket **lifecycle actions never appear in CloudTrail** - use
@@ -156,7 +165,10 @@ Support will ask for.
 ## Files
 
 - `SKILL.md` - the skill definition and 5-step procedure (plus Step 4b).
-- `references/access-denied.md` - decision tree (a), access-denied (403).
+- `references/access-denied.md` - decision tree (a), access-denied (403), sections (a.0)
+  to (a.3).
+- `references/access-points-requester-pays-grants.md` - the rest of the access-denied tree: access points,
+  Requester Pays, S3 Access Grants and the 400 public-ACL case, (a.4) to (a.7).
 - `references/replication.md` - decision tree (b), replication and Batch Replication.
 - `references/lifecycle.md` - decision tree (c), lifecycle, and the directory bucket
   differences for every family (c.2).

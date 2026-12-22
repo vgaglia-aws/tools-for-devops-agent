@@ -39,7 +39,7 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
 - **Objects predating the rule not replicating** is expected, not a fault (b.2 in replication.md).
 - **A destination whose objects never transition or expire** is a missing
   destination lifecycle configuration, not a replication defect (b.2 in replication.md).
-- **RTC "misses" while the source exceeds the S3 request-rate guidelines or the
+- **S3 Replication Time Control (S3 RTC) "misses" while the source exceeds the S3 request-rate guidelines or the
   1 Gbps replication quota** are outside the RTC commitment by definition (b.3 in replication.md).
 
 **Access-denied:**
@@ -91,7 +91,7 @@ answer.
   bucket policy's conditions, meet them and then fix the policy; otherwise, for
   a member account in AWS Organizations, use **centralized root access** with
   **Privileged root actions in member accounts** enabled, from the management
-  account or the delegated administrator for IAM; otherwise the **account root
+  account or the delegated administrator for AWS Identity and Access Management (IAM); otherwise the **account root
   user**. The IAM pages state: "Select **Privileged root actions in member
   accounts** to allow the management account and the delegated administrator
   for IAM to perform certain tasks that require root user credentials"
@@ -137,7 +137,7 @@ operation; whether the issue is new or a regression; and what changed.
 principal ARN; the access method (console, CLI, SDK, or presigned URL); whether
 the caller is same-account, cross-account, or cross-organization; and the full
 set of relevant policies - identity policy, bucket policy, VPC endpoint policy,
-SCP, permissions boundary, session policy, and the KMS key policy.
+service control policy (SCP), permissions boundary, session policy, and the AWS Key Management Service (AWS KMS) key policy.
 
 **Replication:** source and destination bucket and region; the replication
 configuration; example keys not replicating **with their replication status**;
@@ -190,11 +190,37 @@ each when it applies and use the fallback only when the call is refused:
 
 | Read | Call it when | If the call is refused |
 |---|---|---|
-| `s3:GetBucketRequestPayment` | Requester Pays could explain an access-denied failure. When the call succeeds, apply the Payer reading in (a.5 in access-denied.md). | Requester Pays cannot be read. Do not report it as checked. Treat it as undetermined and fall back to the error signal: name the header rule fix in (a.5 in access-denied.md) for the failing request as a candidate rather than a confirmed finding. |
-| `s3:ListAccessPoints` | Access points matter to an access-denied failure and none is named. Read the result, empty or not, by the ListAccessPoints reading in (a.4 in access-denied.md). | Access points cannot be *enumerated*, so ask for the access point name rather than discovering it. `s3:GetAccessPoint` and `s3:GetAccessPointPolicy` **are** granted, so a named standard access point (from the user, or from the ARN in the error or CloudTrail event) is then read or asked for by the access point owner rule in (a.4 in access-denied.md), and for a Multi-Region or Object Lambda Access Point, whose reads the skill does not call, ask for its configuration and policy (a.4 in access-denied.md). |
+| `s3:GetBucketRequestPayment` | Requester Pays could explain an access-denied failure. When the call succeeds, apply the Payer reading in (a.5 in access-points-requester-pays-grants.md). | Requester Pays cannot be read. Do not report it as checked. Treat it as undetermined and fall back to the error signal: name the header rule fix in (a.5 in access-points-requester-pays-grants.md) for the failing request as a candidate rather than a confirmed finding. |
+| `s3:ListAccessPoints` | Access points matter to an access-denied failure and none is named. Read the result, empty or not, by the ListAccessPoints reading in (a.4 in access-points-requester-pays-grants.md). | Access points cannot be *enumerated*, so ask for the access point name rather than discovering it. `s3:GetAccessPoint` and `s3:GetAccessPointPolicy` **are** granted, so a named standard access point (from the user, or from the ARN in the error or CloudTrail event) is then read or asked for by the access point owner rule in (a.4 in access-points-requester-pays-grants.md), and a named Multi-Region or Object Lambda Access Point as (a.4 in access-points-requester-pays-grants.md) says. |
 
 When either call is refused, state that the check was not performed instead of
 implying it passed.
+
+**Policy reads the default role allows.** Checked against
+`AIDevOpsAgentAccessPolicy` version 19, the default version that IAM returned on
+2026-12-22. Make these reads with the agent's own role when the key, role or
+endpoint is in an account the agent can read:
+
+| Row | Read (IAM action) | What it returns, and its limit |
+|---|---|---|
+| KMS | `DescribeKey` (`kms:DescribeKey`), `GetKeyPolicy` (`kms:GetKeyPolicy`), `ListGrants` (`kms:ListGrants`) | `KeyMetadata.KeyState` is "The current status of the KMS key." ([KeyMetadata](https://docs.aws.amazon.com/kms/latest/APIReference/API_KeyMetadata.html)). `GetKeyPolicy` and `ListGrants` take a `KeyId`: "Specify the key ID or key ARN of the KMS key." ([GetKeyPolicy](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyPolicy.html)), so call `DescribeKey` first when you have only an alias: it takes "key ID, key ARN, alias name, or alias ARN" ([DescribeKey](https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html)). |
+| Role | `GetRole` (`iam:GetRole`), `ListRolePolicies` and `GetRolePolicy`, `ListAttachedRolePolicies`, then `GetPolicy` and `GetPolicyVersion` (`iam:` actions of the same names) | For the caller's role, the replication role, the Batch Operations role and an Access Grants location's role. The role object holds `AssumeRolePolicyDocument` and `PermissionsBoundary`, "The ARN of the policy used to set the permissions boundary for the role." ([Role](https://docs.aws.amazon.com/IAM/latest/APIReference/API_Role.html)). |
+| User | `GetUser` (`iam:GetUser`), `GetUserPolicy` (`iam:GetUserPolicy`), `GetGroupPolicy` (`iam:GetGroupPolicy`) | The user object holds `PermissionsBoundary` ([User](https://docs.aws.amazon.com/IAM/latest/APIReference/API_User.html)). Version 19 does not allow `iam:ListUserPolicies`, `iam:ListAttachedUserPolicies`, `iam:ListGroupsForUser`, `iam:ListGroupPolicies` or `iam:ListAttachedGroupPolicies`, so read a user's or group's inline policy only when the user names it, and ask for the rest. |
+| VPC endpoint | `DescribeVpcEndpoints` (`ec2:DescribeVpcEndpoints`) | "The default is to describe all your VPC endpoints." ([DescribeVpcEndpoints](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeVpcEndpoints.html)); `PolicyDocument` is "The policy document associated with the endpoint, if applicable." ([VpcEndpoint](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_VpcEndpoint.html)). Read the policy of each S3 endpoint the request could use. |
+| Organizations | `ListPoliciesForTarget` and `DescribePolicy` (`organizations:` actions of the same names) | "You can only call this operation from the management account or a member account that is a delegated administrator." ([DescribePolicy](https://docs.aws.amazon.com/organizations/latest/APIReference/API_DescribePolicy.html)). From any other account, ask the Organizations administrator for the SCPs and resource control policies (RCPs). |
+
+Version 19 does not allow these reads, so ask the user for what they show:
+`s3:GetAccountPublicAccessBlock` (the account-level Block Public Access
+settings), `iam:SimulatePrincipalPolicy`, `s3:GetAccessPointPolicyStatus`,
+`s3:GetBucketPolicyStatus`, `s3:ListAccessGrants` and
+`s3:ListAccessGrantsLocations`, `s3:DescribeJob` and `s3:ListJobs` (Batch
+Replication job status), `s3:ListBucketVersions`, `s3:GetObject` (so no
+`HeadObject`: the agent cannot see an object's replication status, its
+encryption key or its tags), and `s3:ListBucket` outside the `AWSLogs` prefixes
+that version 19 scopes it to. A session policy is passed in the call that
+creates the session: "You can pass inline or managed session policies to this
+operation" ([AssumeRole](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html)),
+and none of the reads above returns it, so ask for it too.
 
 ---
 
@@ -202,7 +228,7 @@ implying it passed.
 
 | Severity | Meaning | Example |
 |---|---|---|
-| **Critical** | Data exposure risk or total loss of a protected access path; act now. | Bucket policy grants public `s3:GetObject` while BPA is off; or all replication stopped with growing `BytesPendingReplication` on a DR-critical bucket; or a reproducible 500 InternalError on a production read path. |
+| **Critical** | Data exposure risk or total loss of a protected access path; act now. | Bucket policy grants public `s3:GetObject` while Block Public Access (BPA) is off; or all replication stopped with growing `BytesPendingReplication` on a DR-critical bucket; or a reproducible 500 InternalError on a production read path. |
 | **High** | Primary workflow broken for a whole principal or account; no data-loss risk. | Cross-account role fully denied by missing `kms:Decrypt`; replication rule `Disabled` so no new objects replicate; 500 error rate sustained above the applicable SLA threshold (0.1% or 1% by storage class); a large lifecycle backlog blocked by `FAILED` replication and accruing storage cost. |
 | **Medium** | Partial or intermittent failure with a workaround. | 503 SlowDown on one hot prefix while other prefixes succeed; some objects skip a lifecycle transition due to the 128 KB minimum; a moderate blocked-lifecycle backlog behind a replication stall; a directory bucket whose lifecycle cannot expire objects because the S3 Lifecycle service principal lacks the `s3express:CreateSession` ReadWrite grant (c.2 in lifecycle.md). |
 | **Low** | Cosmetic, expected behavior, or config drift with no current impact. | Lifecycle rule "not expiring" because objects have not yet reached the configured age, or because lifecycle latency of days is normal; existing objects not replicated because Batch Replication was never run; 500 InternalError below the SLA threshold and not reproducible (retry with backoff); object count rising after enabling versioned-bucket expiration. |
