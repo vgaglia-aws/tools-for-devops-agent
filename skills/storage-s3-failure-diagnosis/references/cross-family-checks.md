@@ -13,7 +13,8 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
   tighter window, and treat "eligible but not yet processed" as expected. Only
   investigate after several days have passed with a confirmed-correct
   configuration.
-- **The lifecycle clock is the last modified date.** For a current version,
+- **The lifecycle clock is the last modified date, and for a noncurrent
+  version the time the version becomes noncurrent.** For a current version,
   "The value that you specify is the number of days since object creation",
   and "Amazon S3 maintains only the last modified date for each object." The
   page goes on: "If you replace the object, the date changes accordingly.
