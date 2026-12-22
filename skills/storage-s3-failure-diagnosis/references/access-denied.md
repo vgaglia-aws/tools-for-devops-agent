@@ -228,9 +228,16 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
      key." and "The default key policy enables IAM policies."
      ([key-policies](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html)).
      When `GetKeyPolicy` shows only the statement that page names "Allows
-     access to the AWS account and enables IAM policies", the caller's IAM
-     policy or a grant must allow the KMS action ("You can also use IAM
-     policies and grants to control access to the KMS key"), so read both.
+     access to the AWS account and enables IAM policies", read which account
+     the caller is in. That statement "gives the AWS account that owns the KMS
+     key permission to use IAM policies to allow access to all AWS KMS
+     operations on the KMS key"
+     ([key-policy-default](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html)).
+     For a caller in the key's own account, the caller's IAM policy or a grant
+     must allow the KMS action ("You can also use IAM policies and grants to
+     control access to the KMS key", key-policies), so read both. For a caller
+     in another account, see the Cross-account bullet above: the key policy
+     must allow the caller's account too.
    A valid `s3:GetObject` allow still returns 403 when KMS decrypt is denied.
    Read the key policy, key state and grants by the KMS row of (i) in cross-family-checks.md.
 9. **Object Lock** (`GetObjectLockConfiguration`) - a retention period or legal

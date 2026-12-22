@@ -192,6 +192,8 @@ Pages the reference files quote, not listed above:
   https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyPolicy.html
 - Key policies in AWS KMS:
   https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- Default key policy:
+  https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
 - KeyMetadata:
   https://docs.aws.amazon.com/kms/latest/APIReference/API_KeyMetadata.html
 - DescribePolicy:
