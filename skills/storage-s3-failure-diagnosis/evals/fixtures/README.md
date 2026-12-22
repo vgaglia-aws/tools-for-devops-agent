@@ -5,8 +5,8 @@ It builds real S3 failures in a test account, so the `live-` cases in `../evals.
 real buckets.
 
 The deployed resources use workload names (orders app, invoices, nightly batch, catalog) and one
-tag, `Project=s3diag-eval`. Most do not name the failure under test (the exceptions are listed at
-the end of the Scenarios section), because the agent under test
+tag, `Project=s3diag-eval`. Most names do not hint at a result (the ones that do are listed at the
+end of the Scenarios section), because the agent under test
 reads role names, policy names, aliases, rule IDs, Sids, descriptions, tags and the stack template
 itself. This README maps scenarios to resources. The eval tool's skill upload leaves out every file
 under `evals/`, so the agent never receives this folder with the skill; the deployed template is
