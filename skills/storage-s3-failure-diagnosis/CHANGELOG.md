@@ -36,7 +36,7 @@ Initial release.
 - The reference is split into seven files under `references/`, each at most
   30,000 characters; the single reference file (81,993 characters when it was
   split) had come back to the agent as a 3,500-character preview of 74,662
-  characters in the functional runs.
+  characters in the earlier functional runs.
 - Replication: tells V1 from V2 configurations (delete marker replication
   differs between them), lists what does and does not replicate, and covers
   Replication Time Control limits and the Batch Replication roles, manifest and
@@ -110,15 +110,17 @@ Initial release.
   real buckets that the CloudFormation template and files in `evals/fixtures/`
   build in a test account. The skill evaluation tool's structure,
   best-practices and functional results under `evals/` are from runs on
-  2026-12-22 (UTC) on the 26 cases before the `live-` cases were added (18 that
-  should trigger and 8 that should not, 88 assertions). Structure (`evals/structure/structure-tests-results-v7.json`) scored
-  100 (12 of 12 checks passed). Best practices (`evals/best-practices/v8`)
-  scored 100, 94 and 100 in three iterations: BP-03 ("Detailed reference
-  materials must not be in body") failed in iteration 2. Functional
-  (`evals/functional/v12`, three iterations of every case): with the skill
-  available, it loaded in 44 of the 54 runs that should trigger it and in none
-  of the 24 runs that should not. None of the 132 runs started with a reduced
-  context window. In the 54 runs with the skill available the agent passed 228
-  of 264 assertion checks and met the expected output in 49; without the skill
-  it passed 138 of the 262 checks the judge graded (it returned no result for 2
-  of the 4 checks of one run) and met it in 31 of 54.
+  2026-12-22 (UTC); the functional run covers all 35 cases. Structure
+  (`evals/structure/structure-tests-results-v8.json`) scored 100 (12 of 12
+  checks passed). Best practices (`evals/best-practices/v9`) scored 100 in
+  each of three iterations (17 of 17 checks each). Functional
+  (`evals/functional/v13`, three iterations of every case, 186 runs): with the
+  skill available, it loaded in 74 of the 81 runs that should trigger it and in
+  none of the 24 runs that should not. Of the 186 runs, 94 started with a
+  reduced context window, 34 of them among those 81 runs; the skill loaded in
+  32 of those 34 and in 42 of the other 47. In the 81 runs with the skill
+  available the agent passed 327 of 375 assertion checks and met the expected
+  output in 69; without the skill it passed 176 of the 362 checks the judge
+  graded (it graded none of the 10 checks of two runs that gave no final
+  response, and returned no result for 3 checks of a third run) and met it in
+  32 of 81.
