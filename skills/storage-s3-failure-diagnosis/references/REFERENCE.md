@@ -446,8 +446,12 @@ configured), object tags, Object Lock retention, and legal hold.
   independently on the destination bucket. A destination whose objects never
   transition or expire is a missing destination lifecycle configuration, not a
   replication fault.
-- Objects in **Glacier Flexible Retrieval or Deep Archive**. [Replicating
-  existing objects with Batch
+- Objects in **Glacier Flexible Retrieval, Deep Archive or the
+  Intelligent-Tiering archive tiers**. [What does Amazon S3
+  replicate?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html):
+  "You cannot replicate these objects until you restore them and copy them to a
+  different storage class." For Batch Replication, [Replicating existing
+  objects with Batch
   Replication](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html):
   "Batch Replication isn't supported for objects that are stored in the S3
   Glacier Flexible Retrieval and S3 Glacier Deep Archive storage classes."
@@ -469,7 +473,7 @@ console does not support it, so it must be configured through the CLI with
    destination. If off, no replication occurs.
 2. **Rule status and filter** - is the matching rule `Enabled` (not
    `Disabled`)? Does its filter (prefix or tag) actually match the objects in
-   question? A prefix written with a leading slash matches nothing.
+   question?
 3. **Replication IAM role** - the role in the configuration must be assumable by
    S3 and grant read on source plus replicate on destination. A broken role
    stalls everything.
@@ -528,14 +532,16 @@ the job, so check both:
 | `COMPLETED` | Backfill of a newly added destination |
 | `REPLICA` | Pushes replicas onward |
 
-Omitting the filter attempts everything in the manifest, and objects that are
-already replicas fail.
+Without the filter, the page quoted in (b.2) says: "Batch Operations attempts
+to replicate all objects (no matter their ObjectReplicationStatus) in your
+manifest that match the rules in your replication configuration, except for
+certain objects that aren't replicated by default."
 
 **The four job errors worth naming, each with a distinct fix:**
 
 | Symptom | Cause and fix |
 |---|---|
-| Manifest generation found no keys matching the filter | Objects are archived (see Archived objects, below), or the prefix was written with a leading slash |
+| Manifest generation found no keys matching the filter | Candidates: the rule filter, since the page quoted in (b.2) says "The generated manifest doesn't list objects that your rules exclude.", or archived objects (see Archived objects, below) |
 | The job report could not be written | `s3:PutObject` missing on the report bucket for the Batch Operations role |
 | Completed with failures | The per-object completion report carries the real code; look it up in the replication failure-reason reference |
 | Destination object count does not match | Manifest and rule-filter mismatch |
@@ -793,12 +799,11 @@ comparison instead.
   Lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)
   list only "The S3 One Zone-IA storage class to the S3 Glacier Flexible
   Retrieval or S3 Glacier Deep Archive storage classes." The page gives no
-  reason. This is a legal-looking rule that never fires.
+  reason, and does not say what S3 does with a rule that asks for it.
 - **Glacier Instant Retrieval cannot go back to Standard-IA or One Zone-IA.**
   For Glacier Instant Retrieval, the same list gives only "The S3 Glacier Instant
   Retrieval storage class to the S3 Glacier Flexible Retrieval or S3 Glacier
-  Deep Archive storage classes." No supported transition moves an object to a
-  warmer class.
+  Deep Archive storage classes."
 
 **Minimum storage durations** (early deletion or early transition out incurs a
 pro-rated charge for the remainder):
@@ -910,9 +915,10 @@ retrieval capacity available on demand.", "You can also use Standard or Bulk
 retrieval options." and "You can retry the retrieval." Do not route it to
 (d.2).
 
-### (d.2) The six causes of 503 SlowDown and related throttling, with their remedies
+### (d.2) Six causes and candidates of 503 SlowDown and related throttling, with their remedies
 
-Do not stop at hot prefix. Prefix sharding is not the fix for causes 2 to 6.
+Do not stop at hot prefix. Prefix sharding is not the fix for causes 2, 3, 5
+and 6.
 
 1. **Index or partition throttle** (general purpose bucket; directory bucket:
    c.2). [Optimizing
@@ -941,9 +947,10 @@ Do not stop at hot prefix. Prefix sharding is not the fix for causes 2 to 6.
 4. **Cross-Region copy bandwidth.** The article named in cause 2 says S3 might
    send a "503 Slow Down" response "if your requests exceed the bandwidth that's
    available to you to copy across AWS Regions." Relevant when
-   a migration or backfill copies across Regions. The article gives no remedy
-   for this cause beyond its general actions, such as a retry mechanism and a
-   gradual increase in request rate.
+   a migration or backfill copies across Regions. The article lists four
+   general actions for 5xx errors (a retry mechanism, a gradual increase in
+   request rates, distributing objects across multiple prefixes, and monitoring
+   5xx responses), and none is specific to cross-Region bandwidth.
 5. **AWS KMS request quota.** [Request quotas (AWS KMS Developer
    Guide)](https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html):
    "These requests count toward your quota, so AWS KMS throttles the requests if
@@ -967,9 +974,11 @@ Do not stop at hot prefix. Prefix sharding is not the fix for causes 2 to 6.
    "If an application generates high request rates (typically sustained rates
    of over 5,000 requests per second to a small number of objects), it might
    receive HTTP 503 slowdown responses." Prefix sharding does not spread
-   requests for one object. Fix: a cache, from the same page: "If a workload is
-   sending repeated GET requests for a common set of objects, you can use a
-   cache such as Amazon CloudFront or Amazon ElastiCache to optimize
+   requests for one object. Fix: the page's next sentence, "If these errors
+   occur, each AWS SDK implements automatic retry logic using exponential
+   backoff."; and for repeated reads, a cache, from the same page: "If a
+   workload is sending repeated GET requests for a common set of objects, you
+   can use a cache such as Amazon CloudFront or Amazon ElastiCache to optimize
    performance."
 
 **`DeleteObjects`:** the pages above do not say how a `DeleteObjects` request
@@ -989,9 +998,11 @@ optimizing for a new request rate, you will receive HTTP 503 request responses
 temporarily until the optimization completes." For a workload that jumps to its
 peak, the same page advises to "gradually increase your traffic over time
 rather than immediately jumping to peak rates" and, on a 503, to "implement
-retry logic with exponential backoff". The AWS SDKs' standard retry mode "retries failed
-requests using exponential backoff with jitter" ([Retry
-behavior](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html)).
+retry logic with exponential backoff". The SDK [Retry
+behavior](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html)
+page says its standard mode "retries failed requests using exponential backoff
+with jitter", for behavior that, the page says, "requires opting in until it
+becomes the default behavior".
 Always confirm backoff with jitter is implemented before recommending a
 key-scheme change.
 
@@ -1252,6 +1263,8 @@ implying it passed.
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html
 - Replicating existing objects with S3 Batch Replication:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-batch.html
+- What does Amazon S3 replicate?:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html
 - Batch Replication IAM policies:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-batch-replication-policies.html
 - Replication failure reasons:

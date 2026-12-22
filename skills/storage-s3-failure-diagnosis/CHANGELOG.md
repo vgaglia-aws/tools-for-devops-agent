@@ -43,9 +43,10 @@ Initial release.
   AWS pages say differs for each family. The skill makes no S3 read of a
   directory bucket or its access points; it asks the user for the
   configuration the family's checks use.
-- Request rate: covers six causes of 503 SlowDown and related throttling
-  (partition throttle, concurrent requests to the same key, DNS and a single IP
-  address, cross-Region copy bandwidth, the AWS KMS request quota, hot object),
+- Request rate: covers six causes and candidates of 503 SlowDown and related
+  throttling (partition throttle, concurrent requests to the same key, DNS and a
+  single IP address, cross-Region copy bandwidth, the AWS KMS request quota, hot
+  object),
   each cited to an AWS page, tells a `GlacierExpeditedRetrievalNotAvailable` 503
   on an Expedited restore apart from SlowDown, and judges 500 InternalError
   against the published SLA thresholds for each storage class.

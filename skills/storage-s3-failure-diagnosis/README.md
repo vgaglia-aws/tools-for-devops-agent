@@ -43,7 +43,7 @@ The four families:
    general purpose bucket; for a directory bucket, see
    `references/REFERENCE.md` section (c.2)).
 4. **Request-rate throttling (503 SlowDown) and 500 InternalError** - six
-   503 causes with their remedies (per-prefix limits on a general purpose
+   503 causes and candidates with their remedies (per-prefix limits on a general purpose
    bucket, concurrent requests to the same key, DNS and a single IP address,
    cross-Region copy bandwidth, the AWS KMS request quota, hot object), the
    Expedited restore 503 that is not SlowDown, and the published SLA
