@@ -28,11 +28,13 @@ Initial release.
 - The skill reads, with the agent's own role, the policies that
   `AIDevOpsAgentAccessPolicy` version 19 lets it read: the KMS key policy, key
   state and grants, AWS Identity and Access Management (IAM) role and user policies and permissions boundaries, VPC
-  endpoint policies, a named Multi-Region or Object Lambda Access Point, and
-  service control policies (SCPs) and RCPs from the management account or a delegated administrator
-  (`references/cross-family-checks.md` section (i)). It asks the user only when a read
-  is refused, the resource is in another account, or the read is not in that
-  version.
+  endpoint policies, and service control policies (SCPs) and RCPs from the management account or a delegated administrator
+  (`references/cross-family-checks.md` section (i)), and a named Multi-Region or
+  Object Lambda Access Point and its policy
+  (`references/access-points-requester-pays-grants.md` section (a.4)). It asks
+  the user only when a read is refused, the policy, key, role or access point is
+  in an account the agent cannot read, or the read is not in that version. It
+  does not read a cross-account caller's identity policy.
 - The reference is split into seven files under `references/`, each at most
   30,000 characters; the single reference file (81,993 characters when it was
   split) had come back to the agent as a 3,500-character preview of 74,662

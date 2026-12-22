@@ -120,9 +120,12 @@ trigger conditions.
   permissions boundary (a user's policy lists are not in the default role, so
   the skill reads a user's or group's inline policy only by name); VPC endpoint
   policies; and SCPs and resource control policies (RCPs), which AWS Organizations answers only for the
-  management account or a delegated administrator. The skill asks the user
-  for what a refused read, another account or a read outside the default role
-  leaves out.
+  management account or a delegated administrator. The skill makes these reads
+  with the agent's own role when the key, role or endpoint is in an account the
+  agent can read. It asks the user for any read that is refused, any policy,
+  key, role or access point in an account the agent cannot read, and the reads
+  outside the default role. It does not read a cross-account caller's identity
+  policy.
   **Not available under the default agent role:** `GetBucketRequestPayment` and
   `ListAccessPoints`, and, on a directory bucket, the reads that
   `references/lifecycle.md` section (c.2) describes. On an access-denied diagnosis the skill calls
