@@ -266,8 +266,8 @@ Three ways to deploy this skill to your Agent Space.
 An import takes every file under the directory you point it at, and an imported
 directory can hold at most 100 files and 6 MB ([Importing a skill from a
 repository](https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-devops-agent-skills.html#importing-a-skill-from-a-repository),
-Constraints). This directory holds 313 files, 299 of them under `evals/`, and
-about 8 MB, so pointing the import at `skills/storage-s3-failure-diagnosis` is
+Constraints). This directory holds more than 100 files, most of them under
+`evals/`, and more than 6 MB, so pointing the import at `skills/storage-s3-failure-diagnosis` is
 refused (tested 2026-12-04, when the import answered "Repository scope contains
 280 files, exceeds the import limit"). To import, copy the zip file set above (`SKILL.md`, `references/`,
 `assets/` and `automation/iam-policy.json`) into a directory of a repository the
