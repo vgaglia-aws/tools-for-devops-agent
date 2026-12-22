@@ -15,9 +15,9 @@ unnecessary case. Record a suppression as an INFO observation with its reason.
   configuration.
 - **The lifecycle clock is the last modified date.** For a current version,
   "The value that you specify is the number of days since object creation",
-  and "Amazon S3 maintains only the last modified date for each object. ... If
-  you replace the object, the date changes accordingly. Therefore, the creation
-  date is synonymous with the Last modified date." For a noncurrent version it
+  and "Amazon S3 maintains only the last modified date for each object." The
+  page goes on: "If you replace the object, the date changes accordingly.
+  Therefore, the creation date is synonymous with the Last modified date." For a noncurrent version it
   counts "from when the version of the object becomes noncurrent"
   ([intro-lifecycle-rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html)).
   So re-uploading an object, or copying it onto itself (this skill's reading: a
