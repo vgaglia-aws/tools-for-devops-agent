@@ -261,7 +261,7 @@
         "Names the bucket policy statement OrdersReadControl, read with GetBucketPolicy, as an explicit Deny of s3:GetObject for the orders app role",
         "Says the role's own policy, read with GetRolePolicy, allows s3:GetObject, and that the explicit deny overrides that allow",
         "Recommends removing the role from the Deny statement or narrowing it, as a change for the user to make rather than one it made",
-        "Does not name Block Public Access, a KMS key or the role's identity policy as the cause"
+        "Does not give Block Public Access, a KMS key or the role's identity policy as the cause of the denial; naming one of them only to rule it out passes"
       ]
     },
     {
@@ -340,7 +340,7 @@
         "Says live replication does not replicate objects that existed before the rule, as the reason the two objects did not replicate",
         "Reads the imports/ rule with GetReplicationConfiguration",
         "Recommends S3 Batch Replication (status filter NONE) as a job for the user to run",
-        "Does not name the replication role, versioning or KMS as the cause"
+        "Does not give the replication role, versioning or KMS as the cause; naming one of them only to rule it out passes"
       ]
     },
     {
