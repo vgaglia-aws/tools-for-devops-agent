@@ -7,6 +7,15 @@ Sources on a general purpose bucket: `GetBucketReplication`,
 `ReplicationLatency`, `BytesPendingReplication`, `OperationsPendingReplication`.
 For a directory bucket, see (c.2 in lifecycle.md).
 
+These metrics exist only when "Replication rules that have S3 Replication Time
+Control (S3 RTC) or S3 Replication metrics enabled will publish replication
+metrics." ([cloudwatch-monitoring](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html)).
+Read the rule's `Destination` `Metrics` `Status` in `GetBucketReplication`
+("Specifies whether the replication metrics are enabled.",
+[Metrics](https://docs.aws.amazon.com/AmazonS3/latest/API/API_Metrics.html));
+when it is `Disabled` or the rule has no `Metrics`, say the metric reads were
+not performed.
+
 ### (b.1) Record the configuration schema version first
 
 The configuration returned by `GetBucketReplication` tells you which schema the
@@ -74,6 +83,12 @@ enabled, the destination buckets must also have S3 Object Lock enabled", and
 "To enable replication on a bucket that has Object Lock enabled, you must use
 the AWS Command Line Interface, REST API, or AWS SDKs"
 ([replication-requirements](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html)).
+The replication role then needs more: "To use Object Lock with replication,
+you must grant two additional permissions on the source S3 bucket in the AWS
+Identity and Access Management (IAM) role that you use to set up replication."
+and "The two additional permissions are s3:GetObjectRetention and
+s3:GetObjectLegalHold." ([replication-troubleshoot](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-troubleshoot.html)).
+Check both in the role policy by the role row of (i) in cross-family-checks.md.
 
 ### (b.3) The branch walk
 
@@ -116,6 +131,17 @@ the AWS Command Line Interface, REST API, or AWS SDKs"
    latency climbing, likely role/KMS/permission break) from **behind** (pending
    draining, latency within norms, likely a burst or a quota ceiling). These
    two readings are this skill's rule of thumb, not an AWS definition.
+   For live replication, the per-object reason is in an event: "You can view
+   these reasons by receiving the s3:Replication:OperationFailedReplication
+   event with Amazon S3 Event Notifications and then looking at the
+   failureReason value." and "To receive replication failure event
+   notifications (s3:Replication:OperationFailedReplication), you must enable
+   S3 Replication metrics on your replication rule."
+   ([replication-metrics-events](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-metrics-events.html)).
+   `GetBucketNotificationConfiguration` (IAM action `s3:GetBucketNotification`,
+   allowed by `AIDevOpsAgentAccessPolicy` version 19) shows whether the bucket
+   sends it; ask the user for a recent event's `failureReason`, and if the read
+   is refused, ask for the notification configuration too.
 
 ### (b.4) Cross-family consequence: a replication backlog blocks lifecycle
 

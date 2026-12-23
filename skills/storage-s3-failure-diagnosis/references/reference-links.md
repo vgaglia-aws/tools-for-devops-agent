@@ -220,3 +220,9 @@ Pages the reference files quote, not listed above:
   https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBucketMetricsConfigurations.html
 - Troubleshooting versioning (objects with millions of versions):
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-versioning.html
+- Metrics (replication metrics setting):
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_Metrics.html
+- Troubleshooting replication (Object Lock permissions of the replication role):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-troubleshoot.html
+- Receiving replication failure events with Amazon S3 Event Notifications:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-metrics-events.html
