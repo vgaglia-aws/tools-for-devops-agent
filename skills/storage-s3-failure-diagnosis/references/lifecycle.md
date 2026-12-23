@@ -11,14 +11,20 @@ Sources on a general purpose bucket: `GetBucketLifecycleConfiguration`,
 On a directory bucket, go to (c.2) instead: it lists the features directory
 buckets do not support.
 
-**S3 Lifecycle takes no action on current or non-current versions of an object
-whose replication status is `PENDING` or `FAILED`.** When the bucket has a
-replication configuration, check replication health before walking any lifecycle
-branch, because the reported symptom and the root cause are then in different
-families.
+**"When you have both S3 Replication and S3 Lifecycle enabled on a bucket, S3
+Lifecycle blocks expiration and transition actions on objects with PENDING or
+FAILED replication status."** and "This ensures that Lifecycle does not act on
+objects until they have successfully replicated to their destination bucket."
+([lifecycle-and-other-bucket-config](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-and-other-bucket-config.html)).
+When the bucket has a replication configuration, check replication health
+before walking any lifecycle branch, because the reported symptom and the root
+cause are then in different families.
 
-- **`FAILED` does not release the block.** The object stays blocked until it
-  reaches `COMPLETED`, and failed objects do not retry automatically.
+- **`FAILED` does not release the block.** The same page: "Objects with FAILED
+  replication status will continue to incur storage costs past their Lifecycle
+  expiration or transition eligibility date until the replication issue is
+  resolved." and "objects that already have FAILED replication status will not
+  automatically retry".
 - The blocked objects keep **accruing storage cost past their eligibility
   date**. A large blocked backlog is Medium or High by volume, not Low.
 - **The unblock path is to fix the replication cause and then run Batch
@@ -205,7 +211,20 @@ comparison instead.
   transition behavior so that objects smaller than 128KB will transition to S3
   Glacier Flexible Retrieval and S3 Glacier Deep Archive. To do this, use the
   optional x-amz-transition-default-minimum-object-size header in a
-  PutBucketLifecycleConfiguration request."
+  PutBucketLifecycleConfiguration request." The header's values, from the
+  [PutBucketLifecycleConfiguration API
+  reference](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketLifecycleConfiguration.html):
+  "Valid Values: varies_by_storage_class | all_storage_classes_128K", and with
+  varies_by_storage_class "Objects smaller than 128 KB will transition to
+  Glacier Flexible Retrieval or Glacier Deep Archive storage classes." The same
+  page: "Custom filters always take precedence over the default transition
+  behavior." and "This parameter applies to general purpose buckets only. It
+  is not supported for directory bucket lifecycle configurations." (see c.2).
+- **Moving objects now, outside lifecycle:** [Setting the storage class of an
+  object](https://docs.aws.amazon.com/AmazonS3/latest/userguide/sc-howtoset.html):
+  "To change the storage class of an existing object, you make a copy of the
+  object to the same location with a new storage class using the CopyObject
+  operation." Give it as a step for the user, not one you take.
 - **The regression trigger.** The same page: "Configurations created before
   September 2024 retain the previous transition behavior unless you modify
   them. That is, if you create, edit, or delete rules, the default transition

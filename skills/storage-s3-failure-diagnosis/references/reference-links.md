@@ -226,3 +226,9 @@ Pages the reference files quote, not listed above:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-troubleshoot.html
 - Receiving replication failure events with Amazon S3 Event Notifications:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-metrics-events.html
+- PutBucketLifecycleConfiguration (the transition minimum object size header):
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketLifecycleConfiguration.html
+- Setting the storage class of an object:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/sc-howtoset.html
+- Accessing S3 data using credentials vended by S3 Access Grants:
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-get-data.html

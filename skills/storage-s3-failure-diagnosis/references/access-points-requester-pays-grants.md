@@ -232,6 +232,16 @@ pages below give no complete list of causes, so these are not all of them.
   encrypt your data, the following example includes the necessary AWS KMS
   permissions for the IAM role in the policy": `kms:Decrypt` and
   `kms:GenerateDataKey`), or
+- the S3 request is not signed with the vended credentials: "After a grantee
+  obtains temporary credentials through their access grant, they can use these
+  temporary credentials to call Amazon S3 API operations to access your data"
+  ([access-grants-get-data](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-get-data.html)),
+  so ask which credentials signed the failing request, or
+- the vended credentials expired: "The default value is 3600 seconds (1 hour),
+  but the requester (the grantee) can specify a range from 900 seconds (15
+  minutes) up to 43200 seconds (12 hours)." (access-grants-credentials), so
+  ask when the credentials were issued and which `durationSeconds` was
+  requested, or
 - a **READ** grant is being used for a write.
 
 When the user gives the location ID, `GetAccessGrantsLocation`
