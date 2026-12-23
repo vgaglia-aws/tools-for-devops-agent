@@ -18,7 +18,12 @@ Initial release.
 - When no bucket is named, lists buckets and proposes the likely target instead
   of stopping to ask. Asks only for inputs the control plane cannot provide, such
   as the requester ARN, observed request rates or the exact error text.
-- Access-denied: reads the enhanced 403 error context first, then checks Block
+- Access-denied: reads the error code with the message and the enhanced 403
+  error context first. For five codes that return 403 Forbidden for a cause other
+  than a policy (`InvalidObjectState`, `RequestTimeTooSkewed`,
+  `SignatureDoesNotMatch`, `InvalidAccessKeyId` and `AllAccessDisabled`), it
+  names the code's own cause instead of walking the tree; for every other access
+  error, `AccessDenied` included, it checks Block
   Public Access ahead of the policies and walks every layer. Covers S3 Access Grants (`s3:GetDataAccess`), access
   points, Requester Pays and cross-account AWS Key Management Service (AWS KMS) keys.
 - Access-denied also covers resource control policies and Block Public Access
@@ -43,8 +48,9 @@ Initial release.
   differs between them), lists what does and does not replicate, and covers
   Replication Time Control limits and the Batch Replication roles, manifest and
   job errors.
-- Lifecycle: checks the replication-status gate first (lifecycle takes no action
-  on `PENDING` or `FAILED` objects, which keep accruing storage cost) and states
+- Lifecycle: checks the replication-status gate first (lifecycle blocks
+  expiration and transition actions on objects with `PENDING` or `FAILED`
+  replication status, which keep accruing storage cost) and states
   the Object Lock asymmetry beside it: a current version can expire, but a
   noncurrent version under an active retention period or legal hold cannot. Also
   covers the transition conflict precedence, the 128 KB minimum object size for
@@ -112,17 +118,17 @@ Initial release.
   real buckets that the CloudFormation template and files in `evals/fixtures/`
   build in a test account. The skill evaluation tool's structure,
   best-practices and functional results under `evals/` are from runs on
-  2026-12-22 (UTC); the functional run covers all 35 cases. Structure
-  (`evals/structure/structure-tests-results-v8.json`) scored 100 (12 of 12
-  checks passed). Best practices (`evals/best-practices/v9`) scored 100 in
-  each of three iterations (17 of 17 checks each). Functional
-  (`evals/functional/v13`, three iterations of every case, 186 runs): with the
-  skill available, it loaded in 74 of the 81 runs that should trigger it and in
-  none of the 24 runs that should not. Of the 186 runs, 94 started with a
-  reduced context window, 34 of them among those 81 runs; the skill loaded in
-  32 of those 34 and in 42 of the other 47. In the 81 runs with the skill
-  available the agent passed 327 of 375 assertion checks and met the expected
-  output in 69; without the skill it passed 176 of the 362 checks the judge
-  graded (it graded none of the 10 checks of two runs that gave no final
-  response, and returned no result for 3 checks of a third run) and met it in
-  32 of 81.
+  2026-12-23 (UTC); the functional run covers all 35 cases. Structure
+  (`evals/structure/structure-tests-results-v9.json`) scored 100 (12 of 12
+  checks passed). Best practices (`evals/best-practices/v10`) scored 100, 100
+  and 94 in its three iterations (17, 17 and 16 of 17 checks); the check that
+  failed in the third iteration is BP-03, "Detailed reference materials must
+  not be in body". Functional (`evals/functional/v14`, three iterations of
+  every case, 186 runs): with the skill available, it loaded in 75 of the 81
+  runs that should trigger it and in none of the 24 runs that should not. Of
+  the 186 runs, 87 started with a reduced context window, 36 of them among
+  those 81 runs; the skill loaded in 35 of those 36 and in 40 of the other 45.
+  In the 81 runs with the skill available the agent passed 330 of 375
+  assertion checks and met the expected output in 73; without the skill it
+  passed 188 of the 360 checks the judge graded (it graded none of the 15
+  checks of three runs that gave no final response) and met it in 39 of 81.
