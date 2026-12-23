@@ -4,7 +4,7 @@ description: "Run a live diagnostic on an Amazon S3 failure from the bucket's ac
 metadata:
   version: "1.0.0"
   author: vgaglia-aws
-  summary: "Diagnose a live Amazon S3 failure (403, replication, lifecycle, 503 or 500) from the bucket's real configuration and hand back a self-service fix."
+  summary: "Diagnose an Amazon S3 failure (403, replication, lifecycle, 503 or 500) from the bucket's real configuration and hand back a self-service fix."
   aws-devops-agent-skills.agent-types: "CHAT, INCIDENT_RCA"
   aws-devops-agent-skills.aws-services: "Amazon S3"
   aws-devops-agent-skills.technical-domains: "Storage"
@@ -13,7 +13,7 @@ metadata:
 # S3 Failure Diagnosis
 
 Diagnose the most common Amazon S3 failure modes and hand the user precise,
-self-service resolution guidance, so they can fix it themselves without opening a
+self-service guidance, so they can fix it themselves without opening a
 support case.
 This skill covers four families of S3 failures:
 
@@ -25,27 +25,24 @@ This skill covers four families of S3 failures:
 **Operating constraints (read this first):**
 
 - **Control-plane only.** The AWS Ops Agent (formerly AWS DevOps Agent) cannot
-  reach the S3 data plane,
-  so this skill never reads or writes object data (no GetObject, PutObject,
+  reach the S3 data plane, so this skill never reads or writes object data (no GetObject, PutObject,
   ListObjectsV2, HeadObject). Where a diagnosis needs object-level state, emit a
   **customer-run command** in the recommendation instead.
-- **Read-only.** Only Get/List/Describe/Lookup calls. Never call any
-  Put/Delete/Update S3 or AWS Identity and Access Management (IAM) operation.
-- **Recommend, do not execute.** The report tells the user exactly what to
-  change; the skill does not make the change.
+- **Read-only.** Only Get/List/Describe/Lookup calls. Never call any Put/Delete/Update S3 or AWS Identity and Access Management (IAM) operation.
+- **Recommend, do not execute.** The report tells the user exactly what to change; the skill does not make the change.
 
 ## When to Use
 
-Use this skill when a user reports an active S3 failure in one of the four
+Use this skill when a user reports or asks about an S3 failure in one of the four
 families: a 403 (or the enhanced error clause naming the denying policy type), a
 Block Public Access, AWS Key Management Service (AWS KMS), Access Grants, access point or Requester Pays denial;
-replication stalled, existing objects not replicated, delete markers not
+replication stalled or FAILED, existing objects not replicated, delete markers not
 propagating, or a failed Batch Replication job; a lifecycle rule not
-transitioning or expiring, or object count rising after expiration; 503
+transitioning or expiring, rules in conflict, or object count rising after expiration; 503
 SlowDown or 500 InternalError.
 
 Do NOT use this skill for: S3 data-plane content questions (what is inside an
-object), non-S3 services, billing questions, or requests to actually apply a fix.
+object), non-S3 services, billing questions, or requests to apply a fix.
 
 For a Bedrock or SageMaker call that fails on permissions, including an execution
 role that cannot reach S3, use `aiml-access-diagnostics` for the authorization
@@ -76,7 +73,7 @@ file and section the current step needs:
 
 Work through this checklist in order; each step depends on the one before it.
 
-- [ ] Step 1: Classify the failure family and gather inputs. When: a user reports an S3 failure. Output: exactly one family plus its minimum inputs.
+- [ ] Step 1: Classify the failure family and gather inputs. When: a user reports or asks about an S3 failure. Output: exactly one family plus its minimum inputs.
 - [ ] Step 2: Collect the bucket configuration through read-only control-plane APIs. When: the family is known. Output: the configuration per read, with "not configured" and unreadable reads recorded.
 - [ ] Step 3: Walk the family decision tree, suppress false signals, and assign severity. When: the configuration is collected. Output: the root cause (or the top two candidates), the suppressed signals, a severity.
 - [ ] Step 4: Produce the specific fix and self-service guidance. When: a root cause or candidate is named. Output: a review-only change naming the exact policy, rule, or setting.
@@ -91,8 +88,8 @@ when the user attaches context or the input fields are unclear; it shows the
 context shape.
 
 - **access-denied:** 403, AccessDenied, "denied", policy, ACL, Block Public Access, KMS decrypt, Access Grants, `s3:GetDataAccess`, access point, Requester Pays; also a **400** carrying a public-ACL header or grant (`x-amz-acl: public-read`) while Block Public Access (BPA) rejects public ACLs.
-- **replication:** replica, "not replicating", stalled, pending, ReplicationLatency, delete marker not propagating, Batch Replication job failed.
-- **lifecycle:** transition, expiration, Standard-IA, Glacier, Intelligent-Tiering, "not moving/expiring", object count went up.
+- **replication:** replica, "not replicating", stalled, pending, FAILED, ReplicationLatency, delete marker not propagating, Batch Replication job failed.
+- **lifecycle:** transition, expiration, Standard-IA, Glacier, Intelligent-Tiering, "not moving/expiring", conflict, object count went up.
 - **request-rate:** 503, SlowDown, "reduce your request rate", throttle, hot prefix; and **500 InternalError**, judged against the SLA in Step 3 before calling it transient.
 
 **For access-denied, the FIRST action is to read the error message.** S3
@@ -148,9 +145,7 @@ doubt, collect the full access-denied set:
   and when a call is refused apply its "If the call is refused" column.
   State that each unread or refused check was not performed instead of
   implying it passed.
-- **Replication schema version.** A rule with a top-level `Prefix` is **V1**; a
-  rule with a `Filter` is **V2**. The two have opposite delete-marker defaults
-  (b.1 in replication.md).
+- **Replication schema version.** A rule with a top-level `Prefix` is **V1**; a rule with a `Filter` is **V2**. The two have opposite delete-marker defaults (b.1 in replication.md).
 - **CloudTrail:** `LookupEvents` (one lookup attribute, a time window) returns
   management events, not S3 object calls (a.3 in access-denied.md); keep
   `errorCode` `AccessDenied` events. On a general purpose bucket **lifecycle actions do NOT appear in
@@ -160,9 +155,7 @@ doubt, collect the full access-denied set:
 - **CloudWatch:** `5xxErrors`, `4xxErrors`, `ReplicationLatency`,
   `BytesPendingReplication`, `OperationsPendingReplication`, and the
   failed-replication metric to size a blocked backlog.
-- **Service Quotas:** when a finding involves an S3 limit, read the applied
-  quota (`list-service-quotas --service-code s3`, then `get-service-quota`) and
-  report the applied value, the default, and whether it is adjustable.
+- **Service Quotas:** when a finding involves an S3 limit, read the applied quota (`list-service-quotas --service-code s3`, then `get-service-quota`) and report the applied value, the default, and whether it is adjustable.
 
 Record which calls succeeded, which returned "not configured", and which the
 agent's role could not read. A "NoSuchBucketPolicy" or empty PublicAccessBlock is
@@ -205,7 +198,7 @@ examples in section (j) in cross-family-checks.md, and state the evidence that p
 ### Step 4: Produce the specific fix and self-service guidance
 
 Translate the decision-tree outcome into a concrete, minimal recommendation the
-user can act on themselves:
+user can act on:
 
 - Name the exact policy, statement, key policy, rule, or setting that is the root
   cause (for example: "bucket policy statement `DenyUnencrypted` blocks this
@@ -214,17 +207,10 @@ user can act on themselves:
   by full key ARN; set `DeleteMarkerReplication: Enabled` on the V2 rule; run S3
   Batch Replication with `ObjectReplicationStatuses: NONE` for the pre-existing
   backlog; add `ObjectSizeGreaterThan` to override the 128 KB minimum).
-- Present the change as guidance or a snippet to review, never as an executed
-  action.
-- For every **lifecycle** finding, state the two timing facts even when the user
-  did not ask: actions can take days or even weeks, and the clock is the last
-  modified date (for a noncurrent version, (e) in cross-family-checks.md).
-- Where the diagnosis needs object-level state the skill cannot read, hand back a
-  **customer-run command** rather than omitting the step.
-- If the root cause is ambiguous after the tree, list the top 2 candidates with
-  the single next read-only check that disambiguates each, **and state which
-  of `s3:GetBucketRequestPayment` and `s3:ListAccessPoints` was refused, if
-  either was**.
+- Present the change as guidance or a snippet to review, never as an executed action.
+- For every **lifecycle** finding, state the two timing facts even when the user did not ask: actions can take days or even weeks, and the clock is the last modified date (for a noncurrent version, (e) in cross-family-checks.md).
+- Where the diagnosis needs object-level state the skill cannot read, hand back a **customer-run command** rather than omitting the step.
+- If the root cause is ambiguous after the tree, list the top 2 candidates with the single next read-only check that disambiguates each, **and state which of `s3:GetBucketRequestPayment` and `s3:ListAccessPoints` was refused, if either was**.
 - If the case is a **hard stop**, notably a principal locked out by the bucket's
   own policy, say that AWS Support doesn't have access to customer data and can't
   access a bucket policy on the customer's behalf, so a support case will **not**
@@ -268,7 +254,7 @@ Emit a Markdown report named `s3-diagnosis-<bucket>-<YYYY-MM-DD>.md` containing:
 5. Self-service next steps, plus the **escalation-readiness packet** from
    section (h) in cross-family-checks.md whenever any finding is High or Critical or the fix is not
    self-serviceable, framed as "what AWS Support will ask for if you open a
-   case" and pre-filled with everything the diagnosis already knows. **All
+   case" and pre-filled with everything the diagnosis knows. **All
    families:** bucket name and region, AWS account id, a time window in **UTC**
    with the timezone stated, the exact error code and message, the operation,
    whether the issue is new or a regression, and what changed. Then add the

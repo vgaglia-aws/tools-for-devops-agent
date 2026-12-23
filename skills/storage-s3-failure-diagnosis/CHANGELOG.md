@@ -4,10 +4,10 @@
 
 Initial release.
 
-- Diagnoses an active Amazon S3 failure in one of four families: access-denied
+- Diagnoses an Amazon S3 failure, reported or asked about, in one of four families: access-denied
   (403, plus the 400 response to a public ACL under Block Public Access),
   replication failures and stalls including Batch Replication jobs, lifecycle
-  rules that do not transition or expire, and request-rate errors (503 SlowDown
+  rules that do not transition or expire or that conflict, and request-rate errors (503 SlowDown
   and 500 InternalError).
 - Collects the bucket's actual configuration through control-plane, read-only
   APIs, walks a decision tree per family, assigns a severity, and writes a

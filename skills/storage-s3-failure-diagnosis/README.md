@@ -72,10 +72,10 @@ root cause analysis during an active incident.
 
 ## When to use
 
-Use when a user reports 403 Access Denied on a bucket/object/access point, a bucket
+Use when a user reports or asks about 403 Access Denied on a bucket/object/access point, a bucket
 or IAM policy denial, a Block Public Access surprise, a KMS decrypt failure,
 stalled or failing replication, a lifecycle rule not transitioning/expiring
-objects, or 503 SlowDown throttling. See `SKILL.md` "When to Use" for the
+objects, lifecycle rules in conflict, or 503 SlowDown throttling. See `SKILL.md` "When to Use" for the
 trigger conditions.
 
 ## Relationship to other skills
@@ -84,7 +84,7 @@ trigger conditions.
   dimensions (versioning, replication, object lock, encryption, block public
   access, bucket policy, ownership controls, server access logging and static
   website hosting) and produces a rated report. Use it for an S3 resiliency,
-  security or data-protection review; use this skill for an active S3 failure.
+  security or data-protection review; use this skill for an S3 failure, reported or asked about.
 - **aiml-access-diagnostics** diagnoses IAM and access failures for Bedrock and
   SageMaker, including an execution role that cannot reach S3, by tracing caller
   identity, `iam:PassRole`, trust policy, role permissions, resource policies
