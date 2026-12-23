@@ -204,3 +204,13 @@ Pages the reference files quote, not listed above:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-policies.html
 - Setting up permissions for live replication:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/setting-repl-config-perm-overview.html
+- Amazon S3 error codes (Error):
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_Error.html
+- GetObject:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- Key states of AWS KMS keys:
+  https://docs.aws.amazon.com/kms/latest/developerguide/key-state.html
+- Logging AWS KMS API calls with AWS CloudTrail:
+  https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html
+- Restrict access to an Amazon S3 origin (Amazon CloudFront origin access control):
+  https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html

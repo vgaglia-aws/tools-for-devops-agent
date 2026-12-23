@@ -21,6 +21,21 @@ says which of its rules do not hold.
 
 ### (a.0) Read the error message FIRST: enhanced context strings
 
+Read the error code before the message: the [S3 error code list](https://docs.aws.amazon.com/AmazonS3/latest/API/API_Error.html)
+gives HTTP 403 Forbidden for `InvalidObjectState`, `RequestTimeTooSkewed` ("The
+difference between the request time and the server's time is too large."),
+`SignatureDoesNotMatch`, `InvalidAccessKeyId` and `AllAccessDisabled` ("All
+access to this Amazon S3 resource has been disabled. Contact AWS Support for
+further assistance."), and its description of each names a cause other than a
+policy. For `InvalidObjectState`
+on a `GetObject`, [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)
+says of an archived object "before you can retrieve the object you must first
+restore a copy using RestoreObject. Otherwise, this operation returns an
+InvalidObjectState error." The agent cannot read an object's storage class (no
+`HeadObject`, (i) in cross-family-checks.md), so ask the user for it. Walk this
+tree for `AccessDenied`; for the other codes, name the code's own cause from
+that list.
+
 S3 emits an enhanced 403 message whose context "includes the type of policy
 that denied access, the reason for denial, and information about the IAM user
 or role that requested access to the resource" ([troubleshoot-403-errors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html)). This skill
@@ -60,6 +75,13 @@ IgnorePublicAcls S3 Block Public Access setting is applied", and for `with an
 explicit deny in a resource-based policy`, "Also check whether the
 RestrictPublicBuckets S3 Block Public Access setting is applied", so a
 resource-based-policy clause does not prove the bucket policy is at fault.
+
+The same page types two of these settings: "Any denial resulting from the
+IgnorePublicAcls setting is implicit." and "Any denial resulting from the
+RestrictPublicBuckets setting is explicit." ([troubleshoot-403-errors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html)).
+So a RestrictPublicBuckets denial is an explicit deny produced by that setting,
+not by a Deny statement in a policy: read the bucket's Block Public Access, and
+ask for the account's, before you name a bucket policy statement.
 
 Behaviors to encode:
 
@@ -181,7 +203,12 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    for the principal that policy names. An identity policy allow must cover the
    action on the resource ARN (on a general purpose bucket, an object action
    needs the `/*` object ARN, not the bucket ARN; directory bucket:
-   c.2 in lifecycle.md). No explicit deny in any of them or in an SCP
+   c.2 in lifecycle.md). On a general purpose bucket, a `GetObject` that names
+   a version needs another action: "If you include a versionId in your request
+   header, you must have the s3:GetObjectVersion permission to access a
+   specific version of an object. The s3:GetObject permission is not required
+   in this scenario." ([GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)).
+   No explicit deny in any of the caller-account policies or in an SCP
    (the first rule of (a)). Read the caller's policies and boundary by the role and
    user rows of (i) in cross-family-checks.md.
 4. **Resource control policy** - an Organizations RCP attached above the
@@ -199,6 +226,18 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    policy AND the bucket policy. "an IAM principal needs permission from both
    the parent AWS account to which it belongs and the AWS account that owns the
    resource." (how-s3-evaluates-access-control).
+   For an Amazon CloudFront origin with origin access control, [Restrict access
+   to an Amazon S3 origin](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
+   says: "Use an S3 bucket policy to allow the CloudFront service principal
+   (cloudfront.amazonaws.com) to access the bucket. Use a Condition element in
+   the policy to allow CloudFront to access the bucket only when the request is
+   on behalf of the CloudFront distribution that contains the S3 origin." and,
+   for SSE-KMS objects, "To give the CloudFront distribution permission to use
+   the KMS key, add a statement to the KMS key policy." Read the distribution
+   with `GetDistributionConfig` and `GetOriginAccessControl` (IAM actions
+   `cloudfront:` of the same names, allowed by `AIDevOpsAgentAccessPolicy`
+   version 19); if either is refused, ask the user for the distribution's
+   origin settings and mark that check **not performed**.
 7. **ACL / Object Ownership** - `GetBucketOwnershipControls`. Under Bucket
    owner enforced, "ACLs no longer affect permissions to data in the S3
    bucket", so an ACL-based grant the caller expected will not apply. Under
@@ -220,6 +259,13 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
      to both allow: "AWS allows the request only if both account policy
      evaluations allow the" request
      ([evaluation-logic-cross-account](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html)).
+   - **The AWS managed key cannot serve another account:** "Objects encrypted
+     using SSE-KMS with AWS managed keys can't be shared cross-account. If you
+     need to share SSE-KMS data cross-account, you must use a customer managed
+     key from AWS KMS." (UsingKMSEncryption). `DescribeKey` tells them apart by
+     `KeyManager` ("KMS keys in your AWS account are either customer managed or
+     AWS managed.", [KeyMetadata](https://docs.aws.amazon.com/kms/latest/APIReference/API_KeyMetadata.html)):
+     for `AWS`, the fix is a customer managed key, not a key policy change.
    - **Use the full KMS key ARN, not an alias, across accounts:** "If you use a
      KMS key alias instead, AWS KMS resolves the key within the requester’s
      account." (UsingKMSEncryption).
@@ -239,6 +285,19 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
      in another account, see the Cross-account bullet above: the key policy
      must allow the caller's account too.
    A valid `s3:GetObject` allow still returns 403 when KMS decrypt is denied.
+   Read `KeyState` with `DescribeKey` too. The [key state](https://docs.aws.amazon.com/kms/latest/developerguide/key-state.html)
+   table marks `Decrypt` and `GenerateDataKey` as failing on a Disabled key
+   (its note: "DisabledException: <key ARN> is disabled.") and on a key pending
+   deletion, so in those states no policy change makes the call succeed (this
+   skill's reading of the table). The same table allows `EnableKey` on a
+   Disabled key and `CancelKeyDeletion` on a key pending deletion: give the one
+   that applies as a step for the key owner, not one the agent takes. To find
+   out first why the key was disabled, [Logging AWS KMS API calls with AWS
+   CloudTrail](https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html)
+   says "To search CloudTrail log entries, use the CloudTrail console or the
+   CloudTrail LookupEvents operation." and that "the responseElements.keyId
+   value in the DisableKey log entry includes the key ARN of the disabled KMS
+   key."
    Read the key policy, key state and grants by the KMS row of (i) in cross-family-checks.md.
 9. **Object Lock** (`GetObjectLockConfiguration`) - a retention period or legal
    hold blocks deleting or overwriting the locked object version, a request that
