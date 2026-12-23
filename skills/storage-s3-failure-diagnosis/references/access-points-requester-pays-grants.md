@@ -239,9 +239,11 @@ pages below give no complete list of causes, so these are not all of them.
   so ask which credentials signed the failing request, or
 - the vended credentials expired: "The default value is 3600 seconds (1 hour),
   but the requester (the grantee) can specify a range from 900 seconds (15
-  minutes) up to 43200 seconds (12 hours)." (access-grants-credentials), so
-  ask when the credentials were issued and which `durationSeconds` was
-  requested, or
+  minutes) up to 43200 seconds (12 hours)." (access-grants-credentials). The
+  [S3 error code list](https://docs.aws.amazon.com/AmazonS3/latest/API/API_Error.html)
+  gives `ExpiredToken` ("The provided token has expired.", HTTP 400 Bad
+  Request); without the code, ask when the credentials were issued and which
+  `durationSeconds` was requested, or
 - a **READ** grant is being used for a write.
 
 When the user gives the location ID, `GetAccessGrantsLocation`

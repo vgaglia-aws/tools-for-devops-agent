@@ -232,3 +232,5 @@ Pages the reference files quote, not listed above:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/sc-howtoset.html
 - Accessing S3 data using credentials vended by S3 Access Grants:
   https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-get-data.html
+- Actions, resources, and condition keys for Amazon CloudFront:
+  https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncloudfront.html

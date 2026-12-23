@@ -7,9 +7,9 @@ Sources on a general purpose bucket: `GetBucketReplication`,
 `ReplicationLatency`, `BytesPendingReplication`, `OperationsPendingReplication`.
 For a directory bucket, see (c.2 in lifecycle.md).
 
-These metrics exist only when "Replication rules that have S3 Replication Time
-Control (S3 RTC) or S3 Replication metrics enabled will publish replication
-metrics." ([cloudwatch-monitoring](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html)).
+These metrics depend on the rule: "Replication rules that have S3 Replication
+Time Control (S3 RTC) or S3 Replication metrics enabled will publish
+replication metrics." ([cloudwatch-monitoring](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html)).
 Read the rule's `Destination` `Metrics` `Status` in `GetBucketReplication`
 ("Specifies whether the replication metrics are enabled.",
 [Metrics](https://docs.aws.amazon.com/AmazonS3/latest/API/API_Metrics.html));
@@ -87,7 +87,8 @@ The replication role then needs more: "To use Object Lock with replication,
 you must grant two additional permissions on the source S3 bucket in the AWS
 Identity and Access Management (IAM) role that you use to set up replication."
 and "The two additional permissions are s3:GetObjectRetention and
-s3:GetObjectLegalHold." ([replication-troubleshoot](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-troubleshoot.html)).
+s3:GetObjectLegalHold." and "If the role has an s3:Get* permission statement,
+that statement satisfies the requirement." ([replication-troubleshoot](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-troubleshoot.html)).
 Check both in the role policy by the role row of (i) in cross-family-checks.md.
 
 ### (b.3) The branch walk

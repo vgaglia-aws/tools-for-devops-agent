@@ -8,7 +8,8 @@ uses when running this skill.
 
 - **`S3BucketConfigReadOnlyWithinAgentBaseline`** - bucket configuration reads:
   policy, ACL, ownership controls, public access block, encryption, versioning,
-  replication, lifecycle, Object Lock, and location, plus `ListAllMyBuckets` for the
+  replication, lifecycle, Object Lock, location, and the request metrics, event
+  notification and inventory configurations, plus `ListAllMyBuckets` for the
   Step 1 bucket discovery when the user names none. The template grants no
   `s3express:` action; for a directory bucket, see the skill's
   `references/lifecycle.md` section (c.2).
@@ -37,6 +38,10 @@ uses when running this skill.
 - **`CloudTrailAndCloudWatchReadOnly`** - `cloudtrail:LookupEvents` (to find a
   denied management call, such as an AWS KMS `Decrypt`; it does not return S3
   object calls, which are data events) and CloudWatch reads for S3 request and replication metrics.
+- **`CloudFrontOriginReadOnlyWithinAgentBaseline`** - `cloudfront:GetDistributionConfig`
+  and `cloudfront:GetOriginAccessControl`, which read an Amazon CloudFront
+  distribution and its origin access control when a 403 comes from a CloudFront
+  origin (the skill's `references/access-denied.md` layer 6).
 - **`ServiceQuotasAndHealthReadOnlyWithinAgentBaseline`** - `servicequotas:GetServiceQuota`
   and `servicequotas:ListServiceQuotas` (Step 2 reads the account's applied S3 quota
   instead of quoting a documentation default) and `health:DescribeEvents` and
@@ -51,8 +56,8 @@ Every action outside the `BeyondAgentBaselineOptional` statement was checked
 against the AWS-managed `AIDevOpsAgentAccessPolicy` (first against v10, edited
 2026-08-12; re-checked against v16, edited 2026-11-14, v17, edited 2026-11-30, and
 v19, edited 2026-12-17, with the same result; version 19 has been the default
-version since 2026-12-17; the actions added on 2026-12-22 were checked against
-v19 only) and is granted there, so those statements add no privilege beyond the
+version since 2026-12-17; the actions added on 2026-12-22 and 2026-12-23 were
+checked against v19 only) and is granted there, so those statements add no privilege beyond the
 default agent role.
 
 ## Beyond the agent baseline
@@ -82,7 +87,7 @@ than implying it passed. Deleting the
   privilege. Before you do, move `s3:ListAllMyBuckets` to a statement of its
   own on `*`, because it has no resource type. For aws-cn or aws-us-gov, change
   `arn:aws:s3:::` to `arn:aws-cn:s3:::` or `arn:aws-us-gov:s3:::`. The access
-  point, CloudTrail and CloudWatch, Service Quotas and AWS Health statements use
+  point, CloudTrail and CloudWatch, CloudFront, Service Quotas and AWS Health statements use
   `*` because those actions are not bucket-scoped. The optional statement uses
   `*` because `s3:ListAccessPoints` has no resource type. The other action in
   it, `s3:GetBucketRequestPayment`, is bucket-scoped: to scope it, give it a

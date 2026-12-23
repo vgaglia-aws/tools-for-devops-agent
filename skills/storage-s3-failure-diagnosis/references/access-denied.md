@@ -21,7 +21,7 @@ says which of its rules do not hold.
 
 ### (a.0) Read the error message FIRST: enhanced context strings
 
-Read the error code before the message: the [S3 error code list](https://docs.aws.amazon.com/AmazonS3/latest/API/API_Error.html)
+Read the error code with the message: the [S3 error code list](https://docs.aws.amazon.com/AmazonS3/latest/API/API_Error.html)
 gives HTTP 403 Forbidden for `InvalidObjectState`, `RequestTimeTooSkewed` ("The
 difference between the request time and the server's time is too large."),
 `SignatureDoesNotMatch`, `InvalidAccessKeyId` and `AllAccessDisabled` ("All
@@ -32,9 +32,9 @@ on a `GetObject`, [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/AP
 says of an archived object "before you can retrieve the object you must first
 restore a copy using RestoreObject. Otherwise, this operation returns an
 InvalidObjectState error." The agent cannot read an object's storage class (no
-`HeadObject`, (i) in cross-family-checks.md), so ask the user for it. Walk this
-tree for `AccessDenied`; for the other codes, name the code's own cause from
-that list.
+`HeadObject`, (i) in cross-family-checks.md), so ask the user for it. For these
+five codes, name the code's own cause from that list instead of walking this
+tree; walk it for every other access error, `AccessDenied` included.
 
 S3 emits an enhanced 403 message whose context "includes the type of policy
 that denied access, the reason for denial, and information about the IAM user
@@ -235,8 +235,8 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    for SSE-KMS objects, "To give the CloudFront distribution permission to use
    the KMS key, add a statement to the KMS key policy." Read the distribution
    with `GetDistributionConfig` and `GetOriginAccessControl` (IAM actions
-   `cloudfront:` of the same names, allowed by `AIDevOpsAgentAccessPolicy`
-   version 19); if either is refused, ask the user for the distribution's
+   `cloudfront:` of the same names, [list_amazoncloudfront](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncloudfront.html),
+   allowed by `AIDevOpsAgentAccessPolicy` version 19); if either is refused, ask the user for the distribution's
    origin settings and mark that check **not performed**.
 7. **ACL / Object Ownership** - `GetBucketOwnershipControls`. Under Bucket
    owner enforced, "ACLs no longer affect permissions to data in the S3
@@ -297,7 +297,9 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    says "To search CloudTrail log entries, use the CloudTrail console or the
    CloudTrail LookupEvents operation." and that "the responseElements.keyId
    value in the DisableKey log entry includes the key ARN of the disabled KMS
-   key."
+   key." This is a lookup of its own, by the event name `DisableKey`, not the
+   AccessDenied lookup of (a.3): the same page says "CloudTrail supports
+   numerous attribute values for filtering your search, including event name".
    Read the key policy, key state and grants by the KMS row of (i) in cross-family-checks.md.
 9. **Object Lock** (`GetObjectLockConfiguration`) - a retention period or legal
    hold blocks deleting or overwriting the locked object version, a request that

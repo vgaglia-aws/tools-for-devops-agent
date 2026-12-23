@@ -15,6 +15,9 @@
         "s3:GetLifecycleConfiguration",
         "s3:GetBucketObjectLockConfiguration",
         "s3:GetBucketLocation",
+        "s3:GetMetricsConfiguration",
+        "s3:GetBucketNotification",
+        "s3:GetInventoryConfiguration",
         "s3:ListAllMyBuckets"
       ],
       "Resource": "arn:aws:s3:::*"
@@ -72,6 +75,15 @@
         "cloudwatch:GetMetricData",
         "cloudwatch:GetMetricStatistics",
         "cloudwatch:ListMetrics"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudFrontOriginReadOnlyWithinAgentBaseline",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:GetOriginAccessControl"
       ],
       "Resource": "*"
     },

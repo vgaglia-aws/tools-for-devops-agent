@@ -24,7 +24,9 @@ cause are then in different families.
   replication status will continue to incur storage costs past their Lifecycle
   expiration or transition eligibility date until the replication issue is
   resolved." and "objects that already have FAILED replication status will not
-  automatically retry".
+  automatically retry". The block ends as the page says: "After objects
+  successfully replicate (or are deleted), Lifecycle will resume processing
+  them according to your configured rules."
 - The blocked objects keep **accruing storage cost past their eligibility
   date**. A large blocked backlog is Medium or High by volume, not Low.
 - **The unblock path is to fix the replication cause and then run Batch
@@ -157,7 +159,7 @@ unless another page is named.
   the observed rate with those quotas (ask whether Support raised them), and ask
   whether the bucket had gone 90 days without requests. The other causes of
   (d.2 in request-rate-and-500.md) are written for general purpose buckets; name any of them there only as
-  a candidate.
+  a candidate, except cause 7, which needs S3 Versioning (not supported, **Actions** above).
 - **Replication:** the **Actions** list includes "S3 Replication", so do not
   walk (b) in replication.md on a directory bucket: state the bucket type and that directory
   buckets do not support S3 Replication, and give no replication verdict for it.
@@ -225,7 +227,9 @@ comparison instead.
   "To change the storage class of an existing object, you make a copy of the
   object to the same location with a new storage class using the CopyObject
   operation." Give it as a step for the user, not one you take.
-- **The regression trigger.** The same page: "Configurations created before
+- **The regression trigger.** [Transitioning objects using Amazon S3
+  Lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html):
+  "Configurations created before
   September 2024 retain the previous transition behavior unless you modify
   them. That is, if you create, edit, or delete rules, the default transition
   behavior for your configuration changes to the updated behavior." So "my old

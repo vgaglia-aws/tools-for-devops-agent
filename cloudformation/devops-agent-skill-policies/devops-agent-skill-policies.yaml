@@ -904,8 +904,9 @@ Resources:
   # other action in that file (the bucket configuration reads, s3:ListAllMyBuckets,
   # the standard, Multi-Region and Object Lambda Access Point reads,
   # s3:GetAccessGrantsLocation, the KMS, IAM, EC2 VPC endpoint and Organizations policy
-  # reads, cloudtrail:LookupEvents, CloudWatch metric reads, Service Quotas and AWS
-  # Health reads) is already covered by the managed policy.
+  # reads, cloudtrail:LookupEvents, CloudWatch metric reads, the CloudFront distribution
+  # and origin access control reads, Service Quotas and AWS Health reads) is already
+  # covered by the managed policy.
   # Strictly read-only: it grants only these two reads, no write action and no S3
   # data-plane action such as s3:GetObject or s3:PutObject. With only
   # AIDevOpsAgentAccessPolicy, on an access-denied diagnosis, the skill reports the
