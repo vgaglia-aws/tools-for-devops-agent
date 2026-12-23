@@ -14,9 +14,14 @@ decision tree, assigns a severity, and emits a shareable Markdown diagnosis repo
 
 The four families:
 
-1. **Access-denied (403, plus the 400 public-ACL case)** - reads the enhanced 403
-   context clause first (it names the denying policy type), then checks Block
-   Public Access ahead of the policies and walks every layer: the VPC endpoint
+1. **Access-denied (403, plus the 400 public-ACL case)** - reads the error code
+   with the message and the enhanced 403 context clause (it names the denying
+   policy type) first. For five codes that return 403 Forbidden for a cause other
+   than a policy (`InvalidObjectState`, `RequestTimeTooSkewed`,
+   `SignatureDoesNotMatch`, `InvalidAccessKeyId` and `AllAccessDisabled`), it
+   names the code's own cause instead of walking the tree; for every other access
+   error, `AccessDenied` included, it checks Block Public Access ahead of the
+   policies and walks every layer: the VPC endpoint
    policy, the caller's identity policy, permissions boundary, session policy and
    service control policy (SCP), resource control policies, the bucket owner's
    explicit deny and the resource owner's allow. Covers ACL / Object Ownership, AWS Key Management Service (AWS KMS) by
@@ -33,8 +38,9 @@ The four families:
    Replication** module (two IAM roles, the status filter, the four job errors,
    restore-before-replicate). For a directory bucket, see
    `references/lifecycle.md` section (c.2).
-3. **Lifecycle rule conflicts** - the replication-status gate that blocks
-   lifecycle entirely, the directory-bucket model, the six-rule conflict
+3. **Lifecycle rule conflicts** - the replication-status gate (S3 Lifecycle
+   blocks expiration and transition actions on objects with `PENDING` or
+   `FAILED` replication status), the directory-bucket model, the six-rule conflict
    precedence where Intelligent-Tiering is favored over other classes aside from
    Glacier Flexible Retrieval and Glacier Deep Archive, the 128 KB transition
    minimum with its override and its edit-any-rule regression trigger, the
