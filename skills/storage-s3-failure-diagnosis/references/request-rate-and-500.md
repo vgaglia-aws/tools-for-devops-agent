@@ -4,6 +4,18 @@
 
 Sources: CloudWatch `5xxErrors`, `4xxErrors`, request metrics per prefix.
 
+`5xxErrors` and `4xxErrors` are request metrics ("The AWS/S3 namespace
+includes the following request metrics.", [metrics-dimensions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/metrics-dimensions.html)),
+which a bucket publishes only after opt-in: "To learn how to opt in to getting
+these metrics, see CloudWatch metrics configurations."
+([cloudwatch-monitoring](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html)).
+Read `ListBucketMetricsConfigurations` first ("To use this operation, you must
+have permissions to perform the s3:GetMetricsConfiguration action.",
+[ListBucketMetricsConfigurations](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBucketMetricsConfigurations.html)),
+which `AIDevOpsAgentAccessPolicy` version 19 allows. With no configuration, or
+if the read is refused, say the metric check was not performed and ask the user
+for the client's error counts.
+
 ### (d.1) Separate 503 SlowDown from 500 InternalError first
 
 They are different outcomes with different answers.
@@ -52,10 +64,11 @@ retrieval capacity available on demand.", "You can also use Standard or Bulk
 retrieval options." and "You can retry the retrieval." Do not route it to
 (d.2).
 
-### (d.2) Six causes and candidates of 503 SlowDown and related throttling, with their remedies
+### (d.2) Seven causes and candidates of 503 SlowDown and related throttling, with their remedies
 
 Do not stop at hot prefix. Prefix sharding is not the fix for causes 2, 3, 5
-and 6.
+and 6. For cause 7, the page's remedies are the version target and the
+lifecycle rule that cause quotes.
 
 1. **Index or partition throttle** (general purpose bucket; directory bucket:
    c.2 in lifecycle.md). [Optimizing
@@ -117,6 +130,21 @@ and 6.
    workload is sending repeated GET requests for a common set of objects, you
    can use a cache such as Amazon CloudFront or Amazon ElastiCache to optimize
    performance."
+7. **Objects with millions of versions** (versioning-enabled bucket).
+   [Troubleshooting
+   versioning](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-versioning.html):
+   "If a versioning-enabled bucket contains objects with millions of versions,
+   an increase in 503 Service Unavailable errors can occur." Give it as a
+   candidate when `GetBucketVersioning` shows `Enabled` and the workload
+   overwrites the same keys. The page: "To determine which objects have
+   millions of versions, use S3 Inventory." `ListBucketInventoryConfigurations`
+   (IAM action `s3:GetInventoryConfiguration`, allowed by
+   `AIDevOpsAgentAccessPolicy` version 19) shows whether the bucket has an
+   inventory; the report itself is object data, so ask the user for it, and
+   mark the check **not performed** if it is not supplied. Fix, from the same
+   page: "We recommend storing less than one hundred thousand versions for each
+   object." and "Enable a lifecycle rule to expire the previous versions of
+   objects."
 
 **`DeleteObjects`:** the pages above do not say how a `DeleteObjects` request
 counts against the per-prefix request rate, so state no per-object figure for
@@ -143,6 +171,6 @@ becomes the default behavior".
 Always confirm backoff with jitter is implemented before recommending a
 key-scheme change.
 
-**Fix output:** name which of the six causes the evidence supports, give that
+**Fix output:** name which of the seven causes the evidence supports, give that
 cause's own remedy (not prefix sharding by default), and confirm
 backoff-with-jitter.

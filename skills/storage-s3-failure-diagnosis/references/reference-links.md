@@ -214,3 +214,9 @@ Pages the reference files quote, not listed above:
   https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html
 - Restrict access to an Amazon S3 origin (Amazon CloudFront origin access control):
   https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
+- Metrics and dimensions (S3 request metrics):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/metrics-dimensions.html
+- ListBucketMetricsConfigurations:
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBucketMetricsConfigurations.html
+- Troubleshooting versioning (objects with millions of versions):
+  https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-versioning.html
