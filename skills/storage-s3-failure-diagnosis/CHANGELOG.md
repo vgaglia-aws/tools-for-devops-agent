@@ -23,8 +23,13 @@ Initial release.
   than a policy (`InvalidObjectState`, `RequestTimeTooSkewed`,
   `SignatureDoesNotMatch`, `InvalidAccessKeyId` and `AllAccessDisabled`), it
   names the code's own cause instead of walking the tree; for every other access
-  error, `AccessDenied` included, it checks Block
-  Public Access ahead of the policies and walks every layer. Covers S3 Access Grants (`s3:GetDataAccess`), access
+  error, `AccessDenied` included, it goes straight to the layer that the context
+  clause names when the clause matches the clause table in
+  `references/access-denied.md` section (a.0) and the caller is not
+  cross-account or cross-organization. When the message has no matching clause
+  or is absent, or the caller is cross-account or cross-organization (S3 sends
+  the message for same-account and same-organization requests only), it checks
+  Block Public Access ahead of the policies and walks every layer. Covers S3 Access Grants (`s3:GetDataAccess`), access
   points, Requester Pays and cross-account AWS Key Management Service (AWS KMS) keys.
 - Access-denied also covers resource control policies and Block Public Access
   at the access point, bucket and account level, and names each layer the skill
