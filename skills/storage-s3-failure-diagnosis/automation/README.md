@@ -81,7 +81,8 @@ than implying it passed. Deleting the
 - Read-only. Only `Get`, `List`, `Describe`, and `LookupEvents` actions. No `Put`,
   `Delete`, or `Update`, and no S3 data-plane access (no `GetObject`, `PutObject`,
   `ListObjectsV2`, `HeadObject`).
-- Matches the API set SKILL.md Steps 2 and 4b constrain themselves to.
+- Matches the reads that SKILL.md Steps 1, 2 and 4b and the family sections
+  under `references/` make.
 - The bucket statement uses `arn:aws:s3:::*`. Scope it to the specific target
   bucket ARN (for example `arn:aws:s3:::amzn-s3-demo-bucket`) for tighter
   privilege. Before you do, move `s3:ListAllMyBuckets` to a statement of its

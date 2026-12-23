@@ -80,8 +80,9 @@ The same page types two of these settings: "Any denial resulting from the
 IgnorePublicAcls setting is implicit." and "Any denial resulting from the
 RestrictPublicBuckets setting is explicit." ([troubleshoot-403-errors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html)).
 So a RestrictPublicBuckets denial is an explicit deny produced by that setting,
-not by a Deny statement in a policy: read the bucket's Block Public Access, and
-ask for the account's, before you name a bucket policy statement.
+not by a Deny statement in a policy: read the bucket's Block Public Access
+(and, for a request through an access point, the access point's, by layer 1 of
+(a.3)), and ask for the account's, before you name a bucket policy statement.
 
 Behaviors to encode:
 
@@ -190,7 +191,10 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    `RestrictPublicBuckets` "restricts access to an access point or bucket with
    a public policy to only AWS service principals and authorized users within
    the bucket owner's account and access point owner's account"
-   (access-control-block-public-access). The account setting is not readable
+   (access-control-block-public-access). For a request through an access point,
+   read its setting too: the [GetAccessPoint](https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_GetAccessPoint.html)
+   response carries its `PublicAccessBlockConfiguration`; read it or ask for it
+   by the access point owner rule (a.4 in access-points-requester-pays-grants.md). The account setting is not readable
    under the default role (see the read-or-ask block at the end of this
    section).
 2. **VPC endpoint policy** - the endpoint policy must allow the action and the
@@ -292,7 +296,7 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
    skill's reading of the table). The same table allows `EnableKey` on a
    Disabled key and `CancelKeyDeletion` on a key pending deletion: give the one
    that applies as a step for the key owner, not one the agent takes. To find
-   out first why the key was disabled, [Logging AWS KMS API calls with AWS
+   the key's `DisableKey` event first, [Logging AWS KMS API calls with AWS
    CloudTrail](https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html)
    says "To search CloudTrail log entries, use the CloudTrail console or the
    CloudTrail LookupEvents operation." and that "the responseElements.keyId
@@ -327,8 +331,12 @@ section (i) in cross-family-checks.md. Walk in the order of (a.1):
 **Which layers this skill reads, and which it must ask for.** On a general
 purpose bucket, read with an API: the bucket policy, bucket ACL, Object
 Ownership, the **bucket's** Block Public Access, encryption configuration, versioning, replication configuration,
-lifecycle configuration, Object Lock, location, and a named access point and
-its policy when the access point owner rule (a.4 in access-points-requester-pays-grants.md) says to read them. Read with
+lifecycle configuration, Object Lock, location, the request metrics, event
+notification and inventory configurations where a family section reads them,
+a named access point (its Block Public Access included) and
+its policy when the access point owner rule (a.4 in access-points-requester-pays-grants.md) says to read them, and, for a
+403 from a CloudFront origin, the distribution and its origin access control
+(`GetDistributionConfig`, `GetOriginAccessControl`, layer 6). Read with
 the policy reads of section (i) in cross-family-checks.md: the KMS key policy,
 key state and grants; the caller's role or user policies and permissions
 boundary; the replication and Batch Operations role policies; the VPC endpoint
@@ -337,7 +345,8 @@ diagnosis: the Requester Pays setting (`GetBucketRequestPayment`) when
 Requester Pays could explain the denial, and the account's access points
 (`ListAccessPoints`) when access points matter and none is named; if either
 call is refused, use the fallback in (i) in cross-family-checks.md. Ask the user for, and mark **not
-performed** if not supplied: any read that is refused; any policy, key, role or
+performed** if not supplied: any read that is refused (for a refused CloudFront
+read, the distribution's origin settings, layer 6); any policy, key, role or
 access point in an account the agent cannot read; and the reads (i) in cross-family-checks.md lists as
 not in the default role, among them the account-level Block Public Access
 settings, the session policy, Batch Replication job status and Access Grants

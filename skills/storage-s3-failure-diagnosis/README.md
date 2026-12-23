@@ -114,7 +114,13 @@ trigger conditions.
   also reads a named Multi-Region or Object Lambda Access Point and its policy,
   which the default agent role grants (not their list calls,
   `ListMultiRegionAccessPoints` and `ListAccessPointsForObjectLambda`, which the
-  skill does not call).
+  skill does not call). Where a family section calls for them, it reads the
+  request metrics, event notification and inventory configurations
+  (`ListBucketMetricsConfigurations`, `GetBucketNotificationConfiguration` and
+  `ListBucketInventoryConfigurations`).
+- **Amazon CloudFront:** GetDistributionConfig and GetOriginAccessControl, for a
+  403 from a CloudFront origin with origin access control
+  (`references/access-denied.md` layer 6).
 - **IAM, AWS KMS, Amazon EC2 and AWS Organizations:** the policy reads of
   `references/cross-family-checks.md` section (i), all in the default agent role: the
   KMS key policy, key state and grants; an IAM role's or user's policies and

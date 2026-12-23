@@ -107,6 +107,8 @@
   https://docs.aws.amazon.com/AmazonS3/latest/API/API_RestoreObject.html
 - DeleteObjects API reference:
   https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObjects.html
+- GetAccessPoint (an access point's Block Public Access settings):
+  https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_GetAccessPoint.html
 - AWS Key Management Service (AWS KMS) request quotas (SSE-KMS uploads and downloads):
   https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html
 - Retry behavior in the AWS SDKs and Tools Reference Guide:

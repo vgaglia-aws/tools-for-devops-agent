@@ -35,7 +35,8 @@ cause are then in different families.
   bucket configurations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-and-other-bucket-config.html):
   "Once you fix the underlying replication configuration or IAM permissions,
   new objects will replicate automatically."
-- Identify affected objects from the failed-replication metric, an S3 Inventory
+- Identify affected objects from the failed-replication metric (only when the
+  rule publishes replication metrics: (b) in replication.md), an S3 Inventory
   report, or per-object metadata (customer-run, data-plane).
 
 **Object Lock is the second blocker, and it is asymmetric.** Lifecycle can
@@ -157,7 +158,11 @@ unless another page is named.
   error code." So cause 1 of (d.2 in request-rate-and-500.md) and the scaling rule of (d.3 in request-rate-and-500.md) do not hold on
   a directory bucket, and the skill gives no per-prefix figure there: compare
   the observed rate with those quotas (ask whether Support raised them), and ask
-  whether the bucket had gone 90 days without requests. The other causes of
+  whether the bucket had gone 90 days without requests. Make no
+  `ListBucketMetricsConfigurations` read of (d) in request-rate-and-500.md here (**Reads**,
+  above): ask the user for the bucket's metrics configuration and the client's
+  error counts, and mark the metric check **not performed** if they are not
+  supplied. The other causes of
   (d.2 in request-rate-and-500.md) are written for general purpose buckets; name any of them there only as
   a candidate, except cause 7, which needs S3 Versioning (not supported, **Actions** above).
 - **Replication:** the **Actions** list includes "S3 Replication", so do not

@@ -9,7 +9,8 @@ includes the following request metrics.", [metrics-dimensions](https://docs.aws.
 which a bucket publishes only after opt-in: "To learn how to opt in to getting
 these metrics, see CloudWatch metrics configurations."
 ([cloudwatch-monitoring](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudwatch-monitoring.html)).
-Read `ListBucketMetricsConfigurations` first ("To use this operation, you must
+On a general purpose bucket (directory bucket: c.2 in lifecycle.md), read
+`ListBucketMetricsConfigurations` first ("To use this operation, you must
 have permissions to perform the s3:GetMetricsConfiguration action.",
 [ListBucketMetricsConfigurations](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBucketMetricsConfigurations.html)),
 which `AIDevOpsAgentAccessPolicy` version 19 allows. With no configuration, or
